@@ -309,8 +309,8 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
             supabase.from('club_plans').select('*').eq('barbershop_id', barbershop.id).eq('is_active', true),
           ]);
 
-          setRealBarbers(barbersRes.data || DEFAULT_BARBERS);
-          setRealServices(servicesRes.data || DEFAULT_SERVICES);
+          setRealBarbers(barbersRes.data?.length ? barbersRes.data : []);
+          setRealServices(servicesRes.data?.length ? servicesRes.data : []);
           setShopSettings(settingsRes.data);
           setClubPlans(plansRes.data || []);
 

@@ -419,7 +419,8 @@ const AppContent: React.FC = () => {
 
   const handleAdminTabChange = (tab: AdminTab) => {
     if (isBlocked && tab !== 'billing' && tab !== 'dashboard') {
-      alert('🔒 Sistema bloqueado. Renove sua licença para continuar.');
+      setAdminActiveTab('billing');
+      setAdminSidebarOpen(false);
       return;
     }
     setAdminActiveTab(tab);
@@ -427,20 +428,18 @@ const AppContent: React.FC = () => {
   };
 
   const handleLogout = async () => {
-    if (window.confirm("Deseja realmente sair?")) {
-      hasRedirected.current = false;
-      isResetPasswordRoute.current = false;
-      await supabase.auth.signOut();
-      setBarbershopId(null);
-      setIsAdmin(false);
-      setUserName('');
-      setSession(null);
-      setBarbershopSlug(null);
+    hasRedirected.current = false;
+    isResetPasswordRoute.current = false;
+    await supabase.auth.signOut();
+    setBarbershopId(null);
+    setIsAdmin(false);
+    setUserName('');
+    setSession(null);
+    setBarbershopSlug(null);
 
-      if (urlSlug) setView('client'); else setView('profile');
-      if (urlSlug && window.location.pathname !== `/${urlSlug}`) {
-        window.history.pushState({}, '', `/${urlSlug}`);
-      }
+    if (urlSlug) setView('client'); else setView('profile');
+    if (urlSlug && window.location.pathname !== `/${urlSlug}`) {
+      window.history.pushState({}, '', `/${urlSlug}`);
     }
   };
 
@@ -620,7 +619,11 @@ const AppContent: React.FC = () => {
             <div className="flex flex-col items-center space-y-6 mb-12">
               <div className="relative group">
                 <div className="absolute -inset-1.5 bg-gradient-to-r from-amber-500 to-yellow-600 rounded-full blur opacity-25 group-hover:opacity-60 transition duration-1000" />
-                <img src={MOCK_USER.avatar} className="relative w-32 h-32 rounded-full border-4 border-black object-cover shadow-2xl" alt="Avatar" />
+                <img
+                  src={session?.user?.user_metadata?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(userName || 'U')}&background=f59e0b&color=000&bold=true&size=128`}
+                  className="relative w-32 h-32 rounded-full border-4 border-black object-cover shadow-2xl"
+                  alt="Avatar"
+                />
                 {isAdmin && (
                   <div className="absolute bottom-1 right-1 bg-amber-500 p-2.5 rounded-full border-4 border-black shadow-xl">
                     <ShieldCheck size={24} className="text-black" />
