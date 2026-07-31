@@ -45,7 +45,8 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
       .from('customers')
       .select('*, customer_packages(*)')
       .eq('barbershop_id', barbershopId)
-      .order('name');
+      .order('name')
+      .limit(500);
     if (data) setCustomers(data);
     setLoading(false);
   };

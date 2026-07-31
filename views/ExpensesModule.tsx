@@ -28,6 +28,7 @@ const ExpensesModule: React.FC<ExpensesModuleProps> = ({ barbershopId }) => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
@@ -58,8 +59,11 @@ const ExpensesModule: React.FC<ExpensesModuleProps> = ({ barbershopId }) => {
   useEffect(() => { loadExpenses(); }, [barbershopId]);
 
   const handleAddExpense = async () => {
-    if (!description || !amount) return alert("Preencha descrição e valor!");
-    
+    if (!description || !amount) {
+      setFormError('Preencha descrição e valor.');
+      return;
+    }
+    setFormError(null);
     setIsAdding(true);
     const { error } = await supabase.from('expenses').insert([{
       barbershop_id: barbershopId,
@@ -75,13 +79,12 @@ const ExpensesModule: React.FC<ExpensesModuleProps> = ({ barbershopId }) => {
       setAmount('');
       await loadExpenses();
     } else {
-      alert("Erro ao salvar despesa. Verifique se a coluna 'payment_method' existe no banco.");
+      setFormError('Erro ao salvar despesa. Tente novamente.');
     }
     setIsAdding(false);
   };
 
   const deleteExpense = async (id: string) => {
-    if (!confirm("Excluir esta despesa?")) return;
     const { error } = await supabase.from('expenses').delete().eq('id', id);
     if (!error) setExpenses(prev => prev.filter(e => e.id !== id));
   };
@@ -155,7 +158,10 @@ const ExpensesModule: React.FC<ExpensesModuleProps> = ({ barbershopId }) => {
               </select>
             </div>
           </div>
-          <button 
+          {formError && (
+            <p className="text-red-400 text-[10px] font-bold text-center -mt-2">{formError}</p>
+          )}
+          <button
             onClick={handleAddExpense} disabled={isAdding}
             className="w-full bg-red-600 hover:bg-red-500 text-white py-4 rounded-xl flex items-center justify-center gap-2 transition-all font-black uppercase text-xs"
           >

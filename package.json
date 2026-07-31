@@ -9,14 +9,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@ducanh2912/next-pwa": "^10.2.9",
     "@google/genai": "^1.38.0",
     "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.93.1",
     "canvas-confetti": "^1.9.4",
-    "cors": "^2.8.6",
     "date-fns": "^4.1.0",
-    "express": "^5.2.1",
     "lucide-react": "^0.563.0",
     "react": "^19.2.3",
     "react-datepicker": "^9.1.0",

@@ -36,16 +36,16 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
             if (shopData) setBarbershopName(shopData.name);
 
             const { data: servicesData } = await supabase
-                .from('services').select('*').eq('barbershop_id', barbershopId);
+                .from('services').select('*').eq('barbershop_id', barbershopId).limit(200);
 
             const { data: inventoryData } = await supabase
-                .from('inventory').select('*').eq('barbershop_id', barbershopId);
+                .from('inventory').select('*').eq('barbershop_id', barbershopId).limit(200);
 
             setServicesCache(servicesData || []);
             setInventoryCache(inventoryData || []);
 
             const { data: barbersData } = await supabase
-                .from('barbers').select('*').eq('barbershop_id', barbershopId);
+                .from('barbers').select('*').eq('barbershop_id', barbershopId).limit(100);
 
             const { data: salesData } = await supabase
                 .from('appointments').select('*')

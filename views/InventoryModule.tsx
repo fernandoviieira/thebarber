@@ -89,10 +89,8 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
   };
 
   const deleteProduct = async (id: string) => {
-    if (confirm("Deseja excluir este produto?")) {
-      await supabase.from('inventory').delete().eq('id', id);
-      fetchInventory();
-    }
+    await supabase.from('inventory').delete().eq('id', id);
+    fetchInventory();
   };
 
   const filteredProducts = products.filter(p => 

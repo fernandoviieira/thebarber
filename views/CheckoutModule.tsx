@@ -261,7 +261,7 @@ const CheckoutModule: React.FC<CheckoutProps> = ({
   }, [initialAppointment, services, isInitialized, addItem]);
 
   useEffect(() => {
-    if (barbers.length === 1 && !selectedBarber) {
+    if (barbers.length === 1 && !selectedBarber && barbers[0]?.name) {
       setSelectedBarber(barbers[0].name);
     }
   }, [barbers, selectedBarber]);
@@ -838,7 +838,9 @@ const CheckoutModule: React.FC<CheckoutProps> = ({
           created_at: new Date().toISOString()
         });
 
-      if (cashError) console.error('⚠️ Falha ao registrar transação:', cashError);
+      if (cashError) {
+        throw new Error(`Falha ao registrar no caixa: ${cashError.message}`);
+      }
 
       setLoadingMessage('Concluído!');
 

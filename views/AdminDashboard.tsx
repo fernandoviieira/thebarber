@@ -141,7 +141,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setLoadingData(true);
     try {
       const [barbersRes, settingsRes, expensesRes, shopRes] = await Promise.all([
-        supabase.from('barbers').select('*').eq('barbershop_id', barbershopId),
+        supabase.from('barbers').select('*').eq('barbershop_id', barbershopId).limit(100),
         supabase
           .from('barbershop_settings')
           .select('*')
@@ -216,7 +216,6 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (loadingData) {
-        console.warn('Loading travado - forçando exibição');
         setLoadingData(false);
       }
     }, 5000);

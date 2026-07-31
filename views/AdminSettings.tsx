@@ -18,6 +18,7 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
   const [settings, setSettings] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveMsg, setSaveMsg] = useState<string | null>(null);
   const [isAddingBarber, setIsAddingBarber] = useState(false);
   const [isAddingService, setIsAddingService] = useState(false);
   const [editingBarber, setEditingBarber] = useState<any>(null);
@@ -79,6 +80,7 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
 
   async function saveGlobalSettings() {
     setIsSaving(true);
+    setSaveMsg(null);
     const { error } = await supabase
       .from('barbershop_settings')
       .upsert({
@@ -92,8 +94,9 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
         fee_credito: parseFloat(settings.fee_credito) || 0
       });
 
-    if (!error) alert("Configurações da unidade e taxas atualizadas!");
+    setSaveMsg(error ? 'Erro ao salvar configurações.' : 'Configurações atualizadas com sucesso!');
     setIsSaving(false);
+    setTimeout(() => setSaveMsg(null), 3000);
   }
 
   async function fetchBarbers() {
@@ -136,11 +139,13 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
   }
 
   async function deleteBarber(id: string) {
-    if (confirm("Remover barbeiro?")) { await supabase.from('barbers').delete().eq('id', id); fetchBarbers(); }
+    await supabase.from('barbers').delete().eq('id', id);
+    fetchBarbers();
   }
 
   async function deleteService(id: string) {
-    if (confirm("Remover serviço?")) { await supabase.from('services').delete().eq('id', id); fetchServices(); }
+    await supabase.from('services').delete().eq('id', id);
+    fetchServices();
   }
 
   if (loading) return <div className="h-screen flex items-center justify-center bg-[#08080a] text-amber-500 font-black uppercase tracking-[0.5em] animate-pulse text-xs md:text-base">Carregando...</div>;
@@ -402,6 +407,11 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
                 )}
               </div>
 
+              {saveMsg && (
+                <p className={`text-[10px] text-center font-bold py-2 ${saveMsg.includes('Erro') ? 'text-red-400' : 'text-green-400'}`}>
+                  {saveMsg}
+                </p>
+              )}
               <button
                 onClick={saveGlobalSettings}
                 disabled={isSaving}

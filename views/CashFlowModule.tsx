@@ -88,8 +88,14 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
 
     useEffect(() => { loadData(); }, [barbershopId, appointments]);
 
+    const [boxMsg, setBoxMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
     const handleOpenBox = async () => {
-        if (!initialValue) return alert("Informe o fundo de reserva!");
+        if (!initialValue) {
+            setBoxMsg({ type: 'error', text: 'Informe o fundo de reserva.' });
+            return;
+        }
+        setBoxMsg(null);
         setActionLoading(true);
         const { error } = await supabase.from('cash_flow').insert([{
             barbershop_id: barbershopId,
@@ -98,11 +104,16 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
             opened_at: new Date().toISOString()
         }]);
         if (!error) await loadData();
+        else setBoxMsg({ type: 'error', text: 'Erro ao abrir caixa. Tente novamente.' });
         setActionLoading(false);
     };
 
     const handleCloseBox = async () => {
-        if (!finalValue) return alert("Informe o valor que ficou na gaveta!");
+        if (!finalValue) {
+            setBoxMsg({ type: 'error', text: 'Informe o valor que ficou na gaveta.' });
+            return;
+        }
+        setBoxMsg(null);
         setActionLoading(true);
 
         const valorNaGaveta = Number(finalValue);
@@ -122,14 +133,17 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
 
             if (error) throw error;
 
-            alert(diferenca < 0
-                ? `Caixa Fechado! Retirada de R$ ${Math.abs(diferenca).toFixed(2)} identificada.`
-                : "Caixa Fechado com Sucesso!");
+            setBoxMsg({
+                type: 'success',
+                text: diferenca < 0
+                    ? `Caixa Fechado! Retirada de R$ ${Math.abs(diferenca).toFixed(2)} identificada.`
+                    : 'Caixa Fechado com Sucesso!'
+            });
 
             setFinalValue('');
             await loadData();
         } catch (err) {
-            alert("Erro ao fechar caixa.");
+            setBoxMsg({ type: 'error', text: 'Erro ao fechar caixa. Tente novamente.' });
         } finally {
             setActionLoading(false);
         }
@@ -169,8 +183,13 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
                                     className="bg-transparent text-white text-2xl sm:text-3xl lg:text-4xl outline-none w-full tabular-nums font-black italic min-h-[44px]"
                                 />
                             </div>
-                            <button 
-                                onClick={handleOpenBox} 
+                            {boxMsg && (
+                                <p className={`text-[10px] text-center font-bold py-2 ${boxMsg.type === 'error' ? 'text-red-400' : 'text-green-400'}`}>
+                                    {boxMsg.text}
+                                </p>
+                            )}
+                            <button
+                                onClick={handleOpenBox}
                                 className="w-full bg-white text-black py-4 lg:py-6 rounded-xl lg:rounded-2xl uppercase text-[10px] lg:text-xs tracking-widest hover:bg-amber-500 transition-all shadow-xl font-black italic min-h-[48px] flex items-center justify-center"
                             >
                                 Confirmar Abertura
