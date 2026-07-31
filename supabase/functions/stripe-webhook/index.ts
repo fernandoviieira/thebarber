@@ -29,10 +29,15 @@ Deno.serve(async (req) => {
     const body = await req.text();
     const webhookSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET');
 
+    if (!webhookSecret) {
+      console.error("❌ STRIPE_WEBHOOK_SECRET não configurado.");
+      return new Response('Webhook secret not configured', { status: 500 });
+    }
+
     const event = await stripe.webhooks.constructEventAsync(
       body,
       signature,
-      webhookSecret || ''
+      webhookSecret
     );
 
     const dataObject = event.data.object as any;
@@ -135,7 +140,7 @@ Deno.serve(async (req) => {
     });
 
   } catch (err) {
-    console.error(`❌ Erro Geral no Webhook: ${err.message}`);
-    return new Response(`Webhook Error: ${err.message}`, { status: 400 });
+    console.error(`❌ Erro Geral no Webhook`);
+    return new Response(`Webhook Error`, { status: 400 });
   }
 })

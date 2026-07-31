@@ -1,9 +1,16 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+const ALLOWED_ORIGIN = Deno.env.get('FRONTEND_URL') ?? 'https://thebarber-delta.vercel.app';
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get('origin') ?? '';
+  const allowedOrigin = origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN;
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
 }
 
 /**
@@ -12,41 +19,50 @@ const corsHeaders = {
  * 2. Garante o DDI 55.
  * 3. Remove o 9º dígito se necessário (Opcional, mas recomendado para APIs de integração)
  */
-const formatWhatsappNumber = (num: string) => {
-  if (!num) return '';
-  
+const formatWhatsappNumber = (num: string): string | null => {
+  if (!num || typeof num !== 'string') return null;
+
   // Remove parênteses, traços, espaços e o símbolo +
   let clean = num.replace(/\D/g, '');
-  
+
   // Se o usuário digitou sem o 55 (ex: 41984591710), nós adicionamos
   if (!clean.startsWith('55') && clean.length >= 10) {
     clean = `55${clean}`;
   }
-  
+
+  // Valida formato brasileiro: 55 + 2 dígitos DDD + 8 ou 9 dígitos
+  if (!/^55\d{10,11}$/.test(clean)) return null;
+
   return clean;
 };
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders, status: 200 })
+    return new Response('ok', { headers: buildCorsHeaders(req), status: 200 })
   }
 
   try {
     const { number, shopNumber, message } = await req.json();
-    
+
     const url = Deno.env.get('EVOLUTION_URL')
     const instance = Deno.env.get('EVOLUTION_INSTANCE')
     const apiKey = Deno.env.get('EVOLUTION_API_KEY')
 
     if (!url || !instance || !apiKey) {
       return new Response(JSON.stringify({ error: 'Configurações de ambiente ausentes' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' },
         status: 500
       })
     }
 
-    // Formata os números antes do envio
+    // Formata e valida os números antes do envio
     const clientNumber = formatWhatsappNumber(number);
+    if (!clientNumber) {
+      return new Response(JSON.stringify({ error: 'Número de telefone inválido' }), {
+        headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' },
+        status: 400
+      })
+    }
     const barbershopNumber = shopNumber ? formatWhatsappNumber(shopNumber) : null;
     
     // 1. Enviar para o cliente
@@ -96,14 +112,14 @@ serve(async (req) => {
     }
 
     return new Response(JSON.stringify({ client: clientResult, shop: shopResult }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' },
       status: 200,
     })
 
   } catch (error: any) {
     console.error('❌ Erro Crítico na Edge Function:', error.message)
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    return new Response(JSON.stringify({ error: 'Erro ao enviar mensagem' }), {
+      headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' },
       status: 400,
     })
   }

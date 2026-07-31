@@ -164,11 +164,13 @@ const AppContent: React.FC = () => {
     const path = window.location.pathname.split('/')[1];
     const reservedRoutes = ['admin', 'login', 'profile', 'settings', 'create_barbershop', 'my_appointments', 'registrar', 'reset-password', ''];
 
+    const isValidSlug = (s: string) => /^[a-z0-9-_]{1,80}$/i.test(s);
+
     // 1. GESTÃO DE ROTAS E VIEW (LANDING vs APP)
     if (path === '') {
       const savedSlug = localStorage.getItem('last_visited_slug');
 
-      if (savedSlug) {
+      if (savedSlug && isValidSlug(savedSlug)) {
         window.location.replace(`/${savedSlug}`);
         return;
       }

@@ -8,13 +8,21 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
   httpClient: Stripe.createFetchHttpClient(),
 })
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform', // ✅ Adicionado o campo que faltava
+const ALLOWED_ORIGIN = Deno.env.get('FRONTEND_URL') ?? 'https://thebarber-delta.vercel.app';
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get('origin') ?? '';
+  const allowedOrigin = origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN;
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform',
+    'Vary': 'Origin',
+  };
 }
 
 serve(async (req) => {
   // Handle CORS
+  const corsHeaders = buildCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
@@ -26,11 +34,11 @@ serve(async (req) => {
     const price = await stripe.prices.retrieve(priceId);
     const isRecurring = price.type === 'recurring';
 
-    // 2. Criar ou buscar o cliente (Ideal seria buscar por email primeiro para não duplicar)
-    const customer = await stripe.customers.create({
-      email: userEmail,
-      metadata: { barbershopId }
-    })
+    // 2. Buscar cliente existente ou criar novo (evita duplicatas)
+    const existingCustomers = await stripe.customers.list({ email: userEmail, limit: 1 });
+    const customer = existingCustomers.data.length > 0
+      ? existingCustomers.data[0]
+      : await stripe.customers.create({ email: userEmail, metadata: { barbershopId } });
 
     const origin = req.headers.get('origin');
 
@@ -70,11 +78,11 @@ serve(async (req) => {
     )
 
   } catch (error) {
-    console.error("ERRO NA FUNÇÃO:", error.message) // Isso aparecerá nos logs do Supabase
+    console.error("ERRO NA FUNÇÃO:", error.message)
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: 'Erro ao processar checkout' }),
       {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' },
         status: 400
       }
     )

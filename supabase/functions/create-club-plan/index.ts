@@ -1,20 +1,27 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
-import Stripe from "https://esm.sh/stripe@14.25.0?target=deno" 
+import Stripe from "https://esm.sh/stripe@14.25.0?target=deno"
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
   httpClient: Stripe.createFetchHttpClient(),
 })
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS, DELETE',
+const ALLOWED_ORIGIN = Deno.env.get('FRONTEND_URL') ?? 'https://thebarber-delta.vercel.app';
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get('origin') ?? '';
+  const allowedOrigin = origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN;
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS, DELETE',
+    'Vary': 'Origin',
+  };
 }
 
 serve(async (req) => {
   const method = req.method;
   if (method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+    return new Response('ok', { headers: buildCorsHeaders(req) })
   }
 
   try {
@@ -29,7 +36,7 @@ serve(async (req) => {
       const product = await stripe.products.update(productId, { active: false });
       return new Response(
         JSON.stringify({ success: true, message: 'Produto desativado no Stripe', id: product.id }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
+        { headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' }, status: 200 }
       )
     }
 
@@ -48,7 +55,7 @@ serve(async (req) => {
       });
       return new Response(
         JSON.stringify({ priceId: price.id, productId: product.id }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
+        { headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' }, status: 200 }
       )
     }
 
@@ -57,8 +64,8 @@ serve(async (req) => {
   } catch (error) {
     console.error(`🔥 [ERRO CRÍTICO]: ${error.message}`);
     return new Response(
-      JSON.stringify({ error: error.message }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      JSON.stringify({ error: 'Erro ao processar operação' }),
+      { headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' }, status: 400 }
     )
   }
 })

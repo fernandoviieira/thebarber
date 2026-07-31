@@ -46,11 +46,18 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ onBack }) => {
     }
   }, []);
 
+  const isValidSlug = (slug: string) => /^[a-z0-9-_]{1,80}$/i.test(slug);
+
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (newPassword.length < 6) {
-      setMessage({ type: 'error', text: 'A senha deve ter pelo menos 6 caracteres' });
+    if (newPassword.length < 8) {
+      setMessage({ type: 'error', text: 'A senha deve ter pelo menos 8 caracteres' });
+      return;
+    }
+
+    if (!/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+      setMessage({ type: 'error', text: 'A senha deve conter letras maiúsculas, minúsculas e números' });
       return;
     }
 
@@ -77,7 +84,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ onBack }) => {
       await supabase.auth.signOut();
 
       setTimeout(() => {
-        if (lastSlug) {
+        if (lastSlug && isValidSlug(lastSlug)) {
           window.location.href = `/${lastSlug}`;
         } else {
           window.location.href = '/';
@@ -106,7 +113,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ onBack }) => {
     await supabase.auth.signOut();
     localStorage.removeItem('supabase.auth.token');
 
-    if (lastSlug) {
+    if (lastSlug && isValidSlug(lastSlug)) {
       window.location.href = `/${lastSlug}`;
     } else {
       window.location.href = '/';
@@ -228,7 +235,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ onBack }) => {
                 className="w-full bg-black border-2 border-zinc-800 rounded-2xl px-6 py-4 text-white placeholder-zinc-700 focus:border-amber-500 focus:outline-none transition-all duration-300 pr-14"
                 placeholder="••••••••"
                 required
-                minLength={6}
+                minLength={8}
               />
               <button
                 type="button"
@@ -252,7 +259,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ onBack }) => {
                 className="w-full bg-black border-2 border-zinc-800 rounded-2xl px-6 py-4 text-white placeholder-zinc-700 focus:border-amber-500 focus:outline-none transition-all duration-300 pr-14"
                 placeholder="••••••••"
                 required
-                minLength={6}
+                minLength={8}
               />
               <button
                 type="button"

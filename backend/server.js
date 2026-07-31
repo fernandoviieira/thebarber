@@ -2,8 +2,10 @@ import express from 'express';
 import cors from 'cors';
 
 const app = express();
-const PORT = 3001; 
-const FRONTEND_URL = "https://thebarber-delta.vercel.app";
+const PORT = process.env.PORT || 3001;
+const FRONTEND_URL = process.env.FRONTEND_URL || "https://thebarber-delta.vercel.app";
+
+const SLUG_REGEX = /^[a-z0-9-_]{1,80}$/i;
 
 app.use(cors({
   origin: FRONTEND_URL,
@@ -14,7 +16,11 @@ app.use(cors({
 
 app.get('/api/manifest/:slug', (req, res) => {
   const { slug } = req.params;
-  
+
+  if (!SLUG_REGEX.test(slug)) {
+    return res.status(400).json({ error: 'Invalid slug' });
+  }
+
   const manifest = {
     "name": `BarberPro - ${slug}`,
     "short_name": "BarberPro",
@@ -48,7 +54,7 @@ app.get('/api/manifest/:slug', (req, res) => {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   
   // Log para monitorar as requisições no terminal da VPS
-  console.log(`📱 [API] Manifest gerado com sucesso para: ${slug}`);
+  console.log(`📱 [API] Manifest gerado para slug válido`);
   
   res.json(manifest);
 });
