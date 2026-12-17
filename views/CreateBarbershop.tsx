@@ -34,9 +34,13 @@ const CreateBarbershop: React.FC = () => {
       const trialEndsAt = new Date();
       trialEndsAt.setDate(trialEndsAt.getDate() + trialDays);
 
-      const { data: shop, error: shopError } = await supabase
+      // ID gerado aqui: o insert não precisa de RETURNING (colunas do Stripe não são legíveis pelo client).
+      // Status/trial são definidos pelo banco (trigger barbershops_billing_guard).
+      const shop = { id: crypto.randomUUID() };
+      const { error: shopError } = await supabase
         .from('barbershops')
         .insert([{
+          id: shop.id,
           name,
           slug,
           address,
@@ -45,9 +49,7 @@ const CreateBarbershop: React.FC = () => {
           subscription_status: 'trialing',
           trial_ends_at: trialEndsAt.toISOString(),
           expires_at: trialEndsAt.toISOString()
-        }])
-        .select()
-        .single();
+        }]);
 
       if (shopError) {
         if (shopError.code === '23505') throw new Error("Esta URL (slug) já está em uso. Tente outro nome.");

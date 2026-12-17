@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Service, Barber } from '../types';
 import {
   Check, ArrowLeft, Calendar as CalendarIcon, Clock,
@@ -84,18 +84,33 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   </div>
 );
 
+interface BusySlot {
+  barber_id: string;
+  barber: string;
+  date: string;
+  time: string;
+  duration: number;
+}
+
 const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
   const {
     addAppointment,
-    appointments,
     fetchAppointments,
-    checkSlotAvailability,
     reservingSlots,
-    // ✅ NOVAS FUNÇÕES DO CONTEXT
     checkCustomerSubscription,
-    recordSubscriptionUsage,
-    activeSubscriptions
   } = useBooking();
+
+  // Horários ocupados da barbearia (RPC get_busy_slots: sem nomes/telefones de outros clientes)
+  const [busySlots, setBusySlots] = useState<BusySlot[]>([]);
+
+  const loadBusySlots = useCallback(async (barbershopId: string) => {
+    const { data, error } = await supabase.rpc('get_busy_slots', { p_barbershop_id: barbershopId });
+    if (error) {
+      console.error('❌ Erro ao carregar horários ocupados:', error);
+      return;
+    }
+    setBusySlots((data as BusySlot[]) || []);
+  }, []);
 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -219,6 +234,7 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
 
         if (barbershop) {
           setCurrentBarbershopId(barbershop.id);
+          loadBusySlots(barbershop.id);
           const [barbersRes, servicesRes, settingsRes] = await Promise.all([
             supabase.from('barbers').select('*').eq('barbershop_id', barbershop.id).order('name'),
             supabase.from('services').select('*').eq('barbershop_id', barbershop.id).order('name'),
@@ -289,12 +305,17 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
     return h * 60 + m;
   };
 
+  // Atualiza os horários ocupados sempre que o cliente troca de dia
+  useEffect(() => {
+    if (currentBarbershopId && selectedDate) loadBusySlots(currentBarbershopId);
+  }, [currentBarbershopId, selectedDate, loadBusySlots]);
+
   const isRangeOccupied = (date: string, startTime: string, barberName: string, duration: number) => {
     const startMin = timeToMinutes(startTime);
     const endMin = startMin + duration;
 
-    return appointments.some(app => {
-      if (app.date !== date || app.barber !== barberName || app.status === 'cancelado') return false;
+    return busySlots.some(app => {
+      if (app.date !== date || app.barber !== barberName) return false;
 
       const appStart = timeToMinutes(app.time);
       const appDuration = typeof app.duration === 'string' ? parseInt(app.duration) : (app.duration || 30);
@@ -316,20 +337,7 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
       return;
     }
 
-    const isAvailable = await checkSlotAvailability(
-      selectedBarber.id,
-      selectedDate,
-      selectedTime
-    );
-
-    if (!isAvailable) {
-      alert('⚠️ Ops! Este horário acabou de ser reservado por outro cliente. Por favor, escolha outro horário.');
-      await fetchAppointments(currentBarbershopId);
-      setSelectedTime('');
-      setStep(3);
-      return;
-    }
-
+    // Conflito de horário, preço e crédito do plano são validados pela RPC create_appointment_safe
     if (isSubscriber && subscriberInfo?.willUseSubscription) {
       const freshSubscription = await checkCustomerSubscription(customerPhone);
 
@@ -361,17 +369,11 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
     const result = await addAppointment(newBooking as any);
 
     if (result.success) {
-      if (isSubscriber && subscriberInfo?.willUseSubscription && result.appointment_id) {
-        const subscription = await checkCustomerSubscription(customerPhone);
-        if (subscription) {
-          await recordSubscriptionUsage(subscription.id, result.appointment_id);
-        }
-      }
-
+      // O crédito do plano é debitado pela própria RPC, na mesma transação do agendamento
       setSendingWhatsApp(true);
 
       try {
-        await fetchAppointments(currentBarbershopId);
+        await Promise.all([fetchAppointments(currentBarbershopId), loadBusySlots(currentBarbershopId)]);
 
         // A mensagem e os números são montados na edge function a partir do banco
         if (result.appointment_id) {
@@ -393,7 +395,7 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
     } else {
       console.error("❌ Erro ao salvar agendamento:", result.error);
       alert(result.error || 'Erro ao criar agendamento. Tente novamente.');
-      await fetchAppointments(currentBarbershopId);
+      await loadBusySlots(currentBarbershopId);
       setSelectedTime('');
       setStep(3);
     }

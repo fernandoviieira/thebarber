@@ -559,11 +559,14 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         };
       }
 
-      if (result.appointment_id) {
+      // A RPC devolvia só 'id'; a versão nova devolve também 'appointment_id'
+      const appointmentId: string | undefined = result.appointment_id ?? result.id;
+
+      if (appointmentId) {
         const { data: newAppointment } = await supabase
           .from('appointments')
           .select('*')
-          .eq('id', result.appointment_id)
+          .eq('id', appointmentId)
           .single();
 
         if (newAppointment) {
@@ -579,7 +582,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         }
       }
 
-      return { success: true, appointment_id: result.appointment_id };
+      return { success: true, appointment_id: appointmentId };
 
     } catch (err: any) {
       console.error("❌ Erro ao adicionar agendamento:", err);

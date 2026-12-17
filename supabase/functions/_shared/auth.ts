@@ -19,11 +19,8 @@ export async function requireUser(req: Request): Promise<User> {
 }
 
 /**
- * O usuário administra a barbearia?
- * Critério principal: barbershops.owner_id (definido na criação da barbearia).
- * Fallback para barbearias antigas sem owner_id: profile admin vinculado à barbearia.
- * (O fallback só fica 100% seguro quando o client não puder mais alterar
- * profiles.role / profiles.barbershop_id via RLS.)
+ * O usuário administra a barbearia? Mesma regra de public.is_admin_of no banco:
+ * dono (barbershops.owner_id) ou membro de barbershop_admins.
  */
 export async function isShopAdmin(userId: string, barbershopId: string): Promise<boolean> {
   const { data: shop, error } = await supabaseAdmin
@@ -33,15 +30,16 @@ export async function isShopAdmin(userId: string, barbershopId: string): Promise
     .maybeSingle();
 
   if (error || !shop) return false;
-  if (shop.owner_id) return shop.owner_id === userId;
+  if (shop.owner_id === userId) return true;
 
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select('role, barbershop_id')
-    .eq('id', userId)
+  const { data: extraAdmin } = await supabaseAdmin
+    .from('barbershop_admins')
+    .select('user_id')
+    .eq('barbershop_id', barbershopId)
+    .eq('user_id', userId)
     .maybeSingle();
 
-  return profile?.role === 'admin' && profile?.barbershop_id === barbershopId;
+  return !!extraAdmin;
 }
 
 /** Exige usuário logado e dono/admin da barbearia informada. */
