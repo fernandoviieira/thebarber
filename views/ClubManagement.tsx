@@ -12,6 +12,7 @@ import {
   Loader2,
   Activity
 } from 'lucide-react';
+import { notify, confirmDialog } from '@/lib/dialog';
 
 // ─────────────────────────────────────────
 // INTERFACES
@@ -164,14 +165,14 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
             setNewPlan({ name: '', description: '', price: '', limit: '' });
             fetchData();
         } catch (err: any) {
-            alert('Erro ao salvar plano: ' + err.message);
+            notify('Erro ao salvar plano: ' + err.message);
         } finally {
             setLoading(false);
         }
     }
 
     async function handleDeletePlan(plan: Plan) {
-        if (!confirm(`Deseja excluir o plano "${plan.name}"?`)) return;
+        if (!await confirmDialog(`Deseja excluir o plano "${plan.name}"?`, { tone: 'error', confirmLabel: 'Sim, excluir', cancelLabel: 'Voltar' })) return;
         try {
             if (plan.stripe_product_id) {
                 await supabase.functions.invoke('create-club-plan', {
@@ -182,7 +183,7 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
             await supabase.from('club_plans').delete().eq('id', plan.id);
             fetchData();
         } catch (err: any) {
-            alert('Erro ao excluir: ' + err.message);
+            notify('Erro ao excluir: ' + err.message);
         }
     }
 

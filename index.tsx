@@ -3,6 +3,11 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { registerSW } from 'virtual:pwa-register'
+import ErrorBoundary from './components/ErrorBoundary';
+import { DialogHost } from './lib/dialog';
+import { installErrorReporting } from './lib/errorReporter';
+
+installErrorReporting();
 
 
 // Registra o service worker para habilitar o PWA
@@ -16,6 +21,9 @@ if (!rootElement) {
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+      <DialogHost />
+    </ErrorBoundary>
   </React.StrictMode>
 );

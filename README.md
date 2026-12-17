@@ -8,8 +8,10 @@ pública de agendamento (`/<slug>`) e um painel de gestão.
 ## Funcionalidades
 
 - **Cliente:** agendamento online 24h com horários livres em tempo real, histórico e
-  cancelamento, clube de assinatura (planos mensais com créditos de serviço) e
-  instalação como app (PWA com nome e atalho da barbearia).
+  cancelamento (com antecedência mínima configurável pela barbearia), lembrete
+  automático por WhatsApp antes do horário, lista de espera ("avise-me se vagar"),
+  clube de assinatura (planos mensais com créditos de serviço) e instalação como app
+  (PWA com nome e atalho da barbearia).
 - **Gestão:** agenda, PDV/checkout (serviços, produtos, pacotes, pagamento misto com
   taxas por método), caixa, despesas, estoque, clientes, comissões com vales e
   gorjetas, histórico de vendas e insights com IA (Gemini).
@@ -33,12 +35,18 @@ App.tsx                        rotas (React Router): /, /login, /registrar, /:sl
                                /:slug/perfil, /:slug/agendamentos, /:slug/admin/:tab
 lib/auth.tsx                   sessão + perfil (papel, barbearia) via contexto
 views/, components/            telas
-lib/                           client Supabase tipado, tipos do banco, regras puras (+ testes)
+lib/                           client Supabase tipado, tipos do banco, regras puras (+ testes),
+                               diálogos do app (dialog.tsx) e registro de erros (errorReporter.ts)
 api/manifest/[slug].ts         Vercel Edge Function: manifest PWA por barbearia
-supabase/functions/            Edge Functions: checkout, portal, clube, webhook, WhatsApp, IA
+supabase/functions/            Edge Functions: checkout, portal, clube, webhook, WhatsApp,
+                               lembretes/lista de espera (send-reminders, via pg_cron), IA
 supabase/migrations/           schema versionado (fonte de verdade do banco)
 supabase/tests/                recria o banco do zero e testa as regras de RLS
+.github/workflows/ci.yml       CI: tipos, lint, testes, build e testes do banco a cada push
 ```
+
+As telas são carregadas sob demanda (`React.lazy`): o cliente que só agenda não
+baixa o painel de gestão.
 
 ### Modelo de segurança
 
@@ -72,7 +80,8 @@ npm run dev            # http://localhost:3000
 
 Secrets das Edge Functions (`supabase secrets set`): `STRIPE_SECRET_KEY`,
 `STRIPE_WEBHOOK_SECRET`, `FRONTEND_URL` (origens permitidas, separadas por vírgula),
-`GEMINI_API_KEY`, `EVOLUTION_URL`, `EVOLUTION_INSTANCE` e `EVOLUTION_API_KEY`.
+`GEMINI_API_KEY`, `EVOLUTION_URL`, `EVOLUTION_INSTANCE`, `EVOLUTION_API_KEY` e
+`CRON_SECRET` (segredo do job de lembretes; ver Deploy).
 
 ## Scripts
 
@@ -81,8 +90,9 @@ Secrets das Edge Functions (`supabase secrets set`): `STRIPE_SECRET_KEY`,
 | `npm run dev` / `build` / `preview` | desenvolvimento, build de produção, servir o build |
 | `npm run typecheck` | TypeScript do frontend |
 | `npm run typecheck:functions` | TypeScript das Edge Functions (requer [Deno](https://deno.com)) |
+| `npm run lint` | ESLint |
 | `npm test` | testes unitários (Vitest) |
-| `npm run test:db` | aplica todas as migrations num Postgres local descartável e roda os testes de RLS (requer binários do Postgres no PATH; não precisa de Docker) |
+| `npm run test:db` | aplica todas as migrations num Postgres local descartável e compara a saída dos testes de RLS com `supabase/tests/rls_tests.expected` (requer binários do Postgres no PATH; não precisa de Docker). Ao mudar um teste de propósito: `bash supabase/tests/run.sh --update` e revise o diff |
 
 ## Banco de dados
 
@@ -97,12 +107,29 @@ supabase gen types typescript --linked --schema public > lib/database.types.ts
 
 Não altere o schema pelo Dashboard: o repositório deixaria de refletir o banco.
 
+## Erros em produção
+
+Erros do navegador (telas quebradas, promessas rejeitadas e `console.error` dos
+`catch`) são gravados na tabela `client_errors`, com página, usuário e commit do
+deploy. Só o backend lê a tabela:
+
+```sql
+select created_at, release, url, message from client_errors order by created_at desc limit 50;
+```
+
 ## Deploy
 
 - **Site:** a Vercel publica automaticamente a cada push na `main`. As variáveis
   `VITE_SUPABASE_*` precisam estar configuradas no projeto da Vercel; a função do
   manifest também as usa.
-- **Edge Functions:** `supabase functions deploy`.
+- **Edge Functions:** `supabase functions deploy` (`send-reminders` e `stripe-webhook`
+  sem JWT, conforme `supabase/config.toml`).
+- **Lembretes e lista de espera:** o `pg_cron` chama `send-reminders` a cada 10 minutos.
+  É preciso o mesmo segredo nos dois lados: `supabase secrets set CRON_SECRET=...` e, no
+  Vault do banco, os segredos `cron_secret` (mesmo valor) e `project_url`
+  (`https://<project-ref>.supabase.co`).
+- **CI:** o GitHub Actions roda tipos, lint, testes unitários, build e testes do banco
+  em cada push e pull request.
 - **Stripe:** o endpoint do webhook (`/functions/v1/stripe-webhook`) precisa dos eventos
   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
   `invoice.payment_succeeded`, `customer.subscription.updated` e

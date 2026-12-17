@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Service, Barber } from '../types';
 import {
   Check,
   CheckCircle2,
@@ -10,6 +9,17 @@ import {
 } from 'lucide-react';
 import { useBooking } from './BookingContext';
 import { supabase } from '@/lib/supabase';
+import type { Tables } from '@/lib/database.types';
+import { parseDurationMinutes } from '@/lib/schedule';
+import WaitlistPrompt from './booking/WaitlistPrompt';
+import { notify } from '@/lib/dialog';
+
+type WorkDay = { active: boolean; start: string; end: string };
+// Só as colunas que a tela usa (o resto, como comissão, não precisa ir para o celular do cliente)
+const BARBER_COLUMNS = 'id, name, photo, work_days';
+const SERVICE_COLUMNS = 'id, name, price, duration';
+type Barber = Pick<Tables<'barbers'>, 'id' | 'name' | 'photo'> & { work_days: Record<string, WorkDay> | null };
+type Service = Pick<Tables<'services'>, 'id' | 'name' | 'price' | 'duration'>;
 
 interface BookingFlowProps {
   onComplete: () => void;
@@ -247,12 +257,12 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
           setCurrentBarbershopId(barbershop.id);
           loadBusySlots(barbershop.id);
           const [barbersRes, servicesRes, settingsRes] = await Promise.all([
-            supabase.from('barbers').select('*').eq('barbershop_id', barbershop.id).order('name'),
-            supabase.from('services').select('*').eq('barbershop_id', barbershop.id).order('name'),
-            supabase.from('barbershop_settings').select('*').eq('barbershop_id', barbershop.id).maybeSingle()
+            supabase.from('barbers').select(BARBER_COLUMNS).eq('barbershop_id', barbershop.id).order('name'),
+            supabase.from('services').select(SERVICE_COLUMNS).eq('barbershop_id', barbershop.id).order('name'),
+            supabase.from('barbershop_settings').select('is_closed, opening_time, closing_time').eq('barbershop_id', barbershop.id).maybeSingle()
           ]);
 
-          if (barbersRes.data) setAvailableBarbers(barbersRes.data);
+          if (barbersRes.data) setAvailableBarbers(barbersRes.data as Barber[]);
           if (servicesRes.data) setAvailableServices(servicesRes.data);
           if (settingsRes.data) setShopSettings(settingsRes.data);
         }
@@ -301,12 +311,7 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
     return () => clearTimeout(timeout);
   }, [customerPhone, currentBarbershopId, checkCustomerSubscription]);
 
-  const totalDuration = selectedServices.reduce((acc, s) => {
-    const d = typeof s.duration === 'string'
-      ? parseInt(s.duration.replace(/\D/g, ''))
-      : s.duration;
-    return acc + (Number(d) || 0);
-  }, 0);
+  const totalDuration = selectedServices.reduce((acc, s) => acc + parseDurationMinutes(s.duration, 0), 0);
 
   const totalPrice = selectedServices.reduce((acc, s) => acc + Number(s.price), 0);
 
@@ -395,7 +400,7 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
       const freshSubscription = await checkCustomerSubscription(customerPhone);
 
       if (!freshSubscription || freshSubscription.remaining_services <= 0) {
-        alert('⚠️ Seu plano não possui mais créditos disponíveis neste mês. O agendamento será feito no valor normal.');
+        notify('⚠️ Seu plano não possui mais créditos disponíveis neste mês. O agendamento será feito no valor normal.');
         setSubscriberInfo(prev => prev ? { ...prev, willUseSubscription: false } : null);
       }
     }
@@ -834,6 +839,16 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
               );
             })}
           </div>
+        )}
+
+        {selectedDate && currentBarbershopId && (
+          <WaitlistPrompt
+            key={`${selectedDate}-${selectedBarber?.id ?? ''}`}
+            barbershopId={currentBarbershopId}
+            barberId={selectedBarber?.id ?? null}
+            barberName={selectedBarber?.name}
+            date={selectedDate}
+          />
         )}
 
         <div className="flex gap-4">

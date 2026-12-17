@@ -32,6 +32,7 @@ export type Database = {
           payment_method: string | null
           price: number
           product_commission: number | null
+          reminder_sent_at: string | null
           service: string
           status: string | null
           time: string
@@ -57,6 +58,7 @@ export type Database = {
           payment_method?: string | null
           price: number
           product_commission?: number | null
+          reminder_sent_at?: string | null
           service: string
           status?: string | null
           time: string
@@ -81,6 +83,7 @@ export type Database = {
           payment_method?: string | null
           price?: number
           product_commission?: number | null
+          reminder_sent_at?: string | null
           service?: string
           status?: string | null
           time?: string
@@ -235,7 +238,9 @@ export type Database = {
           fee_dinheiro: number | null
           fee_pix: number | null
           is_closed: boolean | null
+          min_cancel_hours: number
           opening_time: string | null
+          reminder_hours: number
         }
         ComputedFields: never
         Insert: {
@@ -246,7 +251,9 @@ export type Database = {
           fee_dinheiro?: number | null
           fee_pix?: number | null
           is_closed?: boolean | null
+          min_cancel_hours?: number
           opening_time?: string | null
+          reminder_hours?: number
         }
         Update: {
           barbershop_id?: string
@@ -256,7 +263,9 @@ export type Database = {
           fee_dinheiro?: number | null
           fee_pix?: number | null
           is_closed?: boolean | null
+          min_cancel_hours?: number
           opening_time?: string | null
+          reminder_hours?: number
         }
         Relationships: [
           {
@@ -422,6 +431,43 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      client_errors: {
+        Row: {
+          context: Json | null
+          created_at: string
+          id: number
+          message: string
+          release: string | null
+          stack: string | null
+          url: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          context?: Json | null
+          created_at?: string
+          id?: never
+          message: string
+          release?: string | null
+          stack?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          context?: Json | null
+          created_at?: string
+          id?: never
+          message?: string
+          release?: string | null
+          stack?: string | null
+          url?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
       }
       club_plans: {
         Row: {
@@ -829,15 +875,95 @@ export type Database = {
           },
         ]
       }
+      waitlist: {
+        Row: {
+          barber_id: string | null
+          barbershop_id: string
+          created_at: string
+          customer_name: string | null
+          customer_phone: string
+          date: string
+          id: string
+          notified_at: string | null
+          opening_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          barber_id?: string | null
+          barbershop_id: string
+          created_at?: string
+          customer_name?: string | null
+          customer_phone: string
+          date: string
+          id?: string
+          notified_at?: string | null
+          opening_at?: string | null
+          user_id?: string
+        }
+        Update: {
+          barber_id?: string | null
+          barbershop_id?: string
+          created_at?: string
+          customer_name?: string | null
+          customer_phone?: string
+          date?: string
+          id?: string
+          notified_at?: string | null
+          opening_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_barber_id_fkey"
+            columns: ["barber_id"]
+            isOneToOne: false
+            referencedRelation: "barbers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "waitlist_barbershop_id_fkey"
+            columns: ["barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "barbershops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      check_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
-      check_appointment_validity: {
-        Args: { appointment_time: string; barber_id: string }
-        Returns: boolean
+      appointment_starts_at: {
+        Args: { p_date: string; p_time: string }
+        Returns: string
+      }
+      claim_due_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          barber: string
+          barbershop_id: string
+          customer_name: string
+          customer_phone: string
+          date: string
+          id: string
+          service: string
+          shop_name: string
+          time: string
+        }[]
+      }
+      claim_waitlist_openings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          barber_name: string
+          customer_name: string
+          customer_phone: string
+          date: string
+          id: string
+          shop_name: string
+          shop_slug: string
+        }[]
       }
       create_appointment_safe: {
         Args: {
@@ -877,6 +1003,26 @@ export type Database = {
       }
       is_client_request: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_shop_admin: { Args: { p_barbershop: string }; Returns: boolean }
+      join_waitlist: {
+        Args: {
+          p_barber_id?: string
+          p_barbershop_id: string
+          p_date: string
+          p_phone?: string
+        }
+        Returns: Json
+      }
+      log_client_error: {
+        Args: {
+          p_context?: Json
+          p_message: string
+          p_release?: string
+          p_stack?: string
+          p_url?: string
+          p_user_agent?: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

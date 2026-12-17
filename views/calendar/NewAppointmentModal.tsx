@@ -5,6 +5,7 @@ import { AlertCircle, Clock, Loader2, Phone, Search, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { DEFAULT_DURATION, minutesToTime, parseDurationMinutes, timeToMinutes } from '@/lib/schedule';
 import type { AvailabilityCheck, BookingDraft, Customer, NextFreeFinder, Service } from './types';
+import { notify } from '@/lib/dialog';
 
 interface NewAppointmentModalProps {
   compact: boolean;
@@ -125,10 +126,10 @@ const NewAppointmentModal: React.FC<NewAppointmentModalProps> = ({
   };
 
   const handleFinalizeEncaixe = async () => {
-    if (!newBooking.customerName || !newBooking.service) return alert('⚠️ Preencha todos os campos obrigatórios!');
-    if (!newBooking.time) return alert('⚠️ Selecione um horário válido!');
+    if (!newBooking.customerName || !newBooking.service) return notify('⚠️ Preencha todos os campos obrigatórios!');
+    if (!newBooking.time) return notify('⚠️ Selecione um horário válido!');
     if (!isAvailable(newBooking.date, newBooking.barber, newBooking.time, newBooking.duration)) {
-      return alert('⚠️ Este horário já está ocupado ou há conflito de agenda.');
+      return notify('⚠️ Este horário já está ocupado ou há conflito de agenda.');
     }
 
     setSaving(true);
@@ -141,13 +142,13 @@ const NewAppointmentModal: React.FC<NewAppointmentModalProps> = ({
         created_by_admin: true,
       });
       if (result && result.success === false) {
-        alert('❌ ' + (result.error || 'Erro ao salvar agendamento.'));
+        notify('❌ ' + (result.error || 'Erro ao salvar agendamento.'));
         return;
       }
       onClose();
     } catch (error) {
       console.error('❌ Erro ao salvar:', error);
-      alert('❌ Erro ao salvar agendamento.');
+      notify('❌ Erro ao salvar agendamento.');
     } finally {
       setSaving(false);
     }

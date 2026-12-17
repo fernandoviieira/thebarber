@@ -361,7 +361,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       const { data } = await supabase.functions.invoke('get-ai-insights', { body: payload });
       setSarahMessage(data?.insight || 'Análise concluída com sucesso.');
-    } catch (error) {
+    } catch {
       setSarahMessage('Não foi possível gerar insights agora.');
     } finally {
       setIsSarahAnalyzing(false);
@@ -530,7 +530,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                         {subscriptionStatus && (
                           <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-black text-slate-300 uppercase tracking-widest">
-                            {subscriptionStatus == 'active' ? subscriptionStatus = 'Ativo' : subscriptionStatus = subscriptionStatus}
+                            {subscriptionStatus === 'active' ? 'Ativo' : subscriptionStatus}
                           </span>
                         )}
                       </div>

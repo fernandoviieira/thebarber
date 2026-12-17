@@ -14,7 +14,9 @@ import {
   AlertTriangle,
   Save,
   Loader2,
-  ChevronDown
+  ChevronDown,
+  BellRing,
+  CalendarX
 } from 'lucide-react';
 
 interface AdminSettingsProps {
@@ -82,7 +84,9 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
         fee_dinheiro: 0,
         fee_pix: 0,
         fee_debito: 1.99,
-        fee_credito: 4.99
+        fee_credito: 4.99,
+        reminder_hours: 2,
+        min_cancel_hours: 0
       });
     }
     setLoading(false);
@@ -101,7 +105,9 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
         fee_dinheiro: parseFloat(settings.fee_dinheiro) || 0,
         fee_pix: parseFloat(settings.fee_pix) || 0,
         fee_debito: parseFloat(settings.fee_debito) || 0,
-        fee_credito: parseFloat(settings.fee_credito) || 0
+        fee_credito: parseFloat(settings.fee_credito) || 0,
+        reminder_hours: Number(settings.reminder_hours ?? 2),
+        min_cancel_hours: Number(settings.min_cancel_hours ?? 0)
       });
 
     setSaveMsg(error ? 'Erro ao salvar configurações.' : 'Configurações atualizadas com sucesso!');
@@ -367,6 +373,35 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
                 </div>
               </div>
 
+              {/* AVISOS E CANCELAMENTO */}
+              <div className="bg-zinc-900 border border-zinc-800 rounded-2xl md:rounded-[2.5rem] p-4 md:p-8">
+                <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-8 text-amber-500">
+                  <BellRing size={isMobile ? 16 : 20} />
+                  <h4 className="text-[10px] md:text-[11px] font-black uppercase tracking-widest italic text-white">
+                    Lembrete e Cancelamento
+                  </h4>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+                  <SelectInput
+                    icon={<BellRing size={isMobile ? 14 : 16} className="text-amber-500" />}
+                    label="Lembrete no WhatsApp"
+                    value={settings.reminder_hours ?? 2}
+                    onChange={val => setSettings({ ...settings, reminder_hours: val })}
+                    options={REMINDER_OPTIONS}
+                  />
+                  <SelectInput
+                    icon={<CalendarX size={isMobile ? 14 : 16} className="text-amber-500" />}
+                    label="Cliente pode cancelar até"
+                    value={settings.min_cancel_hours ?? 0}
+                    onChange={val => setSettings({ ...settings, min_cancel_hours: val })}
+                    options={CANCEL_OPTIONS}
+                  />
+                </div>
+                <p className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider text-zinc-500 mt-4">
+                  Depois do prazo, o cliente só consegue cancelar falando com a barbearia.
+                </p>
+              </div>
+
               {/* TAXAS DE MÁQUINA */}
               <div className="bg-zinc-900 border border-zinc-800 rounded-2xl md:rounded-[2.5rem] p-4 md:p-8">
                 <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-8 text-amber-500">
@@ -467,6 +502,50 @@ const TimeInput = ({ label, value, onChange, isMobile }: any) => (
     <div className="bg-black border border-zinc-800 rounded-xl md:rounded-2xl p-3 md:p-4 flex items-center gap-2 md:gap-3">
       <Clock size={isMobile ? 14 : 16} className="text-amber-500" />
       <input type="time" className="bg-transparent text-white text-xs md:text-sm font-black italic outline-none w-full" value={value} onChange={e => onChange(e.target.value)} />
+    </div>
+  </div>
+);
+
+const REMINDER_OPTIONS = [
+  { value: 0, label: 'Desligado' },
+  { value: 1, label: '1 hora antes' },
+  { value: 2, label: '2 horas antes' },
+  { value: 3, label: '3 horas antes' },
+  { value: 6, label: '6 horas antes' },
+  { value: 12, label: '12 horas antes' },
+  { value: 24, label: '24 horas antes' },
+];
+
+const CANCEL_OPTIONS = [
+  { value: 0, label: 'A qualquer momento' },
+  { value: 1, label: '1 hora antes' },
+  { value: 2, label: '2 horas antes' },
+  { value: 3, label: '3 horas antes' },
+  { value: 6, label: '6 horas antes' },
+  { value: 12, label: '12 horas antes' },
+  { value: 24, label: '24 horas antes' },
+  { value: 48, label: '48 horas antes' },
+];
+
+const SelectInput = ({ icon, label, value, onChange, options }: {
+  icon: React.ReactNode;
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  options: { value: number; label: string }[];
+}) => (
+  <div className="space-y-2">
+    <label className="text-[7px] md:text-[8px] font-black text-zinc-600 uppercase tracking-widest ml-2">{label}</label>
+    <div className="bg-black border border-zinc-800 rounded-xl md:rounded-2xl p-3 md:p-4 flex items-center gap-2 md:gap-3">
+      {icon}
+      <select
+        aria-label={label}
+        className="bg-transparent text-white text-xs md:text-sm font-black italic outline-none w-full"
+        value={value}
+        onChange={e => onChange(Number(e.target.value))}
+      >
+        {options.map(o => <option key={o.value} value={o.value} className="bg-zinc-900">{o.label}</option>)}
+      </select>
     </div>
   </div>
 );

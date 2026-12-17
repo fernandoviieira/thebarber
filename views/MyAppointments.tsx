@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useBooking, type Appointment } from './BookingContext';
+import { supabase } from '@/lib/supabase';
+import { brasiliaNow, canClientCancel } from '@/lib/schedule';
 import {
   Calendar,
   Clock,
@@ -16,6 +18,7 @@ import {
   AlertCircle,
   CalendarDays
 } from 'lucide-react';
+import { notify, confirmDialog } from '@/lib/dialog';
 
 
 interface MyAppointmentsProps {
@@ -53,6 +56,18 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
     setLastUpdate(Date.now());
   }, [appointments]);
 
+  // Antecedência mínima para o cliente cancelar (configurada pela barbearia; 0 = a qualquer momento)
+  const [minCancelHours, setMinCancelHours] = useState(0);
+  useEffect(() => {
+    if (!barbershopId || isAdmin) return;
+    supabase
+      .from('barbershop_settings')
+      .select('min_cancel_hours')
+      .eq('barbershop_id', barbershopId)
+      .maybeSingle()
+      .then(({ data }) => setMinCancelHours(Number((data as { min_cancel_hours?: number } | null)?.min_cancel_hours ?? 0)));
+  }, [barbershopId, isAdmin]);
+
   // O vínculo cliente→barbearia pode ser gravado logo após o login; garante dados frescos ao abrir a tela.
   useEffect(() => {
     if (barbershopId) fetchAppointments(barbershopId);
@@ -68,15 +83,17 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
       case 'hoje':
         return appDate.toDateString() === today.toDateString();
 
-      case 'semana':
+      case 'semana': {
         const weekEnd = new Date(today);
         weekEnd.setDate(today.getDate() + 7);
         return appDate >= today && appDate <= weekEnd;
+      }
 
-      case 'mes':
+      case 'mes': {
         const monthEnd = new Date(today);
         monthEnd.setMonth(today.getMonth() + 1);
         return appDate >= today && appDate <= monthEnd;
+      }
 
       case 'proximos':
         return appDate >= today;
@@ -84,13 +101,14 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
       case 'passados':
         return appDate < today;
 
-      case 'personalizado':
+      case 'personalizado': {
         if (!customStartDate && !customEndDate) return true;
 
         const start = customStartDate ? new Date(customStartDate + 'T00:00:00') : new Date('1900-01-01');
         const end = customEndDate ? new Date(customEndDate + 'T23:59:59') : new Date('2100-12-31');
 
         return appDate >= start && appDate <= end;
+      }
 
       default:
         return true;
@@ -184,7 +202,13 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
     const appointment = myAppointments.find(a => a.id === id);
 
     if (!isAdmin && appointment?.status === 'confirmado') {
-      alert("⚠️ Agendamentos confirmados não podem ser cancelados pelo app. Entre em contato com a barbearia.");
+      notify("⚠️ Agendamentos confirmados não podem ser cancelados pelo app. Entre em contato com a barbearia.");
+      return;
+    }
+
+    if (!isAdmin && appointment && appointment.status !== 'cancelado'
+        && !canClientCancel(appointment.date, appointment.time, minCancelHours, brasiliaNow())) {
+      notify(`⚠️ Esta barbearia aceita cancelamento pelo app só até ${minCancelHours} h antes do horário. Entre em contato com a barbearia.`);
       return;
     }
 
@@ -193,7 +217,9 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
       ? "🗑️ Deseja realmente EXCLUIR permanentemente este agendamento cancelado?"
       : "⚠️ Deseja realmente CANCELAR este agendamento?";
 
-    if (window.confirm(confirmMessage)) {
+    if (await confirmDialog(confirmMessage, isCanceled
+      ? { tone: 'error', confirmLabel: 'Sim, excluir', cancelLabel: 'Voltar' }
+      : { tone: 'warning', confirmLabel: 'Sim, cancelar', cancelLabel: 'Voltar' })) {
       try {
         let result;
 
@@ -216,7 +242,7 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
         }
 
         if (result.success) {
-          alert(isCanceled
+          notify(isCanceled
             ? "✅ Agendamento excluído com sucesso!"
             : "✅ Agendamento cancelado com sucesso!"
           );
@@ -224,12 +250,15 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
           if (barbershopId) {
             await fetchAppointments(barbershopId);
           }
+        } else if (result.error && /Cancelamento pelo app/i.test(result.error)) {
+          // regra da barbearia (validada no banco): não é erro do app
+          notify('⚠️ ' + result.error);
         } else {
           throw new Error(result.error);
         }
       } catch (err) {
         console.error('ERRO ao cancelar:', err);
-        alert("❌ Erro ao processar o agendamento.");
+        notify("❌ Erro ao processar o agendamento.");
       }
     }
   };

@@ -1,23 +1,24 @@
 // Painel administrativo: /:slug/admin/:tab (a aba vive na URL).
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { AdminTab, isAdminTab, shopPath } from '@/lib/routes';
 import type { ShopInfo } from '@/lib/auth';
 import { useBooking } from './BookingContext';
 import Sidebar from './Sidebar';
-import AdminDashboard from './AdminDashboard';
-import AdminSettings from './AdminSettings';
-import SubscriptionPage from './SubscriptionPage';
-import CustomersModule from './CustomersModule';
-import CommissionsModule from './CommissionsModule';
-import ClubManagement from './ClubManagement';
-import InventoryModule from './InventoryModule';
-import AdminCalendarView from './AdminCalendarView';
-import CashFlowModule from './CashFlowModule';
-import CheckoutModule from './CheckoutModule';
-import SalesHistoryModule from './SalesHistoryModule';
-import ExpensesModule from './ExpensesModule';
+import { confirmDialog } from '@/lib/dialog';
+const AdminDashboard = lazy(() => import('./AdminDashboard'));
+const AdminSettings = lazy(() => import('./AdminSettings'));
+const SubscriptionPage = lazy(() => import('./SubscriptionPage'));
+const CustomersModule = lazy(() => import('./CustomersModule'));
+const CommissionsModule = lazy(() => import('./CommissionsModule'));
+const ClubManagement = lazy(() => import('./ClubManagement'));
+const InventoryModule = lazy(() => import('./InventoryModule'));
+const AdminCalendarView = lazy(() => import('./AdminCalendarView'));
+const CashFlowModule = lazy(() => import('./CashFlowModule'));
+const CheckoutModule = lazy(() => import('./CheckoutModule'));
+const SalesHistoryModule = lazy(() => import('./SalesHistoryModule'));
+const ExpensesModule = lazy(() => import('./ExpensesModule'));
 
 interface AdminAreaProps {
   barbershopId: string;
@@ -30,6 +31,12 @@ interface AdminAreaProps {
 
 /** Com a licença vencida só ficam acessíveis o dashboard e a tela de assinatura. */
 const ALLOWED_WHEN_BLOCKED: AdminTab[] = ['billing', 'dashboard'];
+
+const TabLoader: React.FC = () => (
+  <div className="flex items-center justify-center py-24">
+    <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
+  </div>
+);
 
 const AdminArea: React.FC<AdminAreaProps> = ({ barbershopId, shop, isBlocked, userEmail, sidebarOpen, onSidebarClose }) => {
   const { tab } = useParams();
@@ -100,6 +107,7 @@ const AdminArea: React.FC<AdminAreaProps> = ({ barbershopId, shop, isBlocked, us
       />
 
       <div className="flex-1 overflow-y-auto">
+        <Suspense fallback={<TabLoader />}>
         {tab === 'dashboard' && (
           <AdminDashboard
             barbershopId={barbershopId}
@@ -152,7 +160,7 @@ const AdminArea: React.FC<AdminAreaProps> = ({ barbershopId, shop, isBlocked, us
             productsList={inventory}
             barbers={barbers}
             onDelete={async (id: string) => {
-              if (confirm('Deseja estornar esta venda?')) {
+              if (await confirmDialog('Deseja estornar esta venda?', { tone: 'error', confirmLabel: 'Sim, estornar', cancelLabel: 'Voltar' })) {
                 await deleteAppointment(id);
                 fetchAppointments(barbershopId);
               }
@@ -161,6 +169,7 @@ const AdminArea: React.FC<AdminAreaProps> = ({ barbershopId, shop, isBlocked, us
         )}
         {tab === 'billing' && subscriptionPage}
         {tab === 'config' && <AdminSettings barbershopId={barbershopId} />}
+        </Suspense>
       </div>
     </div>
   );

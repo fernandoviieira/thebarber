@@ -20,6 +20,7 @@ import { format, startOfDay, subDays, isSameDay, isAfter } from 'date-fns';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { ptBR } from 'date-fns/locale';
+import { confirmDialog } from '@/lib/dialog';
 
 interface SalesHistoryProps {
   appointments: any[];
@@ -629,7 +630,7 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                 )}
 
                 <button
-                  onClick={() => { if (window.confirm('Estornar venda?')) sale.allIds.forEach((id: string) => onDelete(id)) }}
+                  onClick={async () => { if (await confirmDialog('Estornar venda?', { tone: 'error', confirmLabel: 'Sim, estornar', cancelLabel: 'Voltar' })) sale.allIds.forEach((id: string) => onDelete(id)) }}
                   className="w-full bg-red-500/5 border border-red-500/20 text-red-500 py-3 rounded-2xl text-[10px] font-black uppercase flex items-center justify-center gap-2 active:bg-red-500 active:text-white transition-all"
                 >
                   <Trash2 size={14} /> Estornar Venda

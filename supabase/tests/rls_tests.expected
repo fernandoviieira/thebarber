@@ -1,0 +1,199 @@
+##### CLIENTE C #####
+1. ve so os proprios agendamentos (esperado 1)
+ count 
+-------
+     1
+
+2. tenta virar admin da Loja A (esperado ERRO)
+ERROR:  Somente o dono pode ser admin desta barbearia
+3. ve perfis de outros (esperado 1 = so o proprio)
+ count 
+-------
+     1
+
+4. RPC com preco 1 e status finalizado (esperado: success, preco 80, pendente, duracao 50, user=C)
+  ok  
+------
+ true
+
+ price | original_price |  status  | duration | user_ok | created_by_admin | tip_amount 
+-------+----------------+----------+----------+---------+------------------+------------
+    80 |          80.00 | pendente |       50 | t       | f                |          0
+
+5. RPC com plano (esperado success, preco 0, 1 uso registrado)
+  ok  
+------
+ true
+
+ price | payment_method | usos 
+-------+----------------+------
+     0 | plano          |    1
+
+6. plano sem credito (esperado erro de credito)
+                                erro                                 
+---------------------------------------------------------------------
+ Seu plano não possui mais créditos disponíveis. Agende sem o plano.
+
+7. horario em conflito (esperado erro de conflito)
+                                erro                                
+--------------------------------------------------------------------
+ Este horário entra em conflito com outro agendamento já existente.
+
+8. muda o preco do proprio agendamento (esperado ERRO)
+ERROR:  Cliente só pode cancelar o próprio agendamento
+9. cancela o proprio (esperado UPDATE 1)
+BEGIN
+SET
+SET
+UPDATE 1
+COMMIT
+10. cancela agendamento de balcao (esperado UPDATE 0)
+BEGIN
+SET
+SET
+UPDATE 0
+COMMIT
+11. cria assinatura para si mesmo (esperado ERRO de RLS)
+ERROR:  new row violates row-level security policy for table "club_subscriptions"
+12. le estoque de outra loja / grava despesa (esperado 0 e ERRO)
+ count 
+-------
+     0
+
+ERROR:  new row violates row-level security policy for table "expenses"
+##### DONO A #####
+13. estende a propria licenca para 2099 (esperado: nome muda, expires nao)
+  name   | subscription_status | licenca_estendida 
+---------+---------------------+-------------------
+ Loja A2 | trialing            | f
+
+14. ve agendamentos da loja (esperado 4: todos da Loja A) e perfil do cliente (esperado 2)
+ agend | perfis 
+-------+--------
+     4 |      2
+
+15. cria barbeiro na Loja B (esperado ERRO)
+ERROR:  new row violates row-level security policy for table "barbers"
+16. le estoque da Loja B (esperado 0)
+ count 
+-------
+     0
+
+17. le stripe_customer_id (esperado ERRO de permissao)
+ERROR:  permission denied for table barbershops
+##### VISITANTE (anon) #####
+18. le agendamentos (esperado 0) e cancela balcao (esperado UPDATE 0)
+ count 
+-------
+     0
+
+BEGIN
+SET
+SET
+UPDATE 0
+COMMIT
+19. horarios ocupados (esperado 2+ linhas, sem nome/telefone)
+ tem_linhas |               colunas               
+------------+-------------------------------------
+ t          | barber,barber_id,date,duration,time
+
+20. RPC de agendamento como anon (esperado ERRO de permissao)
+ERROR:  permission denied for function create_appointment_safe
+##### CADASTRO / NOVA BARBEARIA #####
+21. signup com metadata role=admin e barbershop_id da Loja A (esperado: admin, barbershop nulo)
+ role  | barbershop_id 
+-------+---------------
+ admin | 
+
+22. novo dono cria loja com trial ate 2099 e status active (esperado trialing, ~20 dias)
+ subscription_status | trial_de_20_dias 
+---------------------+------------------
+ trialing            | t
+
+23. novo dono vira admin da propria loja (esperado UPDATE ok) e da Loja A (esperado ERRO)
+ERROR:  Somente o dono pode ser admin desta barbearia
+24. cria barbearia com slug reservado "admin" (esperado ERRO de constraint)
+ERROR:  new row for relation "barbershops" violates check constraint "barbershops_slug_not_reserved"
+##### REGISTRO DE ERROS #####
+25. anon registra erro e repete (esperado 1 registro) e tenta ler a tabela (esperado ERRO de permissao)
+ log_client_error 
+------------------
+ 
+
+ log_client_error 
+------------------
+ 
+
+ registros 
+-----------
+         1
+
+ERROR:  permission denied for table client_errors
+26. cliente tenta ler os erros (esperado ERRO de permissao)
+ERROR:  permission denied for table client_errors
+##### LEMBRETES E CANCELAMENTO #####
+27. cliente chama claim_due_reminders (esperado ERRO de permissao)
+ERROR:  permission denied for function claim_due_reminders
+28. backend reserva lembretes (esperado so "Lembrar", com nome da loja) e repete (esperado 0)
+ customer_name | shop_name 
+---------------+-----------
+ Lembrar       | Loja A2
+
+ de_novo 
+---------
+       0
+
+29. loja exige 24h para cancelar: cliente cancela o de daqui a 1h (esperado ERRO) e o de daqui a 5 dias (esperado UPDATE 1)
+ERROR:  Cancelamento pelo app só até 24 h antes do horário. Fale com a barbearia.
+BEGIN
+SET
+SET
+UPDATE 1
+COMMIT
+30. dono configura lembrete de 48h (esperado ERRO de constraint)
+ERROR:  new row for relation "barbershop_settings" violates check constraint "barbershop_settings_reminder_hours_check"
+##### LISTA DE ESPERA #####
+31. anon entra na lista (esperado ERRO de permissao) e cliente insere direto na tabela (esperado ERRO de permissao)
+ERROR:  permission denied for function join_waitlist
+ERROR:  permission denied for table waitlist
+32. cliente entra na lista: dia valido (esperado true, telefone do perfil), data passada e barbeiro de outra loja (esperado erros)
+  ok  
+------
+ true
+
+      erro      
+----------------
+ Data inválida.
+
+          erro          
+------------------------
+ Profissional inválido.
+
+ meus |    fone     
+------+-------------
+    1 | 41966660000
+
+33. dono B nao ve a lista da Loja A (esperado 0); dono A ve (esperado 1)
+ count 
+-------
+     0
+
+ count 
+-------
+     1
+
+34. cancelamento em outro dia nao abre vaga; no mesmo dia abre; aviso sai uma vez (esperado 0, depois "Cliente C | loja-a", depois 0)
+ avisos 
+--------
+      0
+
+ customer_name | shop_slug 
+---------------+-----------
+ Cliente C     | loja-a
+
+ de_novo 
+---------
+       0
+
+35. cliente chama claim_waitlist_openings (esperado ERRO de permissao)
+ERROR:  permission denied for function claim_waitlist_openings

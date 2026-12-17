@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { isReservedRoute } from '../lib/routes';
 import { supabase } from '@/lib/supabase';
 import { Store, Globe, CheckCircle, Loader2, Phone } from 'lucide-react';
+import { notify } from '@/lib/dialog';
 
 const CreateBarbershop: React.FC = () => {
   const [name, setName] = useState('');
@@ -20,8 +21,8 @@ const CreateBarbershop: React.FC = () => {
   };
 
   async function handleCreate() {
-    if (!name || !slug) return alert("Nome e URL são obrigatórios.");
-    if (isReservedRoute(slug)) return alert("Esta URL é reservada pelo sistema. Escolha outro nome.");
+    if (!name || !slug) return notify("Nome e URL são obrigatórios.");
+    if (isReservedRoute(slug)) return notify("Esta URL é reservada pelo sistema. Escolha outro nome.");
     setIsSubmitting(true);
 
     try {
@@ -74,7 +75,7 @@ const CreateBarbershop: React.FC = () => {
       }
     } catch (err: any) {
       console.error("Erro completo:", err);
-      alert("Erro ao configurar unidade: " + (err.message || "Erro desconhecido"));
+      notify("Erro ao configurar unidade: " + (err.message || "Erro desconhecido"));
     } finally {
       setIsSubmitting(false);
     }

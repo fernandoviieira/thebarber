@@ -21,7 +21,7 @@ const ResetPassword: React.FC = () => {
       const isRecoverySession = session?.user?.aud === 'authenticated' &&
         session?.user?.email_confirmed_at;
 
-      setHasValidSession(!!session || isRecoverySession);
+      setHasValidSession(!!session || !!isRecoverySession);
     };
 
     checkSession();

@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import type { Tables, TablesUpdate } from '../lib/database.types';
 
 export interface Appointment {
   id: string;
@@ -39,7 +40,7 @@ export interface ActiveSubscription {
 interface BookingContextType {
   appointments: Appointment[];
   addAppointment: (appointment: Omit<Appointment, 'id'>) => Promise<{ success: boolean; error?: string; appointment_id?: string }>;
-  updateStatus: (id: string, updates: any) => Promise<{ success: boolean; error?: string }>;
+  updateStatus: (id: string, updates: TablesUpdate<'appointments'>) => Promise<{ success: boolean; error?: string }>;
   deleteAppointment: (id: string) => Promise<{ success: boolean; error?: string }>;
   fetchAppointments: (barbershopId?: string) => Promise<void>;
   sendCancellationNotification: (appointment: Appointment) =>Promise<{ success: boolean; error?: string }>;
@@ -49,26 +50,40 @@ interface BookingContextType {
   checkCustomerSubscription: (customerPhone: string) => Promise<ActiveSubscription | null>;
 }
 
-const formatAppointment = (app: any): Appointment => ({
+type AppointmentRow = Tables<'appointments'>;
+
+const formatAppointment = (app: AppointmentRow): Appointment => ({
   id: app.id,
-  customerName: app.customer_name,
-  customerPhone: app.customer_phone,
-  service: app.service,
-  barber: app.barber,
+  customerName: app.customer_name ?? '',
+  customerPhone: app.customer_phone ?? '',
+  service: app.service ?? '',
+  barber: app.barber ?? '',
   date: app.date,
   time: app.time,
   price: Number(app.price) || 0,
   original_price: app.original_price ? Number(app.original_price) : Number(app.price) || 0,
-  status: app.status,
-  barbershop_id: app.barbershop_id,
-  payment_method: app.payment_method,
-  user_id: app.user_id,
-  duration: app.duration,
-  venda_id: app.venda_id,
-  created_by_admin: app.created_by_admin,
-  barber_id: app.barber_id,
-  tip_amount: app.tip_amount || 0
+  status: app.status as Appointment['status'],
+  barbershop_id: app.barbershop_id ?? '',
+  payment_method: app.payment_method ?? undefined,
+  user_id: app.user_id ?? undefined,
+  duration: app.duration ?? undefined,
+  venda_id: app.venda_id ?? undefined,
+  created_by_admin: app.created_by_admin ?? undefined,
+  barber_id: app.barber_id ?? undefined,
+  tip_amount: Number(app.tip_amount) || 0
 });
+
+/** Mensagem e código de um erro qualquer (Error, PostgrestError ou valor solto) */
+const errorInfo = (err: unknown): { message?: string; code?: string } => {
+  if (err && typeof err === 'object') {
+    const e = err as { message?: unknown; code?: unknown };
+    return {
+      message: typeof e.message === 'string' ? e.message : undefined,
+      code: typeof e.code === 'string' ? e.code : undefined,
+    };
+  }
+  return { message: typeof err === 'string' ? err : undefined };
+};
 
 // Dias de histórico de agendamentos carregados (calendário, caixa, histórico)
 const HISTORY_DAYS = 60;
@@ -242,13 +257,9 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
       // Quando carregar agendamentos, também carrega assinantes ativos
       await fetchActiveSubscriptions(barbershopId);
 
-    } catch (err: any) {
-      console.error("❌ Erro ao carregar agendamentos:", {
-        message: err.message,
-        details: err.details,
-        hint: err.hint,
-        code: err.code
-      });
+    } catch (caught: unknown) {
+      const err = errorInfo(caught);
+      console.error("❌ Erro ao carregar agendamentos:", caught instanceof Error ? caught : JSON.stringify({ message: err.message, code: err.code }));
       setAppointments([]);
     } finally {
       if (mountedRef.current) {
@@ -276,7 +287,8 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
 
       return { success: true };
 
-    } catch (err: any) {
+    } catch (caught: unknown) {
+      const err = errorInfo(caught);
       console.error('❌ Erro ao enviar notificação de cancelamento:', err);
       return {
         success: false,
@@ -329,16 +341,16 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         await fetchAppointments(barbershopId);
         if (isStale()) return;
 
-        const channelConfig: any = {
+        const channelConfig = {
           event: '*',
           schema: 'public',
           table: 'appointments',
           filter: `barbershop_id=eq.${barbershopId}`
-        };
+        } as const;
 
         const channel: RealtimeChannel = supabase
           .channel('appointments-changes')
-          .on('postgres_changes', channelConfig, (payload) => {
+          .on<AppointmentRow>('postgres_changes', channelConfig, (payload) => {
             if (!mountedRef.current) return;
             try {
               if (payload.eventType === 'INSERT') {
@@ -392,8 +404,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
             }
           })
           .subscribe((status) => {
-            if (status === 'SUBSCRIBED') {
-            } else if (status === 'CHANNEL_ERROR') {
+            if (status === 'CHANNEL_ERROR') {
               console.error('❌ Erro no canal realtime');
             } else if (status === 'TIMED_OUT') {
               console.error('⏰ Timeout no canal realtime');
@@ -524,7 +535,8 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
 
       return { success: true, appointment_id: appointmentId };
 
-    } catch (err: any) {
+    } catch (caught: unknown) {
+      const err = errorInfo(caught);
       console.error("❌ Erro ao adicionar agendamento:", err);
 
       if (err.code === '23505' || err.message?.includes('unique')) {
@@ -541,24 +553,27 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const updateStatus = async (id: string, updates: any): Promise<{ success: boolean; error?: string }> => {
+  const updateStatus = async (id: string, updates: TablesUpdate<'appointments'>): Promise<{ success: boolean; error?: string }> => {
     try {
-      const payload = typeof updates === 'string' ? { status: updates } : updates;
-
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('appointments')
-        .update(payload)
-        .eq('id', id);
+        .update(updates)
+        .eq('id', id)
+        .select()
+        .maybeSingle();
 
       if (error) throw error;
 
-      setAppointments(prev => prev.map(app =>
-        app.id === id ? { ...app, ...payload } : app
-      ));
+      // usa a linha que o banco devolveu (nomes do banco -> formato da tela)
+      if (data) {
+        const updated = formatAppointment(data);
+        setAppointments(prev => prev.map(app => (app.id === id ? updated : app)));
+      }
 
       return { success: true };
 
-    } catch (err: any) {
+    } catch (caught: unknown) {
+      const err = errorInfo(caught);
       console.error("❌ Erro ao atualizar agendamento:", err);
       return {
         success: false,
@@ -580,7 +595,8 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
 
       return { success: true };
 
-    } catch (err: any) {
+    } catch (caught: unknown) {
+      const err = errorInfo(caught);
       console.error("❌ Erro ao deletar agendamento:", err);
       return {
         success: false,

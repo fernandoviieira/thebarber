@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Lock, Mail, Scissors, User, ArrowRight, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { currentPathSegment, isShopSlug } from '@/lib/routes';
+import { notify } from '@/lib/dialog';
 
 const Login: React.FC = () => {
   const [isRegister, setIsRegister] = useState(false);
@@ -92,7 +93,7 @@ const Login: React.FC = () => {
         const newUser = signUpData.user;
         if (newUser) {
           if (!currentBarbershop) {
-            alert('Conta de Administrador criada! Vamos configurar sua unidade.');
+            notify('Conta de Administrador criada! Vamos configurar sua unidade.');
             const { error: signInError } = await supabase.auth.signInWithPassword({
               email,
               password
@@ -103,7 +104,7 @@ const Login: React.FC = () => {
               setIsRegister(false);
             }
           } else {
-            alert('Cadastro realizado com sucesso! Confirme seu email.');
+            notify('Cadastro realizado com sucesso! Confirme seu email.');
             setIsRegister(false);
           }
         }
@@ -130,7 +131,7 @@ const Login: React.FC = () => {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (error) throw error;
-      alert('Link de recuperação enviado para seu e-mail!');
+      notify('Link de recuperação enviado para seu e-mail!');
     } catch (err: any) {
       setError(err.message);
     } finally {

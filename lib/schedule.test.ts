@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findNextFreeTime, isIntervalFree, minutesToTime, parseDurationMinutes, timeToMinutes } from './schedule';
+import { brasiliaNow, canClientCancel, findNextFreeTime, isIntervalFree, minutesToTime, minutesUntil, parseDurationMinutes, timeToMinutes } from './schedule';
 
 const busy = [
   { start: timeToMinutes('10:00'), end: timeToMinutes('10:30'), appointmentId: 'a' },
@@ -34,5 +34,28 @@ describe('schedule', () => {
     expect(findNextFreeTime(busy, '10:00', 30, '20:00')).toBe('10:30');
     expect(findNextFreeTime(busy, '10:00', 45, '20:00')).toBe('11:45');
     expect(findNextFreeTime(busy, '11:30', 30, '12:00')).toBe(null); // 11:45+30 passa do fechamento
+  });
+});
+
+describe('cancelamento com antecedência', () => {
+  const now = { date: '2026-12-17', time: '22:30' };
+
+  it('conta minutos atravessando a meia-noite e o mês', () => {
+    expect(minutesUntil('2026-12-18', '00:30', now)).toBe(120);
+    expect(minutesUntil('2027-01-01', '09:00', { date: '2026-12-31', time: '09:00' })).toBe(24 * 60);
+    expect(minutesUntil('2026-12-17', '22:00', now)).toBe(-30);
+  });
+
+  it('respeita o prazo mínimo da loja', () => {
+    expect(canClientCancel('2026-12-18', '00:30', 0, now)).toBe(true);
+    expect(canClientCancel('2026-12-18', '00:30', 2, now)).toBe(true);
+    expect(canClientCancel('2026-12-18', '00:29', 2, now)).toBe(false);
+    expect(canClientCancel('2026-12-18', '22:30', 24, now)).toBe(true);
+    expect(canClientCancel('2026-12-18', '22:29', 24, now)).toBe(false);
+  });
+
+  it('brasiliaNow usa o fuso de Brasília', () => {
+    // 2026-12-18 01:15 UTC = 2026-12-17 22:15 em Brasília (UTC-3)
+    expect(brasiliaNow(new Date('2026-12-18T01:15:00Z'))).toEqual({ date: '2026-12-17', time: '22:15' });
   });
 });

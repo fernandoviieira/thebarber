@@ -20,6 +20,18 @@ import {
   Users
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import type { Tables } from '@/lib/database.types';
+
+// Só as colunas que a tela inicial do cliente usa
+const HOME_BARBER_COLUMNS = 'id, name, photo, rating, specialties';
+const HOME_SERVICE_COLUMNS = 'id, name, price, duration';
+const HOME_SETTINGS_COLUMNS = 'is_closed, opening_time, closing_time';
+const HOME_PLAN_COLUMNS = 'id, name, price, limit_services, description, stripe_price_id';
+type HomeBarber = Pick<Tables<'barbers'>, 'id' | 'name' | 'photo' | 'rating' | 'specialties'>;
+type HomeService = Pick<Tables<'services'>, 'id' | 'name' | 'price' | 'duration'>;
+type HomeSettings = Pick<Tables<'barbershop_settings'>, 'is_closed' | 'opening_time' | 'closing_time'>;
+type HomePlan = Pick<Tables<'club_plans'>, 'id' | 'name' | 'price' | 'limit_services' | 'description' | 'stripe_price_id'>;
+import { notify } from '@/lib/dialog';
 
 interface ClientHomeProps {
   onStartBooking: () => void;
@@ -29,9 +41,9 @@ interface ClientHomeProps {
 // MODAL DE PLANOS
 // ─────────────────────────────────────────────
 interface PlansModalProps {
-  plans: any[];
+  plans: HomePlan[];
   subscribingId: string | null;
-  onSubscribe: (plan: any) => void;
+  onSubscribe: (plan: HomePlan) => void;
   onClose: () => void;
   isSubscriber?: boolean;
   currentPlan?: any;
@@ -283,10 +295,10 @@ const PlansModal: React.FC<PlansModalProps> = ({
 // COMPONENTE PRINCIPAL
 // ─────────────────────────────────────────────
 const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
-  const [realBarbers, setRealBarbers] = useState<any[]>([]);
-  const [realServices, setRealServices] = useState<any[]>([]);
-  const [clubPlans, setClubPlans] = useState<any[]>([]);
-  const [shopSettings, setShopSettings] = useState<any>(null);
+  const [realBarbers, setRealBarbers] = useState<HomeBarber[]>([]);
+  const [realServices, setRealServices] = useState<HomeService[]>([]);
+  const [clubPlans, setClubPlans] = useState<HomePlan[]>([]);
+  const [shopSettings, setShopSettings] = useState<HomeSettings | null>(null);
   const [shopAddress, setShopAddress] = useState<string>('');
   const [barbershopId, setBarbershopId] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -317,10 +329,10 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
           setShopAddress(barbershop.address || 'Endereço não informado');
 
           const [barbersRes, servicesRes, settingsRes, plansRes] = await Promise.all([
-            supabase.from('barbers').select('*').eq('barbershop_id', barbershop.id).order('name'),
-            supabase.from('services').select('*').eq('barbershop_id', barbershop.id).order('price'),
-            supabase.from('barbershop_settings').select('*').eq('barbershop_id', barbershop.id).maybeSingle(),
-            supabase.from('club_plans').select('*').eq('barbershop_id', barbershop.id).eq('is_active', true),
+            supabase.from('barbers').select(HOME_BARBER_COLUMNS).eq('barbershop_id', barbershop.id).order('name'),
+            supabase.from('services').select(HOME_SERVICE_COLUMNS).eq('barbershop_id', barbershop.id).order('price'),
+            supabase.from('barbershop_settings').select(HOME_SETTINGS_COLUMNS).eq('barbershop_id', barbershop.id).maybeSingle(),
+            supabase.from('club_plans').select(HOME_PLAN_COLUMNS).eq('barbershop_id', barbershop.id).eq('is_active', true),
           ]);
 
           setRealBarbers(barbersRes.data?.length ? barbersRes.data : []);
@@ -388,9 +400,9 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
     return () => { document.body.style.overflow = ''; };
   }, [showPlansModal]);
 
-  const handleSubscribe = useCallback(async (plan: any) => {
+  const handleSubscribe = useCallback(async (plan: HomePlan) => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { alert('Por favor, faça login para assinar.'); return; }
+    if (!session) { notify('Por favor, faça login para assinar.'); return; }
 
     setSubscribingId(plan.id);
     try {
@@ -407,7 +419,7 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
       if (error) throw error;
       if (data?.url) window.location.href = data.url;
     } catch (err: any) {
-      alert('Erro ao iniciar assinatura: ' + err.message);
+      notify('Erro ao iniciar assinatura: ' + err.message);
     } finally {
       setSubscribingId(null);
     }

@@ -14,6 +14,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { notify } from '@/lib/dialog';
 
 interface SubscriptionPageProps {
   barbershopId: string;
@@ -202,7 +203,7 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
       }
     } catch (err: any) {
       console.error('Erro completo no checkout:', err);
-      alert(`Erro ao iniciar checkout: ${err.message || 'Tente novamente.'}`);
+      notify(`Erro ao iniciar checkout: ${err.message || 'Tente novamente.'}`);
     } finally {
       setLoadingPlanId(null);
     }
@@ -217,8 +218,8 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
 
       if (error) throw error;
       if (data?.url) window.location.href = data.url;
-    } catch (err) {
-      alert('Você ainda não possui uma assinatura ativa. Escolha um plano abaixo primeiro!');
+    } catch {
+      notify('Você ainda não possui uma assinatura ativa. Escolha um plano abaixo primeiro!');
     } finally {
       setIsBillingLoading(false);
     }

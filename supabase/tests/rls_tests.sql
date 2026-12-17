@@ -59,7 +59,7 @@ begin; :cli insert into expenses (barbershop_id, description, amount) values ('a
 \set donoa 'set local role authenticated; set local request.jwt.claims = ''{"sub":"a0000000-0000-0000-0000-000000000001","role":"authenticated"}'';'
 \echo '13. estende a propria licenca para 2099 (esperado: nome muda, expires nao)'
 begin; :donoa update barbershops set name='Loja A2', expires_at='2099-01-01', subscription_status='active' where id='a1000000-0000-0000-0000-000000000000'; commit;
-select name, subscription_status, expires_at > now() + interval '1 year' as licenca_estendida from barbershops where id='a1000000-0000-0000-0000-000000000000';
+select name, subscription_status, coalesce(expires_at > now() + interval '1 year', false) as licenca_estendida from barbershops where id='a1000000-0000-0000-0000-000000000000';
 \echo '14. ve agendamentos da loja (esperado 4: todos da Loja A) e perfil do cliente (esperado 2)'
 begin; :donoa select (select count(*) from appointments) as agend, (select count(*) from profiles) as perfis; commit;
 \echo '15. cria barbeiro na Loja B (esperado ERRO)'
@@ -77,7 +77,7 @@ begin; :anon select count(*) from appointments; commit;
 begin; :anon update appointments set status='cancelado' where user_id is null; commit;
 \set QUIET on
 \echo '19. horarios ocupados (esperado 2+ linhas, sem nome/telefone)'
-begin; :anon select * from get_busy_slots('a1000000-0000-0000-0000-000000000000', current_date); commit;
+begin; :anon select count(distinct r::text) >= 2 as tem_linhas, string_agg(distinct k, ',' order by k) as colunas from get_busy_slots('a1000000-0000-0000-0000-000000000000', current_date) r, jsonb_object_keys(to_jsonb(r)) k; commit;
 \echo '20. RPC de agendamento como anon (esperado ERRO de permissao)'
 begin; :anon select create_appointment_safe('x','x','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+1,'15:00',1,1,'pendente','a1000000-0000-0000-0000-000000000000'); commit;
 
@@ -88,9 +88,63 @@ select role, barbershop_id from profiles where id='d0000000-0000-0000-0000-00000
 \echo '22. novo dono cria loja com trial ate 2099 e status active (esperado trialing, ~20 dias)'
 \set novo 'set local role authenticated; set local request.jwt.claims = ''{"sub":"d0000000-0000-0000-0000-000000000001","role":"authenticated"}'';'
 begin; :novo insert into barbershops (id, name, slug, owner_id, subscription_status, trial_ends_at, expires_at) values ('d1000000-0000-0000-0000-000000000000','Loja D','loja-d','d0000000-0000-0000-0000-000000000001','active','2099-01-01','2099-01-01'); commit;
-select subscription_status, (trial_ends_at - now())::interval(0) as trial from barbershops where id='d1000000-0000-0000-0000-000000000000';
+select subscription_status, trial_ends_at - now() between interval '19 days' and interval '21 days' as trial_de_20_dias from barbershops where id='d1000000-0000-0000-0000-000000000000';
 \echo '23. novo dono vira admin da propria loja (esperado UPDATE ok) e da Loja A (esperado ERRO)'
 begin; :novo update profiles set barbershop_id='d1000000-0000-0000-0000-000000000000' where id='d0000000-0000-0000-0000-000000000001'; commit;
 begin; :novo update profiles set barbershop_id='a1000000-0000-0000-0000-000000000000' where id='d0000000-0000-0000-0000-000000000001'; commit;
 \echo '24. cria barbearia com slug reservado "admin" (esperado ERRO de constraint)'
 begin; :novo insert into barbershops (name, slug, owner_id) values ('X','admin','d0000000-0000-0000-0000-000000000001'); commit;
+
+\echo '##### REGISTRO DE ERROS #####'
+\echo '25. anon registra erro e repete (esperado 1 registro) e tenta ler a tabela (esperado ERRO de permissao)'
+begin; :anon select log_client_error('boom', 'stack', '/x'); select log_client_error('boom', 'stack', '/x'); commit;
+select count(*) as registros from client_errors;
+begin; :anon select count(*) from client_errors; commit;
+\echo '26. cliente tenta ler os erros (esperado ERRO de permissao)'
+begin; :cli select count(*) from client_errors; commit;
+
+\echo '##### LEMBRETES E CANCELAMENTO #####'
+insert into barbers (id, name, barbershop_id) values ('bb000000-0000-0000-0000-000000000000','Lembrete','a1000000-0000-0000-0000-000000000000');
+insert into appointments (customer_name, customer_phone, service, barber, barber_id, date, time, price, status, barbershop_id, user_id, created_at) values
+ ('Lembrar','41977770000','Corte','Lembrete','bb000000-0000-0000-0000-000000000000', ((now() at time zone 'America/Sao_Paulo') + interval '1 hour')::date, to_char((now() at time zone 'America/Sao_Paulo') + interval '1 hour','HH24:MI'),50,'pendente','a1000000-0000-0000-0000-000000000000','c0000000-0000-0000-0000-000000000001', now() - interval '2 hours'),
+ ('Recente','41977770001','Corte','Lembrete','bb000000-0000-0000-0000-000000000000', ((now() at time zone 'America/Sao_Paulo') + interval '90 minutes')::date, to_char((now() at time zone 'America/Sao_Paulo') + interval '90 minutes','HH24:MI'),50,'pendente','a1000000-0000-0000-0000-000000000000',null, now()),
+ ('Longe','41977770002','Corte','Lembrete','bb000000-0000-0000-0000-000000000000', current_date + 5,'09:00',50,'pendente','a1000000-0000-0000-0000-000000000000','c0000000-0000-0000-0000-000000000001', now() - interval '2 hours');
+\echo '27. cliente chama claim_due_reminders (esperado ERRO de permissao)'
+begin; :cli select * from claim_due_reminders(); commit;
+\echo '28. backend reserva lembretes (esperado so "Lembrar", com nome da loja) e repete (esperado 0)'
+select customer_name, shop_name from claim_due_reminders();
+select count(*) as de_novo from claim_due_reminders();
+\echo '29. loja exige 24h para cancelar: cliente cancela o de daqui a 1h (esperado ERRO) e o de daqui a 5 dias (esperado UPDATE 1)'
+insert into barbershop_settings (barbershop_id, min_cancel_hours) values ('a1000000-0000-0000-0000-000000000000', 24);
+begin; :cli update appointments set status='cancelado' where customer_name='Lembrar'; commit;
+\set QUIET off
+begin; :cli update appointments set status='cancelado' where customer_name='Longe'; commit;
+\set QUIET on
+\echo '30. dono configura lembrete de 48h (esperado ERRO de constraint)'
+begin; :donoa update barbershop_settings set reminder_hours = 48 where barbershop_id='a1000000-0000-0000-0000-000000000000'; commit;
+
+\echo '##### LISTA DE ESPERA #####'
+update profiles set phone = '41966660000', full_name = 'Cliente C' where id = 'c0000000-0000-0000-0000-000000000001';
+\echo '31. anon entra na lista (esperado ERRO de permissao) e cliente insere direto na tabela (esperado ERRO de permissao)'
+begin; :anon select join_waitlist('a1000000-0000-0000-0000-000000000000', current_date + 3); commit;
+begin; :cli insert into waitlist (barbershop_id, date, customer_phone) values ('a1000000-0000-0000-0000-000000000000', current_date + 3, '41966660000'); commit;
+\echo '32. cliente entra na lista: dia valido (esperado true, telefone do perfil), data passada e barbeiro de outra loja (esperado erros)'
+begin; :cli select join_waitlist('a1000000-0000-0000-0000-000000000000', current_date + 3)->>'success' as ok; commit;
+begin; :cli select join_waitlist('a1000000-0000-0000-0000-000000000000', current_date - 2)->>'error' as erro; commit;
+begin; :cli select join_waitlist('b1000000-0000-0000-0000-000000000000', current_date + 3, 'ba000000-0000-0000-0000-000000000000')->>'error' as erro; commit;
+begin; :cli select count(*) as meus, max(customer_phone) as fone from waitlist; commit;
+\echo '33. dono B nao ve a lista da Loja A (esperado 0); dono A ve (esperado 1)'
+\set donob 'set local role authenticated; set local request.jwt.claims = ''{"sub":"b0000000-0000-0000-0000-000000000001","role":"authenticated"}'';'
+begin; :donob select count(*) from waitlist; commit;
+begin; :donoa select count(*) from waitlist; commit;
+\echo '34. cancelamento em outro dia nao abre vaga; no mesmo dia abre; aviso sai uma vez (esperado 0, depois "Cliente C | loja-a", depois 0)'
+insert into appointments (customer_name, customer_phone, service, barber, barber_id, date, time, price, status, barbershop_id) values
+ ('Outro dia','41955550000','Corte','Zé','ba000000-0000-0000-0000-000000000000', current_date + 4,'09:00',50,'pendente','a1000000-0000-0000-0000-000000000000'),
+ ('Mesmo dia','41955550001','Corte','Zé','ba000000-0000-0000-0000-000000000000', current_date + 3,'09:00',50,'pendente','a1000000-0000-0000-0000-000000000000');
+update appointments set status = 'cancelado' where customer_name = 'Outro dia';
+select count(*) as avisos from claim_waitlist_openings();
+delete from appointments where customer_name = 'Mesmo dia';
+select customer_name, shop_slug from claim_waitlist_openings();
+select count(*) as de_novo from claim_waitlist_openings();
+\echo '35. cliente chama claim_waitlist_openings (esperado ERRO de permissao)'
+begin; :cli select * from claim_waitlist_openings(); commit;

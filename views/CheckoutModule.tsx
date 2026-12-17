@@ -25,6 +25,7 @@ import BarberPicker from './checkout/BarberPicker';
 import CatalogPicker from './checkout/CatalogPicker';
 import CartList from './checkout/CartList';
 import PaymentPanel from './checkout/PaymentPanel';
+import { notify, confirmDialog } from '@/lib/dialog';
 
 interface CheckoutProps {
   barbershopId: string;
@@ -212,26 +213,27 @@ const CheckoutModule: React.FC<CheckoutProps> = ({
 
   const handleFinalize = async () => {
     if (!activeCashSession) {
-      return alert("❌ CAIXA FECHADO! Abra o movimento para continuar.");
+      return notify("❌ CAIXA FECHADO! Abra o movimento para continuar.");
     }
 
     if (!selectedBarber) {
-      return alert("⚠️ Selecione o profissional antes de finalizar!");
+      return notify("⚠️ Selecione o profissional antes de finalizar!");
     }
 
     const totalPago = totalPagoInput;
     const valorFaltante = valorTotalAbsoluto - totalPago;
 
     if (valorTotalAbsoluto < 0) {
-      return alert("⚠️ Valor total inválido!");
+      return notify("⚠️ Valor total inválido!");
     }
 
     if (isMisto && !hasComboInCart && !hasSubscriberService && valorTotalAbsoluto > 0 && valorFaltante > 0.01) {
-      const confirmarDesconto = window.confirm(
+      const confirmarDesconto = await confirmDialog(
         `⚠️ VALOR ABAIXO DO TOTAL!\n\n` +
         `Total: R$ ${valorTotalAbsoluto.toFixed(2)}\n` +
         `Recebido: R$ ${totalPago.toFixed(2)}\n\n` +
-        `Deseja aplicar R$ ${valorFaltante.toFixed(2)} como DESCONTO e finalizar?`
+        `Deseja aplicar R$ ${valorFaltante.toFixed(2)} como DESCONTO e finalizar?`,
+        { confirmLabel: 'Aplicar desconto', cancelLabel: 'Voltar' }
       );
 
       if (!confirmarDesconto) return;
@@ -241,7 +243,7 @@ const CheckoutModule: React.FC<CheckoutProps> = ({
     for (const item of produtosNoCarrinho) {
       const produtoEstoque = localInventory.find(p => p.id === item.originalId);
       if (!produtoEstoque || Number(produtoEstoque.current_stock) < item.quantity) {
-        return alert(`❌ Estoque insuficiente para: ${item.name}`);
+        return notify(`❌ Estoque insuficiente para: ${item.name}`);
       }
     }
 
@@ -421,12 +423,12 @@ const CheckoutModule: React.FC<CheckoutProps> = ({
         `Profissional: ${selectedBarber}\n` +
         `Resumo: ${serviceResumo}`;
 
-      alert(mensagemSucesso);
+      notify(mensagemSucesso);
 
     } catch (err: any) {
       console.error("❌ Erro completo:", err);
 
-      alert(
+      notify(
         `❌ ERRO AO PROCESSAR VENDA\n\n` +
         `${err.message || 'Erro desconhecido'}\n\n` +
         `Verifique o console para mais detalhes.`

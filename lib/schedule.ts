@@ -57,3 +57,28 @@ export const findNextFreeTime = (
   }
   return null;
 };
+
+/** Data (YYYY-MM-DD) e hora (HH:MM) atuais em Brasília, independente do fuso do aparelho */
+export const brasiliaNow = (now: Date = new Date()): { date: string; time: string } => {
+  const date = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(now);
+  const time = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(now);
+  return { date, time };
+};
+
+/** Minutos entre "agora" e o início do agendamento (negativo se já passou) */
+export const minutesUntil = (date: string, time: string, now: { date: string; time: string }): number => {
+  const dayMinutes = (d: string) => {
+    const [y, m, dd] = d.split('-').map(Number);
+    return Date.UTC(y, m - 1, dd) / 60000;
+  };
+  return dayMinutes(date) + timeToMinutes(time) - (dayMinutes(now.date) + timeToMinutes(now.time));
+};
+
+/** Mesma regra do banco (appointments_client_guard): cancela só com a antecedência mínima da loja */
+export const canClientCancel = (
+  date: string, time: string, minCancelHours: number, now: { date: string; time: string },
+): boolean => minCancelHours <= 0 || minutesUntil(date, time, now) >= minCancelHours * 60;

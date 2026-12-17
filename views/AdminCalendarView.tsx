@@ -36,6 +36,7 @@ import {
 import type { Appointment, Barber, BookingDraft, Service, SubscriberInfo, ViewMode } from './calendar/types';
 import AppointmentDetailsModal from './calendar/AppointmentDetailsModal';
 import NewAppointmentModal from './calendar/NewAppointmentModal';
+import { notify, confirmDialog } from '@/lib/dialog';
 
 interface CalendarProps {
   barbers: Barber[];
@@ -44,8 +45,8 @@ interface CalendarProps {
   barbershopId: string;
   selectedDate?: Date;
   onSave: (newAppointment: any) => Promise<any>;
-  onDelete: (appointmentId: string) => Promise<void>;
-  onUpdate: (appointmentId: string, updates: any) => Promise<void>;
+  onDelete: (appointmentId: string) => Promise<unknown>;
+  onUpdate: (appointmentId: string, updates: any) => Promise<unknown>;
   onFinalize: (appointment: any) => void;
 }
 
@@ -372,7 +373,7 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
     const available = isIntervalAvailable(targetDate, barberName, newTime, duration, draggedApp.id);
     if (!available) {
       setDraggingAppId(null);
-      return alert('⚠️ Este horário está ocupado ou há conflito de agenda.');
+      return notify('⚠️ Este horário está ocupado ou há conflito de agenda.');
     }
 
     setLoading(true);
@@ -380,7 +381,7 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
       await onUpdate(draggingAppId, { barber: barberName, time: newTime, date: targetDate });
     } catch (error) {
       console.error('❌ Erro ao mover agendamento:', error);
-      alert('❌ Erro ao mover agendamento.');
+      notify('❌ Erro ao mover agendamento.');
     } finally {
       setLoading(false);
       setDraggingAppId(null);
@@ -388,7 +389,7 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('⚠️ Deseja realmente excluir este agendamento?')) return;
+    if (!await confirmDialog('⚠️ Deseja realmente excluir este agendamento?', { tone: 'error', confirmLabel: 'Sim, excluir', cancelLabel: 'Voltar' })) return;
 
     setLoading(true);
     try {
@@ -396,7 +397,7 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
       setSelectedApp(null);
     } catch (error) {
       console.error('❌ Erro ao excluir:', error);
-      alert('❌ Erro ao excluir agendamento.');
+      notify('❌ Erro ao excluir agendamento.');
     } finally {
       setLoading(false);
     }
@@ -408,19 +409,19 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
     setSelectedApp(null);
   };
 
-  const handleSlotClick = (slot: string, date: string, barber: string, isOccupied: boolean) => {
+  const handleSlotClick = async (slot: string, date: string, barber: string, isOccupied: boolean) => {
     const barber_id = barbers.find(b => b.name === barber)?.id;
     if (isOccupied) {
       const nextTime = findNextAvailableTime(date, barber, slot, 30);
       if (nextTime) {
-        if (window.confirm(`⚠️ ${slot} está ocupado.
+        if (await confirmDialog(`⚠️ ${slot} está ocupado.
 
 ✅ Próximo horário disponível: ${nextTime}
 
-Deseja agendar para este horário?`)) {
+Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Voltar' })) {
           setBookingDraft({ date, barber, barber_id, time: nextTime, preValidated: true });
         }
-      } else alert('❌ Não há mais horários disponíveis hoje para este barbeiro.');
+      } else notify('❌ Não há mais horários disponíveis hoje para este barbeiro.');
       return;
     }
     setBookingDraft({ date, barber, barber_id, time: slot, preValidated: false });

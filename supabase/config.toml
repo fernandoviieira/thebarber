@@ -372,6 +372,10 @@ backend = "postgres"
 [functions.send-whatsapp]
 verify_jwt = true
 
+# Chamada pelo pg_cron: autenticada pelo segredo CRON_SECRET (header x-cron-secret), não por JWT
+[functions.send-reminders]
+verify_jwt = false
+
 # Stripe não envia JWT: a autenticidade é garantida pela assinatura (STRIPE_WEBHOOK_SECRET)
 [functions.stripe-webhook]
 verify_jwt = false

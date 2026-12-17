@@ -9,26 +9,33 @@
 //   /:slug/agendamentos       meus agendamentos / agenda da unidade
 //   /:slug/configuracoes      configurações (dono)
 //   /:slug/admin/:tab         painel do dono
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import {
   BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate, useOutletContext, useParams,
 } from 'react-router-dom';
 import Header from './components/Header';
-import ClientHome from './views/ClientHome';
-import BookingFlow from './views/BookingFlow';
+const ClientHome = lazy(() => import('./views/ClientHome'));
+const BookingFlow = lazy(() => import('./views/BookingFlow'));
 import { BookingProvider } from './views/BookingContext';
-import AdminArea from './views/AdminArea';
-import AdminSettings from './views/AdminSettings';
-import CreateBarbershop from './views/CreateBarbershop';
-import MyAppointments from './views/MyAppointments';
+const AdminArea = lazy(() => import('./views/AdminArea'));
+const AdminSettings = lazy(() => import('./views/AdminSettings'));
+const CreateBarbershop = lazy(() => import('./views/CreateBarbershop'));
+const MyAppointments = lazy(() => import('./views/MyAppointments'));
 import InstallBanner from './views/InstallBanner';
-import ResetPassword from './views/ResetPassword';
-import LandingPage from './views/LandingPage';
-import ProfileView from './views/ProfileView';
-import Login from './views/Login';
+const ResetPassword = lazy(() => import('./views/ResetPassword'));
+const LandingPage = lazy(() => import('./views/LandingPage'));
+const ProfileView = lazy(() => import('./views/ProfileView'));
+const Login = lazy(() => import('./views/Login'));
 import { supabase } from '@/lib/supabase';
 import { AuthProvider, homePathFor, useAuth, type ShopInfo } from '@/lib/auth';
 import { getLastVisitedSlug, isShopSlug, setLastVisitedSlug, shopPath } from '@/lib/routes';
+
+/** carregamento de uma tela dentro do layout da loja (o cabeçalho continua visível) */
+const SectionLoader: React.FC = () => (
+  <div className="flex items-center justify-center py-24">
+    <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
+  </div>
+);
 
 const Spinner: React.FC = () => (
   <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4">
@@ -231,7 +238,9 @@ const ShopLayout: React.FC = () => {
         onMenuClick={() => setSidebarOpen(true)}
       />
       <main className="flex-1">
-        <Outlet context={ctx} />
+        <Suspense fallback={<SectionLoader />}>
+          <Outlet context={ctx} />
+        </Suspense>
       </main>
     </div>
   );
@@ -351,7 +360,9 @@ const App: React.FC = () => (
     <AuthProvider>
       <BookingProvider>
         <ScrollToTop />
-        <AppRoutes />
+        <Suspense fallback={<Spinner />}>
+          <AppRoutes />
+        </Suspense>
       </BookingProvider>
     </AuthProvider>
   </BrowserRouter>

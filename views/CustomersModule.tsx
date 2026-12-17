@@ -16,6 +16,7 @@ import {
   MessageCircle,
   Cake
 } from 'lucide-react';
+import { notify, confirmDialog } from '@/lib/dialog';
 
 const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
   const [customers, setCustomers] = useState<any[]>([]);
@@ -77,7 +78,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
       .single();
 
     if (custError) {
-      alert("Erro ao cadastrar cliente: " + custError.message);
+      notify("Erro ao cadastrar cliente: " + custError.message);
       return;
     }
 
@@ -119,7 +120,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
       .eq('id', editingCustomer.id);
 
     if (error) {
-      alert("Erro ao atualizar cliente: " + error.message);
+      notify("Erro ao atualizar cliente: " + error.message);
     } else {
       setIsEditModalOpen(false);
       setEditingCustomer(null);
@@ -128,14 +129,14 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
   };
 
   const handleDeleteCustomer = async (customerId: string, customerName: string) => {
-    if (confirm(`ATENÇÃO: Deseja realmente excluir o cliente "${customerName}"? Isso apagará todos os pacotes vinculados.`)) {
+    if (await confirmDialog(`ATENÇÃO: Deseja realmente excluir o cliente "${customerName}"? Isso apagará todos os pacotes vinculados.`, { tone: 'error', confirmLabel: 'Sim, excluir', cancelLabel: 'Voltar' })) {
       await supabase.from('customer_packages').delete().eq('customer_id', customerId);
       const { error } = await supabase.from('customers').delete().eq('id', customerId);
 
       if (!error) {
         fetchCustomers();
       } else {
-        alert("Erro ao excluir cliente. Verifique se ele possui agendamentos no histórico.");
+        notify("Erro ao excluir cliente. Verifique se ele possui agendamentos no histórico.");
       }
     }
   };
@@ -154,7 +155,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
     }]);
 
     if (error) {
-      alert("Erro ao adicionar pacote: " + error.message);
+      notify("Erro ao adicionar pacote: " + error.message);
     } else {
       setIsAddPackageModalOpen(false);
       setPackageForm({ packageName: '', total_credits: '4', price_paid: '' });
@@ -163,7 +164,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
   };
 
   const handleDeletePackage = async (packageId: string) => {
-    if (confirm("Tem certeza que deseja excluir este pacote?")) {
+    if (await confirmDialog("Tem certeza que deseja excluir este pacote?", { tone: 'error', confirmLabel: 'Sim, excluir', cancelLabel: 'Voltar' })) {
       await supabase.from('customer_packages').delete().eq('id', packageId);
       fetchCustomers();
     }

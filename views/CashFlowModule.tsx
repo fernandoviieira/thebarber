@@ -148,7 +148,7 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
 
             setFinalValue('');
             await loadData();
-        } catch (err) {
+        } catch {
             setBoxMsg({ type: 'error', text: 'Erro ao fechar caixa. Tente novamente.' });
         } finally {
             setActionLoading(false);

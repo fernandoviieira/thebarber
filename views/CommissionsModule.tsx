@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
     Users, ChevronDown, ChevronUp, Wallet, Save,
@@ -8,6 +8,7 @@ import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { ptBR } from 'date-fns/locale';
 import { buildCommissionReport } from '../lib/commissions';
+import { notify, confirmDialog } from '@/lib/dialog';
 
 const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) => {
     const [loading, setLoading] = useState(true);
@@ -83,7 +84,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
             fetchCommissions();
         } catch (e) {
             console.error(e);
-            alert("❌ Erro ao lançar vale.");
+            notify("❌ Erro ao lançar vale.");
         }
     };
 
@@ -102,24 +103,24 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                 .update({ commission_rate: barber.currentRate, expenses: barber.expenses })
                 .eq('id', barberId);
             if (error) throw error;
-            alert(`✅ Dados de ${barber.name} salvos com sucesso!`);
+            notify(`✅ Dados de ${barber.name} salvos com sucesso!`);
         } catch (e) {
             console.error(e);
-            alert("❌ Erro ao salvar no banco de dados.");
+            notify("❌ Erro ao salvar no banco de dados.");
         } finally {
             setIsSaving(null);
         }
     };
 
     const handleDeleteAdvance = async (advanceId: string) => {
-        if (!confirm("Deseja realmente remover este vale? Ele não será mais descontado.")) return;
+        if (!await confirmDialog("Deseja realmente remover este vale? Ele não será mais descontado.", { tone: 'error', confirmLabel: 'Sim, remover', cancelLabel: 'Voltar' })) return;
         try {
             const { error } = await supabase.from('barber_advances').delete().eq('id', advanceId);
             if (error) throw error;
             fetchCommissions();
         } catch (e) {
             console.error(e);
-            alert("Erro ao remover vale.");
+            notify("Erro ao remover vale.");
         }
     };
 
