@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Lock, Mail, Scissors, User, ArrowRight, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { currentPathSegment, isShopSlug } from '@/lib/routes';
 
-interface LoginProps {
-  onLoginSuccess: () => void;
-}
-
-const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
+const Login: React.FC = () => {
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,10 +15,9 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
 
   useEffect(() => {
     async function getBarbershopFromUrl() {
-      const path = window.location.pathname.split('/')[1];
-      const reserved = ['login', 'admin', 'profile', 'create_barbershop', 'settings', 'my_appointments'];
+      const path = currentPathSegment().toLowerCase();
 
-      if (path && path.trim() !== '' && !reserved.includes(path)) {
+      if (isShopSlug(path)) {
         try {
           const { data } = await supabase
             .from('barbershops')
@@ -44,7 +40,9 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     setError('');
     setLoading(true);
 
-    const cleanTargetUrl = window.location.origin + window.location.pathname;
+    // Só o primeiro segmento (/slug ou /registrar): é o que está na lista de redirects do Supabase.
+    const segment = currentPathSegment();
+    const cleanTargetUrl = window.location.origin + (segment ? `/${segment}` : '/');
 
     try {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -76,7 +74,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
 
     try {
       if (isRegister) {
-        const isRegistrarPath = window.location.pathname.includes('/registrar');
+        const isRegistrarPath = currentPathSegment() === 'registrar';
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,

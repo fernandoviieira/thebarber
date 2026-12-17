@@ -1,56 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Scissors, User, Menu } from 'lucide-react';
-import { supabase } from '../lib/supabase';
 
 interface HeaderProps {
-  view: 'client' | 'admin';
-  setView: (view: 'client' | 'admin') => void;
-  onProfileClick: () => void;
+  title: string;
   isAdmin: boolean;
-  // ✅ NOVO: Props para controlar menu hambúrguer
+  onLogoClick: () => void;
+  onProfileClick: () => void;
   showMenuButton?: boolean;
   onMenuClick?: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ 
-  setView, 
-  onProfileClick, 
+const Header: React.FC<HeaderProps> = ({
+  title,
   isAdmin,
+  onLogoClick,
+  onProfileClick,
   showMenuButton = false,
   onMenuClick
 }) => {
-  const [shopName, setShopName] = useState<string>('');
-
-  useEffect(() => {
-    async function fetchShopData() {
-      const pathSegments = window.location.pathname.split('/');
-      const slug = pathSegments[1];
-
-      if (slug && !['admin', 'login', 'profile', ''].includes(slug)) {
-        try {
-          const { data, error } = await supabase
-            .from('barbershops')
-            .select('name')
-            .eq('slug', slug)
-            .single();
-
-          if (error) throw error;
-
-          if (data && data.name) {
-            setShopName(data.name.toUpperCase());
-          }
-        } catch (err) {
-          console.error("Erro ao buscar barbearia pelo slug:", err);
-          setShopName("BARBEARIA");
-        }
-      } else {
-        setShopName("PAINEL DE GESTÃO");
-      }
-    }
-
-    fetchShopData();
-  }, []);
-
   return (
     <header className="sticky top-0 z-50 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800 px-4 py-3">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
@@ -69,14 +36,14 @@ const Header: React.FC<HeaderProps> = ({
         {/* Logo e Nome da Barbearia */}
         <div 
           className="flex items-center gap-3 cursor-pointer group flex-1 min-w-0" 
-          onClick={() => setView(isAdmin ? 'admin' : 'client')}
+          onClick={onLogoClick}
         >
           <div className="bg-amber-500 p-2 rounded-lg transition-transform group-hover:scale-110 flex-shrink-0">
             <Scissors size={20} className="text-zinc-950" />
           </div>
           
           <h1 className="font-serif text-lg md:text-2xl font-black text-white tracking-tighter uppercase truncate">
-            {shopName || "CARREGANDO..."}
+            {title.toUpperCase()}
           </h1>
         </div>
 

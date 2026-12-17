@@ -1,681 +1,367 @@
-import React, { useState, useEffect, useRef } from 'react';
+// Rotas do app.
+//   /                         landing (deslogado) ou redireciona para a "casa" do usuário
+//   /login, /registrar        login / cadastro de dono (+ criação da barbearia)
+//   /profile                  perfil de quem ainda não tem barbearia
+//   /reset-password           redefinição de senha (link do e-mail)
+//   /:slug                    página da barbearia (cliente); dono vai para /:slug/admin
+//   /:slug/agendar            fluxo de agendamento
+//   /:slug/perfil             perfil
+//   /:slug/agendamentos       meus agendamentos / agenda da unidade
+//   /:slug/configuracoes      configurações (dono)
+//   /:slug/admin/:tab         painel do dono
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate, useOutletContext, useParams,
+} from 'react-router-dom';
 import Header from './components/Header';
 import ClientHome from './views/ClientHome';
 import BookingFlow from './views/BookingFlow';
-import { BookingProvider, useBooking } from './views/BookingContext';
-import AdminDashboard from './views/AdminDashboard';
+import { BookingProvider } from './views/BookingContext';
+import AdminArea from './views/AdminArea';
 import AdminSettings from './views/AdminSettings';
 import CreateBarbershop from './views/CreateBarbershop';
 import MyAppointments from './views/MyAppointments';
 import InstallBanner from './views/InstallBanner';
-import SubscriptionPage from './views/SubscriptionPage';
-import CustomersModule from './views/CustomersModule';
-import CommissionsModule from './views/CommissionsModule';
-import ClubManagement from './views/ClubManagement';
-import InventoryModule from './views/InventoryModule';
-import AdminCalendarView from './views/AdminCalendarView';
-import CashFlowModule from './views/CashFlowModule';
-import CheckoutModule from './views/CheckoutModule';
-import SalesHistoryModule from './views/SalesHistoryModule';
-import ExpensesModule from './views/ExpensesModule';
 import ResetPassword from './views/ResetPassword';
 import LandingPage from './views/LandingPage';
-import Sidebar from './views/Sidebar';
+import ProfileView from './views/ProfileView';
 import Login from './views/Login';
 import { supabase } from '@/lib/supabase';
-import { isReservedRoute } from '@/lib/routes';
-import { Calendar, Settings, Plus, ShieldCheck, LogOut, LayoutDashboard } from 'lucide-react';
+import { AuthProvider, homePathFor, useAuth, type ShopInfo } from '@/lib/auth';
+import { getLastVisitedSlug, isShopSlug, setLastVisitedSlug, shopPath } from '@/lib/routes';
 
-type ViewState = 'landing' | 'client' | 'admin' | 'booking' | 'profile' | 'my_appointments' | 'settings' | 'create_barbershop' | 'subscription_plans' | 'reset_password';
+const Spinner: React.FC = () => (
+  <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4">
+    <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
+    <p className="text-amber-500 font-black animate-pulse uppercase tracking-[0.3em] text-[10px]">
+      Barber Pro • Sincronizando
+    </p>
+  </div>
+);
 
-type AdminTab =
-  | 'dashboard'
-  | 'agendamentos'
-  | 'lancamento'
-  | 'clientes'
-  | 'estoque'
-  | 'config'
-  | 'comissoes'
-  | 'historico'
-  | 'caixa'
-  | 'despesas'
-  | 'club'
-  | 'billing';
+const NotFound: React.FC<{ message: string }> = ({ message }) => {
+  const navigate = useNavigate();
+  return (
+    <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-6 p-6 text-center">
+      <p className="text-white font-black uppercase italic tracking-tight text-2xl">{message}</p>
+      <button
+        onClick={() => navigate('/', { replace: true })}
+        className="bg-amber-500 text-black font-black py-3 px-8 rounded-2xl uppercase tracking-widest text-xs"
+      >
+        Voltar ao início
+      </button>
+    </div>
+  );
+};
 
-const AppContent: React.FC = () => {
-  const { appointments, fetchAppointments, deleteAppointment, addAppointment, updateStatus } = useBooking();
-  const [expiresAt, setExpiresAt] = useState<string | null>(null);
-  const [currentPlan, setCurrentPlan] = useState<string | null>(null);
-  const [dbSubscriptionStatus, setDbSubscriptionStatus] = useState<string | null>(null);
-  const [view, setView] = useState<ViewState>('client');
-  const [adminActiveTab, setAdminActiveTab] = useState<AdminTab>('dashboard');
-  const [session, setSession] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [userName, setUserName] = useState('');
-  const [barbershopId, setBarbershopId] = useState<string | null>(null);
-  const [urlSlug, setUrlSlug] = useState<string | null>(null);
-  const [adminSidebarOpen, setAdminSidebarOpen] = useState(false);
-  const [barbershopName, setBarbershopName] = useState('');
-  const [isBlocked, setIsBlocked] = useState(false);
-  const [pendingCheckoutApp, setPendingCheckoutApp] = useState<any | null>(null);
-  const [barbers, setBarbers] = useState<any[]>([]);
-  const [services, setServices] = useState<any[]>([]);
-  const [inventory, setInventory] = useState<any[]>([]);
-  const [customers, setCustomers] = useState<any[]>([]);
-  const [barbershopSlug, setBarbershopSlug] = useState<string | null>(null);
+/** Sobe a página ao trocar de rota. */
+const ScrollToTop: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [pathname]);
+  return null;
+};
 
-  const hasRedirected = useRef(false);
-  const previousSlug = useRef<string | null>(null);
-  const isResetPasswordRoute = useRef(false);
+const useLogout = () => {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+  return useCallback(async (slug: string | null) => {
+    await signOut();
+    navigate(slug ? shopPath.home(slug) : '/', { replace: true });
+  }, [signOut, navigate]);
+};
 
-  useEffect(() => {
-    const path = window.location.pathname;
-    if (path.includes('reset-password')) {
-      isResetPasswordRoute.current = true;
-      setView('reset_password');
-      setLoading(false);
-    }
-  }, []);
+// ---------- rotas de topo ----------
 
-  useEffect(() => {
-    const fetchAllAdminData = async () => {
-      if (!barbershopId || !isAdmin || isResetPasswordRoute.current) return;
+const HomeRoute: React.FC = () => {
+  const { loading, session, profile } = useAuth();
+  const navigate = useNavigate();
+  if (loading) return <Spinner />;
+  const lastSlug = getLastVisitedSlug();
+  if (!session) {
+    if (lastSlug) return <Navigate to={shopPath.home(lastSlug)} replace />;
+    return <LandingPage onLogin={() => navigate('/login')} />;
+  }
+  if (!profile?.shop && profile?.role !== 'admin' && lastSlug) {
+    return <Navigate to={shopPath.home(lastSlug)} replace />;
+  }
+  return <Navigate to={homePathFor(profile)} replace />;
+};
 
-      try {
-        if (barbershopId && fetchAppointments) {
-          await fetchAppointments(barbershopId);
-        }
+const LoginRoute: React.FC = () => {
+  const { loading, session, profile } = useAuth();
+  if (loading) return <Spinner />;
+  if (!session) return <Login />;
+  return <Navigate to={homePathFor(profile)} replace />;
+};
 
-        const [barbersRes, servicesRes, inventoryRes, customersRes, settingsRes, shopRes, expensesRes] = await Promise.all([
-          supabase.from('barbers').select('*').eq('barbershop_id', barbershopId),
-          supabase.from('services').select('*').eq('barbershop_id', barbershopId),
-          supabase.from('inventory').select('*').eq('barbershop_id', barbershopId).gt('current_stock', 0),
-          supabase.from('customers').select('*, customer_packages(*)').eq('barbershop_id', barbershopId).order('name'),
-          supabase.from('barbershop_settings').select('*').eq('barbershop_id', barbershopId).maybeSingle(),
-          supabase.from('barbershops').select('name, subscription_status, expires_at, trial_ends_at, current_plan, slug').eq('id', barbershopId).single(),
-          supabase.from('expenses').select('*').eq('barbershop_id', barbershopId)
-        ]);
-
-        if (barbersRes.data) setBarbers(barbersRes.data);
-        if (servicesRes.data) setServices(servicesRes.data);
-        if (inventoryRes.data) setInventory(inventoryRes.data);
-        if (customersRes.data) setCustomers(customersRes.data);
-        if (shopRes.data) {
-          setBarbershopSlug(shopRes.data.slug);
-        }
-      } catch (err) {
-        console.error("Erro ao carregar dados administrativos:", err);
-      }
-    };
-
-    fetchAllAdminData();
-  }, [barbershopId, isAdmin, fetchAppointments]);
+/** Cadastro de dono: quem chega aqui sem barbearia vira admin e cria a sua. */
+const RegistrarRoute: React.FC = () => {
+  const { loading, session, profile, isAdmin, reloadProfile } = useAuth();
+  const [promoting, setPromoting] = useState(false);
+  const needsPromotion = !!session && !!profile && !profile.shop && !isAdmin;
 
   useEffect(() => {
-    if (isResetPasswordRoute.current) return;
+    if (!needsPromotion || promoting) return;
+    setPromoting(true);
+    (async () => {
+      const { error } = await supabase.from('profiles').update({ role: 'admin' }).eq('id', session!.user.id);
+      if (error) console.error('Erro ao definir perfil de dono:', error);
+      await reloadProfile();
+      setPromoting(false);
+    })();
+  }, [needsPromotion, promoting, session, reloadProfile]);
 
-    const pathSlug = window.location.pathname.split('/')[1];
-    if (isAdmin && barbershopSlug && pathSlug && !isReservedRoute(pathSlug)) {
-      if (pathSlug !== barbershopSlug) {
-        localStorage.setItem('last_visited_slug', pathSlug);
-        setTimeout(() => {
-          window.location.reload();
-        }, 100);
-      }
-    }
-  }, [isAdmin, barbershopSlug]);
+  if (loading) return <Spinner />;
+  if (!session) return <Login />;
+  if (profile?.shop) return <Navigate to={homePathFor(profile)} replace />;
+  if (!isAdmin) return <Spinner />;
+  return <CreateBarbershop />;
+};
 
+const ProfileRoute: React.FC = () => {
+  const { loading, session, profile, isAdmin, userName } = useAuth();
+  const logout = useLogout();
+  if (loading) return <Spinner />;
+  if (!session) return <Login />;
+  if (profile?.shop) return <Navigate to={shopPath.profile(profile.shop.slug)} replace />;
+  return (
+    <div className="min-h-screen bg-black text-white">
+      <ProfileView
+        userName={userName}
+        email={session.user.email}
+        avatarUrl={session.user.user_metadata?.avatar_url}
+        isAdmin={isAdmin}
+        slug={null}
+        onLogout={() => logout(null)}
+      />
+    </div>
+  );
+};
+
+const ResetPasswordRoute: React.FC = () => {
+  const navigate = useNavigate();
+  return <ResetPassword onBack={() => navigate('/', { replace: true })} />;
+};
+
+/** URLs antigas (/admin/..., /billing, /settings...) e retornos do Stripe. */
+const LegacyRedirect: React.FC<{ to: (slug: string) => string }> = ({ to }) => {
+  const { loading, session, profile } = useAuth();
+  if (loading) return <Spinner />;
+  if (!session) return <Navigate to="/login" replace />;
+  if (profile?.shop) return <Navigate to={to(profile.shop.slug)} replace />;
+  return <Navigate to={homePathFor(profile)} replace />;
+};
+
+// ---------- barbearia (/:slug/...) ----------
+
+interface ShopContext {
+  slug: string;
+  shop: ShopInfo;
+  barbershopId: string;
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+}
+const useShop = () => useOutletContext<ShopContext>();
+
+const ShopLayout: React.FC = () => {
+  const { slug: rawSlug = '' } = useParams();
+  const slug = rawSlug.trim().toLowerCase();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { loading, session, profile, isAdmin, reloadProfile } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [linkState, setLinkState] = useState<'idle' | 'linking' | 'not_found'>('idle');
+  const validSlug = isShopSlug(slug);
+
+  // Lembra a última barbearia e aponta o manifest PWA para ela (api/manifest/[slug].ts).
   useEffect(() => {
-    if (isResetPasswordRoute.current) return;
+    if (!validSlug) return;
+    setLastVisitedSlug(slug);
+    const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    const href = `/api/manifest/${encodeURIComponent(slug)}`;
+    if (link && link.getAttribute('href') !== href) link.setAttribute('href', href);
+  }, [slug, validSlug]);
 
-    const handleLocationChange = () => {
-      const pathSlug = window.location.pathname.split('/')[1];
-
-      if (isAdmin && barbershopSlug && pathSlug && !isReservedRoute(pathSlug)) {
-        if (pathSlug !== barbershopSlug && previousSlug.current !== pathSlug) {
-          previousSlug.current = pathSlug;
-          setTimeout(() => {
-            window.location.reload();
-          }, 150);
-        }
-      }
-    };
-
-    window.addEventListener('popstate', handleLocationChange);
-
-    const originalPushState = window.history.pushState;
-    window.history.pushState = function (...args) {
-      originalPushState.apply(this, args);
-      handleLocationChange();
-    };
-
-    return () => {
-      window.removeEventListener('popstate', handleLocationChange);
-      window.history.pushState = originalPushState;
-    };
-  }, [isAdmin, barbershopSlug]);
-
+  // Cliente logado sem barbearia que abre o link de uma: vincula a ela.
+  const needsLink = validSlug && !loading && !!session && !!profile && !profile.shop && !isAdmin;
   useEffect(() => {
-    if (isResetPasswordRoute.current) return;
-
-    const path = window.location.pathname.split('/')[1];
-
-    const isValidSlug = (s: string) => /^[a-z0-9-_]{1,80}$/i.test(s);
-
-    // 1. GESTÃO DE ROTAS E VIEW (LANDING vs APP)
-    if (path === '') {
-      const savedSlug = localStorage.getItem('last_visited_slug');
-
-      if (savedSlug && isValidSlug(savedSlug)) {
-        window.location.replace(`/${savedSlug}`);
+    if (!needsLink || linkState !== 'idle') return;
+    setLinkState('linking');
+    (async () => {
+      const { data: shop } = await supabase.from('barbershops').select('id').eq('slug', slug).maybeSingle();
+      if (!shop) {
+        setLinkState('not_found');
         return;
       }
-
-      if (!session && view !== 'landing') {
-        setView('landing');
-      } else if (session && view === 'landing') {
-        setView('profile');
-      }
-    } else if (!isReservedRoute(path)) {
-      // Só atualiza o slug se ele for realmente diferente do atual
-      if (urlSlug !== path) {
-        localStorage.setItem('last_visited_slug', path);
-        setUrlSlug(path);
-      }
-    } else if (path === 'registrar' && view !== 'create_barbershop') {
-      setView('create_barbershop');
-    }
-
-    // 2. MANIFEST PWA da barbearia (api/manifest/[slug].ts, mesmo domínio)
-    if (urlSlug) {
-      const manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
-      const href = `/api/manifest/${encodeURIComponent(urlSlug)}`;
-      if (manifestLink && manifestLink.getAttribute('href') !== href) {
-        manifestLink.setAttribute('href', href);
-      }
-    }
-    // 3. OUVINTE DE AUTH (SUPABASE)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, currentSession) => {
-      // Evita atualizar se a sessão for a mesma
-      if (JSON.stringify(currentSession) !== JSON.stringify(session)) {
-        setSession(currentSession);
-      }
-
-      if (currentSession) {
-        if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
-          fetchProfile(currentSession, true, path);
-        }
-      } else {
-        setLoading(false);
-        hasRedirected.current = false;
-        if (!urlSlug && path === '') {
-          setView('landing');
-        }
-      }
-    });
-
-    return () => subscription.unsubscribe();
-    // Remova o 'view' das dependências se ele não for usado para lógica de decisão aqui dentro
-  }, [urlSlug, session]);
-
-  const fetchProfile = async (currentSession: any, allowRedirect: boolean, currentPath: string | null) => {
-    try {
-      if (isResetPasswordRoute.current || window.location.pathname.includes('reset-password')) {
-        setView('reset_password');
-        setLoading(false);
-        return;
-      }
-
-      let { data: profile, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
-        .select(`
-        role, 
-        full_name, 
-        barbershop_id, 
-        barbershops:barbershop_id(name, slug, subscription_status, trial_ends_at, expires_at, current_plan)
-      `)
-        .eq('id', currentSession.user.id)
-        .maybeSingle();
+        .update({ barbershop_id: shop.id, role: 'client' })
+        .eq('id', session!.user.id);
+      if (error) console.error('Erro ao vincular à barbearia:', error);
+      await reloadProfile();
+      setLinkState('idle');
+    })();
+  }, [needsLink, linkState, slug, session, reloadProfile]);
 
-      if (error) throw error;
+  if (!validSlug) return <Navigate to="/" replace />;
+  if (loading) return <Spinner />;
+  if (!session) return <Login />;
+  if (linkState === 'not_found') return <NotFound message="Barbearia não encontrada" />;
+  if (!profile) return <Spinner />;
 
-      const normalizedCurrentPath = (currentPath || '').trim().toLowerCase();
-      const isRegistrarRoute = normalizedCurrentPath === 'registrar';
-
-
-      if (profile?.barbershop_id) {
-        const { data: barbershopData } = await supabase
-          .from('barbershops')
-          .select('name, slug, subscription_status, trial_ends_at, expires_at, current_plan')
-          .eq('id', profile.barbershop_id)
-          .single();
-
-        if (barbershopData) {
-          setBarbershopName(barbershopData.name || '');
-          setBarbershopSlug(barbershopData.slug);
-          setDbSubscriptionStatus(barbershopData.subscription_status);
-          setExpiresAt(barbershopData.expires_at);
-          setCurrentPlan(barbershopData.current_plan);
-
-          const now = new Date();
-          const isTrialActive = barbershopData.trial_ends_at ? new Date(barbershopData.trial_ends_at) > now : false;
-          const isSubscriptionActive =
-            barbershopData.subscription_status === 'active' &&
-            barbershopData.expires_at &&
-            new Date(barbershopData.expires_at) > now;
-          setIsBlocked(!isTrialActive && !isSubscriptionActive);
-
-          if (normalizedCurrentPath && !isReservedRoute(normalizedCurrentPath) && normalizedCurrentPath !== barbershopData.slug) {
-            window.history.pushState({}, '', `/${barbershopData.slug}`);
-            setUrlSlug(barbershopData.slug);
-
-            if (profile.role === 'admin') {
-              setView('admin');
-            } else {
-              setView('client');
-            }
-
-            setLoading(false);
-            return;
-          }
-
-          if (!normalizedCurrentPath || isReservedRoute(normalizedCurrentPath)) {
-            setUrlSlug(barbershopData.slug);
-          }
-        }
-      }
-
-      if (profile && !profile.barbershop_id) {
-        if (isRegistrarRoute && profile.role !== 'admin') {
-          await supabase
-            .from('profiles')
-            .update({ role: 'admin' })
-            .eq('id', currentSession.user.id);
-
-          profile.role = 'admin';
-        }
-        else if (normalizedCurrentPath && !isReservedRoute(normalizedCurrentPath)) {
-          const { data: bData } = await supabase
-            .from('barbershops')
-            .select('id, name, slug, subscription_status, trial_ends_at, expires_at, current_plan')
-            .eq('slug', normalizedCurrentPath)
-            .maybeSingle();
-
-          if (bData) {
-            await supabase
-              .from('profiles')
-              .update({ barbershop_id: bData.id, role: 'client' })
-              .eq('id', currentSession.user.id);
-
-            profile.barbershop_id = bData.id;
-            profile.role = 'client';
-            (profile as any).barbershops = bData;
-          }
-        }
-      }
-      if (!profile) {
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        const { data: retryProfile } = await supabase
-          .from('profiles')
-          .select(`
-            role,
-            full_name,
-            barbershop_id,
-            barbershops:barbershop_id(name, slug, subscription_status, trial_ends_at, expires_at, current_plan)
-          `)
-          .eq('id', currentSession.user.id)
-          .maybeSingle();
-
-        if (!retryProfile) {
-          if (allowRedirect && !hasRedirected.current) {
-            setView(isRegistrarRoute ? 'create_barbershop' : 'profile');
-            hasRedirected.current = true;
-          }
-          return;
-        }
-        profile = retryProfile;
-      }
-
-      const barbershopData = (profile as any).barbershops;
-      const myBarbershopSlug = (barbershopData?.slug || '').trim().toLowerCase();
-      const shopName = barbershopData?.name || '';
-
-      setUserName(profile.full_name || currentSession.user.email.split('@')[0]);
-      setBarbershopId(profile.barbershop_id);
-      setBarbershopName(shopName);
-      setBarbershopSlug(myBarbershopSlug);
-
-      if (barbershopData) {
-        setDbSubscriptionStatus(barbershopData.subscription_status);
-        setExpiresAt(barbershopData.expires_at);
-        setCurrentPlan(barbershopData.current_plan);
-        const now = new Date();
-        const isTrialActive = barbershopData.trial_ends_at ? new Date(barbershopData.trial_ends_at) > now : false;
-        const isSubscriptionActive =
-          barbershopData.subscription_status === 'active' &&
-          barbershopData.expires_at &&
-          new Date(barbershopData.expires_at) > now;
-
-        setIsBlocked(!isTrialActive && !isSubscriptionActive);
-      }
-
-      const isUserAdmin = profile.role === 'admin';
-
-      if (isUserAdmin) {
-        setIsAdmin(true);
-        if (allowRedirect && !hasRedirected.current) {
-          if (profile.barbershop_id) {
-            setView('admin');
-
-            const pathSlug = window.location.pathname.split('/')[1];
-            if (pathSlug && pathSlug !== myBarbershopSlug) {
-              setTimeout(() => {
-                window.location.reload();
-              }, 200);
-            }
-
-            if (myBarbershopSlug && normalizedCurrentPath !== myBarbershopSlug) {
-              window.history.pushState({}, '', `/${myBarbershopSlug}`);
-              setUrlSlug(myBarbershopSlug);
-            }
-          } else {
-            setView('create_barbershop');
-          }
-          hasRedirected.current = true;
-        }
-      } else {
-        setIsAdmin(false);
-        if (allowRedirect && !hasRedirected.current) {
-          if (urlSlug || (normalizedCurrentPath !== '' && !isReservedRoute(normalizedCurrentPath))) {
-            setView('client');
-          } else {
-            setView('profile');
-          }
-          hasRedirected.current = true;
-        }
-      }
-    } catch (err) {
-      console.error("❌ Erro fatal no fetchProfile:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const navigateTo = (newView: ViewState) => {
-    if (isAdmin && !barbershopId && newView !== 'create_barbershop') {
-      setView('create_barbershop');
-      return;
-    }
-    setView(newView);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleAdminTabChange = (tab: AdminTab) => {
-    if (isBlocked && tab !== 'billing' && tab !== 'dashboard') {
-      setAdminActiveTab('billing');
-      setAdminSidebarOpen(false);
-      return;
-    }
-    setAdminActiveTab(tab);
-    setAdminSidebarOpen(false);
-  };
-
-  const handleLogout = async () => {
-    hasRedirected.current = false;
-    isResetPasswordRoute.current = false;
-    await supabase.auth.signOut();
-    setBarbershopId(null);
-    setIsAdmin(false);
-    setUserName('');
-    setSession(null);
-    setBarbershopSlug(null);
-
-    if (urlSlug) setView('client'); else setView('profile');
-    if (urlSlug && window.location.pathname !== `/${urlSlug}`) {
-      window.history.pushState({}, '', `/${urlSlug}`);
-    }
-  };
-
-  // No App.tsx
-  const handleFinalizeFromCalendar = (appointment: any) => {
-    // O componente AdminCalendarView já calculou isSubscriber() antes de renderizar
-    // Então passamos o appointment completo
-    setPendingCheckoutApp(appointment);
-    setAdminActiveTab('lancamento');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4">
-        <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-amber-500 font-black animate-pulse uppercase tracking-[0.3em] text-[10px]">
-          Barber Pro • Sincronizando
-        </p>
-      </div>
-    );
+  const shop = profile.shop;
+  if (!shop || !profile.barbershop_id) {
+    if (isAdmin) return <Navigate to="/registrar" replace />;
+    return <Spinner />; // vinculando
   }
 
-  if (!session && !isResetPasswordRoute.current) {
-    if (view === 'landing') {
-      return <LandingPage onLogin={() => setView('profile')} />;
-    }
-    return (
-      <Login onLoginSuccess={() => { hasRedirected.current = false; setLoading(true); }} />
-    );
+  // Cada usuário pertence a uma barbearia: outro slug leva para a sua (mantendo a subpágina).
+  if (shop.slug !== slug) {
+    const rest = location.pathname.split('/').slice(2).join('/');
+    return <Navigate to={`/${shop.slug}${rest ? `/${rest}` : ''}`} replace />;
   }
+
+  const isAdminRoute = location.pathname.startsWith(`/${slug}/admin`);
+  const ctx: ShopContext = { slug, shop, barbershopId: profile.barbershop_id, sidebarOpen, setSidebarOpen };
 
   return (
     <div className="min-h-screen flex flex-col bg-black text-white font-sans selection:bg-amber-500/30">
       <InstallBanner />
-
-      {view !== 'create_barbershop' && view !== 'reset_password' && (
-        <Header
-          view={isAdmin ? 'admin' : 'client'}
-          setView={(v) => navigateTo(v as ViewState)}
-          onProfileClick={() => navigateTo('profile')}
-          isAdmin={isAdmin}
-          showMenuButton={view === 'admin'}
-          onMenuClick={() => setAdminSidebarOpen(true)}
-        />
-      )}
-
+      <Header
+        title={shop.name}
+        isAdmin={isAdmin}
+        onLogoClick={() => navigate(isAdmin ? shopPath.admin(slug) : shopPath.home(slug))}
+        onProfileClick={() => navigate(shopPath.profile(slug))}
+        showMenuButton={isAdminRoute}
+        onMenuClick={() => setSidebarOpen(true)}
+      />
       <main className="flex-1">
-        {view === 'reset_password' && (
-          <ResetPassword onBack={() => {
-            isResetPasswordRoute.current = false;
-            if (session) {
-              setView('profile');
-            } else {
-              window.location.href = '/';
-            }
-          }} />
-        )}
-
-        {view === 'subscription_plans' && (
-  <SubscriptionPage
-    barbershopId={barbershopId!}
-    barbershopName={barbershopName}
-    userEmail={session?.user?.email}
-    subscriptionStatus={dbSubscriptionStatus}
-    expiresAt={expiresAt}
-    currentPlan={currentPlan}
-  />
-)}
-
-
-        {view === 'client' && urlSlug && (
-          <ClientHome onStartBooking={() => navigateTo('booking')} />
-        )}
-
-        {view === 'admin' && isAdmin && barbershopId && (
-          <div className="flex min-h-screen bg-[#0f1115] overflow-hidden">
-            <Sidebar
-              activeTab={adminActiveTab}
-              onTabChange={handleAdminTabChange}
-              isBlocked={isBlocked}
-              barbershopName={barbershopName}
-              isOpen={adminSidebarOpen}
-              onClose={() => setAdminSidebarOpen(false)}
-            />
-
-            <div className="flex-1 overflow-y-auto">
-              {adminActiveTab === 'dashboard' && (
-                <AdminDashboard
-                  barbershopId={barbershopId}
-                  expiresAt={expiresAt}
-                  subscriptionStatus={dbSubscriptionStatus}
-                  currentPlan={currentPlan}
-                />
-              )}
-
-              {adminActiveTab === 'caixa' && <CashFlowModule barbershopId={barbershopId} appointments={appointments} />}
-              {adminActiveTab === 'agendamentos' && (
-                <AdminCalendarView
-                  barbershopId={barbershopId}
-                  barbers={barbers}
-                  services={services}
-                  onSave={addAppointment}
-                  onUpdate={updateStatus}
-                  onDelete={deleteAppointment}
-                  onFinalize={handleFinalizeFromCalendar}
-                  appointments={appointments?.filter((app: any) => app.status !== 'cancelado')}
-                />
-              )}
-              {adminActiveTab === 'lancamento' && (
-                <CheckoutModule
-                  barbershopId={barbershopId}
-                  barbers={barbers}
-                  services={services}
-                  inventory={inventory}
-                  customers={customers}
-                  initialAppointment={pendingCheckoutApp}
-                  onSuccess={() => {
-                    setAdminActiveTab('dashboard');
-                    setPendingCheckoutApp(null);
-                    if (fetchAppointments) fetchAppointments(barbershopId);
-                  }}
-                />
-              )}
-              {adminActiveTab === 'comissoes' && <CommissionsModule barbershopId={barbershopId} />}
-              {adminActiveTab === 'clientes' && <CustomersModule barbershopId={barbershopId} />}
-              {adminActiveTab === 'club' && <ClubManagement barbershopId={barbershopId} />}
-              {adminActiveTab === 'estoque' && <InventoryModule barbershopId={barbershopId} />}
-              {adminActiveTab === 'despesas' && <ExpensesModule barbershopId={barbershopId} />}
-              {adminActiveTab === 'historico' && (
-                <SalesHistoryModule
-                  barbershopId={barbershopId}
-                  appointments={appointments}
-                  servicesList={services}
-                  productsList={inventory}
-                  barbers={barbers}
-                  onDelete={async (id: string) => {
-                    if (confirm('Deseja estornar esta venda?')) {
-                      await deleteAppointment(id);
-                      if (fetchAppointments) fetchAppointments(barbershopId);
-                    }
-                  }}
-                />
-              )}
-           {adminActiveTab === 'billing' && (
-  <SubscriptionPage
-    barbershopId={barbershopId!}
-    barbershopName={barbershopName}
-    userEmail={session?.user?.email}
-    subscriptionStatus={dbSubscriptionStatus}
-    expiresAt={expiresAt}
-    currentPlan={currentPlan}
-  />
-)}
-
-              {adminActiveTab === 'config' && <AdminSettings barbershopId={barbershopId} />}
-            </div>
-          </div>
-        )}
-
-        {view === 'create_barbershop' && isAdmin && <CreateBarbershop />}
-        {view === 'settings' && isAdmin && barbershopId && <AdminSettings barbershopId={barbershopId} />}
-        {view === 'booking' && <BookingFlow onComplete={() => navigateTo('client')} onCancel={() => navigateTo('client')} />}
-        {view === 'my_appointments' && (
-          <MyAppointments
-            onBack={() => setView('profile')}
-            customerName={userName}
-            customerPhone={session?.user?.phone || ""}
-            userId={session?.user?.id || ""}
-            isAdmin={isAdmin}
-            barbershopId={barbershopId}
-          />
-        )}
-
-        {view === 'profile' && (
-          <div className="max-w-xl mx-auto px-4 py-12 animate-in fade-in slide-in-from-bottom duration-700 pb-32 text-center">
-            <div className="flex flex-col items-center space-y-6 mb-12">
-              <div className="relative group">
-                <div className="absolute -inset-1.5 bg-gradient-to-r from-amber-500 to-yellow-600 rounded-full blur opacity-25 group-hover:opacity-60 transition duration-1000" />
-                <img
-                  src={session?.user?.user_metadata?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(userName || 'U')}&background=f59e0b&color=000&bold=true&size=128`}
-                  className="relative w-32 h-32 rounded-full border-4 border-black object-cover shadow-2xl"
-                  alt="Avatar"
-                />
-                {isAdmin && (
-                  <div className="absolute bottom-1 right-1 bg-amber-500 p-2.5 rounded-full border-4 border-black shadow-xl">
-                    <ShieldCheck size={24} className="text-black" />
-                  </div>
-                )}
-              </div>
-              <div className="space-y-2">
-                <h2 className="text-4xl font-black uppercase tracking-tighter italic">{userName}</h2>
-                <p className="text-zinc-500 font-mono text-xs tracking-widest">{session?.user?.email}</p>
-              </div>
-            </div>
-
-            <div className="space-y-6 max-w-md mx-auto">
-              <div className="bg-zinc-900/80 backdrop-blur-md border border-zinc-800 rounded-[3rem] overflow-hidden shadow-2xl text-left">
-                {isAdmin && barbershopId && (
-                  <button onClick={() => navigateTo('admin')} className="w-full flex items-center justify-between p-7 hover:bg-zinc-800 transition-all border-b border-zinc-800 text-amber-500 group">
-                    <div className="flex items-center gap-5">
-                      <LayoutDashboard size={24} className="group-hover:rotate-6 transition-transform" />
-                      <span className="font-black uppercase text-xs tracking-[0.2em]">Painel do Gestor</span>
-                    </div>
-                    <Plus size={18} className="text-zinc-700" />
-                  </button>
-                )}
-                <button onClick={() => navigateTo('my_appointments')} className="w-full flex items-center justify-between p-7 hover:bg-zinc-800 transition-all border-b border-zinc-800 group">
-                  <div className="flex items-center gap-5">
-                    <Calendar size={24} className="text-amber-500 group-hover:scale-110 transition-transform" />
-                    <span className="font-black uppercase text-xs tracking-[0.2em]">{isAdmin ? 'Agenda da Unidade' : 'Meus Agendamentos'}</span>
-                  </div>
-                  <Plus size={18} className="text-zinc-700" />
-                </button>
-                {isAdmin && barbershopId && (
-                  <button onClick={() => navigateTo('settings')} className="w-full flex items-center justify-between p-7 hover:bg-zinc-800 transition-all border-b border-zinc-800 group text-zinc-300">
-                    <div className="flex items-center gap-5">
-                      <Settings size={24} className="group-hover:rotate-90 transition-transform duration-500" />
-                      <span className="font-black uppercase text-xs tracking-[0.2em]">Configurações de Trabalho</span>
-                    </div>
-                    <Plus size={18} className="text-zinc-700" />
-                  </button>
-                )}
-                <button onClick={handleLogout} className="w-full flex items-center gap-5 p-7 hover:bg-red-500/10 transition-all text-red-500 group">
-                  <LogOut size={24} className="group-hover:-translate-x-1 transition-transform" />
-                  <span className="font-black uppercase text-xs tracking-[0.2em]">Sair da Plataforma</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <Outlet context={ctx} />
       </main>
     </div>
   );
 };
 
-const App: React.FC = () => {
+const ShopIndex: React.FC = () => {
+  const { slug } = useShop();
+  const { isAdmin } = useAuth();
+  const navigate = useNavigate();
+  if (isAdmin) return <Navigate to={shopPath.admin(slug)} replace />;
+  return <ClientHome onStartBooking={() => navigate(shopPath.booking(slug))} />;
+};
+
+const BookingRoute: React.FC = () => {
+  const { slug } = useShop();
+  const navigate = useNavigate();
+  const back = () => navigate(shopPath.home(slug));
+  return <BookingFlow onComplete={back} onCancel={back} />;
+};
+
+const ShopProfileRoute: React.FC = () => {
+  const { slug } = useShop();
+  const { session, isAdmin, userName } = useAuth();
+  const logout = useLogout();
   return (
-    <BookingProvider>
-      <AppContent />
-    </BookingProvider>
+    <ProfileView
+      userName={userName}
+      email={session?.user?.email}
+      avatarUrl={session?.user?.user_metadata?.avatar_url}
+      isAdmin={isAdmin}
+      slug={slug}
+      onLogout={() => logout(slug)}
+    />
   );
 };
+
+const AppointmentsRoute: React.FC = () => {
+  const { slug, barbershopId } = useShop();
+  const { session, isAdmin, userName } = useAuth();
+  const navigate = useNavigate();
+  return (
+    <MyAppointments
+      onBack={() => navigate(shopPath.profile(slug))}
+      customerName={userName}
+      customerPhone={session?.user?.phone || ''}
+      userId={session?.user?.id || ''}
+      isAdmin={isAdmin}
+      barbershopId={barbershopId}
+    />
+  );
+};
+
+const ShopRedirect: React.FC<{ to: (slug: string) => string }> = ({ to }) => {
+  const { slug } = useShop();
+  return <Navigate to={to(slug)} replace />;
+};
+
+const AdminOnly: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { slug } = useShop();
+  const { isAdmin } = useAuth();
+  return isAdmin ? <>{children}</> : <Navigate to={shopPath.home(slug)} replace />;
+};
+
+const SettingsRoute: React.FC = () => {
+  const { barbershopId } = useShop();
+  return <AdminOnly><AdminSettings barbershopId={barbershopId} /></AdminOnly>;
+};
+
+const AdminRoute: React.FC = () => {
+  const { shop, barbershopId, sidebarOpen, setSidebarOpen } = useShop();
+  const { isBlocked, session } = useAuth();
+  const closeSidebar = useCallback(() => setSidebarOpen(false), [setSidebarOpen]);
+  return (
+    <AdminOnly>
+      <AdminArea
+        barbershopId={barbershopId}
+        shop={shop}
+        isBlocked={isBlocked}
+        userEmail={session?.user?.email}
+        sidebarOpen={sidebarOpen}
+        onSidebarClose={closeSidebar}
+      />
+    </AdminOnly>
+  );
+};
+
+const AppRoutes: React.FC = () => (
+  <Routes>
+    <Route path="/" element={<HomeRoute />} />
+    <Route path="/login" element={<LoginRoute />} />
+    <Route path="/registrar" element={<RegistrarRoute />} />
+    <Route path="/profile" element={<ProfileRoute />} />
+    <Route path="/reset-password" element={<ResetPasswordRoute />} />
+
+    {/* compatibilidade: rotas antigas e URLs de retorno do Stripe */}
+    <Route path="/admin/*" element={<LegacyRedirect to={(s) => shopPath.admin(s)} />} />
+    <Route path="/billing" element={<LegacyRedirect to={(s) => shopPath.admin(s, 'billing')} />} />
+    <Route path="/settings" element={<LegacyRedirect to={shopPath.settings} />} />
+    <Route path="/my_appointments" element={<LegacyRedirect to={shopPath.appointments} />} />
+    <Route path="/create_barbershop" element={<Navigate to="/registrar" replace />} />
+
+    <Route path="/:slug" element={<ShopLayout />}>
+      <Route index element={<ShopIndex />} />
+      <Route path="agendar" element={<BookingRoute />} />
+      <Route path="perfil" element={<ShopProfileRoute />} />
+      <Route path="agendamentos" element={<AppointmentsRoute />} />
+      <Route path="configuracoes" element={<SettingsRoute />} />
+      <Route path="admin" element={<ShopRedirect to={(s) => shopPath.admin(s)} />} />
+      <Route path="admin/:tab" element={<AdminRoute />} />
+      <Route path="*" element={<ShopRedirect to={shopPath.home} />} />
+    </Route>
+
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>
+);
+
+const App: React.FC = () => (
+  <BrowserRouter>
+    <AuthProvider>
+      <BookingProvider>
+        <ScrollToTop />
+        <AppRoutes />
+      </BookingProvider>
+    </AuthProvider>
+  </BrowserRouter>
+);
 
 export default App;

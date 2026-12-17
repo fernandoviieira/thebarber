@@ -29,7 +29,10 @@ pública de agendamento (`/<slug>`) e um painel de gestão.
 ## Arquitetura
 
 ```
-App.tsx, views/, components/   SPA (o roteamento é feito pelo primeiro segmento da URL)
+App.tsx                        rotas (React Router): /, /login, /registrar, /:slug, /:slug/agendar,
+                               /:slug/perfil, /:slug/agendamentos, /:slug/admin/:tab
+lib/auth.tsx                   sessão + perfil (papel, barbearia) via contexto
+views/, components/            telas
 lib/                           client Supabase tipado, tipos do banco, regras puras (+ testes)
 api/manifest/[slug].ts         Vercel Edge Function: manifest PWA por barbearia
 supabase/functions/            Edge Functions: checkout, portal, clube, webhook, WhatsApp, IA

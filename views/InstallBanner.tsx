@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Download, X, Share, Share2, PlusSquare, Home, Info } from 'lucide-react';
 
+const DISMISS_DAYS = 7;
+const INSTALLED_KEY = 'pwa_installed';
+
 export function InstallBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isIOS, setIsIOS] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [showIOSHelp, setShowIOSHelp] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {
     const checkStandalone = () => {
@@ -19,6 +23,8 @@ export function InstallBanner() {
       setIsStandalone(standalone);
 
       if (standalone) {
+        // Aberto como app: lembra disso para não oferecer instalação no navegador.
+        try { localStorage.setItem(INSTALLED_KEY, '1'); } catch { /* ignore */ }
         return true;
       }
       return false;
@@ -54,14 +60,15 @@ export function InstallBanner() {
 
         const now = Date.now();
         const daysSinceDismiss = (now - parseInt(lastDismissed)) / (1000 * 60 * 60 * 24);
-        return daysSinceDismiss < 1;
+        return daysSinceDismiss < DISMISS_DAYS;
       } catch (error) {
         console.error('❌ Erro ao verificar dismiss:', error);
         return false;
       }
     };
 
-    const wasDismissedRecently = checkDismissed();
+    const wasDismissedRecently = checkDismissed() || localStorage.getItem(INSTALLED_KEY) === '1';
+    setIsDismissed(wasDismissedRecently);
 
     if (!wasDismissedRecently) {
       if (iOSDetected) {
@@ -83,21 +90,19 @@ export function InstallBanner() {
     const handleAppInstalled = () => {
       setIsVisible(false);
       setShowIOSHelp(false);
+      setDeferredPrompt(null);
+      try { localStorage.setItem(INSTALLED_KEY, '1'); } catch { /* ignore */ }
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.addEventListener('appinstalled', handleAppInstalled);
 
-    const showTimer = setTimeout(() => {
-      if (!isStandalone && !isVisible && !wasDismissedRecently) {
-        setIsVisible(true);
-      }
-    }, 3000);
+    // Sem timer de fallback: no Android/desktop o banner só aparece quando o navegador
+    // dispara beforeinstallprompt, o que NÃO acontece se o app já estiver instalado.
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
-      clearTimeout(showTimer);
     };
   }, []);
 
@@ -118,6 +123,7 @@ export function InstallBanner() {
 
   const handleDismiss = () => {
     setIsVisible(false);
+    setIsDismissed(true);
     setShowIOSHelp(false);
     localStorage.setItem('pwa_banner_dismissed', Date.now().toString());
   };
@@ -128,6 +134,7 @@ export function InstallBanner() {
   };
   const handleCloseIOSHelp = () => {
     setShowIOSHelp(false);
+    setIsDismissed(true);
     localStorage.setItem('pwa_banner_dismissed', Date.now().toString());
   };
 
@@ -135,7 +142,7 @@ export function InstallBanner() {
     return null;
   }
 
-  const showIOSFloatingButton = isIOS && !showIOSHelp && !isStandalone;
+  const showIOSFloatingButton = isIOS && !showIOSHelp && !isStandalone && !isDismissed;
 
   return (
     <>

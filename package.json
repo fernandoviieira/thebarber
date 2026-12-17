@@ -19,6 +19,7 @@
     "react": "^19.2.3",
     "react-datepicker": "^9.1.0",
     "react-dom": "^19.2.3",
+    "react-router-dom": "^7.18.8",
     "workbox-window": "^7.3.0"
   },
   "devDependencies": {
