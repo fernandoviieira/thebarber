@@ -119,7 +119,6 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [barbershopPhone, setBarbershopPhone] = useState('');
 
   // ✅ NOVO: Estado para identificar se é assinante
   const [isSubscriber, setIsSubscriber] = useState(false);
@@ -220,7 +219,6 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
 
         if (barbershop) {
           setCurrentBarbershopId(barbershop.id);
-          setBarbershopPhone(barbershop.phone);
           const [barbersRes, servicesRes, settingsRes] = await Promise.all([
             supabase.from('barbers').select('*').eq('barbershop_id', barbershop.id).order('name'),
             supabase.from('services').select('*').eq('barbershop_id', barbershop.id).order('name'),
@@ -375,22 +373,15 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
       try {
         await fetchAppointments(currentBarbershopId);
 
-        const planMessage = isSubscriber && subscriberInfo?.willUseSubscription
-          ? `🎟️ *Plano utilizado:* ${subscriberInfo.planName}\n💳 *Valor:* R$ 0,00 (Crédito do plano)\n`
-          : `💰 *Valor:* R$ ${totalPrice.toFixed(2)}`;
+        // A mensagem e os números são montados na edge function a partir do banco
+        if (result.appointment_id) {
+          const { error: funcError } = await supabase.functions.invoke('send-whatsapp', {
+            body: { appointmentId: result.appointment_id, type: 'created' }
+          });
 
-        const payload = {
-          number: customerPhone,
-          shopNumber: barbershopPhone,
-          message: `🔥 *AGENDAMENTO CONFIRMADO* 🔥\n\nOlá, ${customerName}!\n\n✂️ Serviço: ${newBooking.service}\n👨‍💼 Profissional: ${newBooking.barber}\n📅 Data: ${new Date(selectedDate + 'T12:00:00').toLocaleDateString('pt-BR')}\n🕐 Horário: ${selectedTime}\n${planMessage}\n\n _Mensagem automatica, por favor não responder._`
-        };
-
-        const { data, error: funcError } = await supabase.functions.invoke('send-whatsapp', {
-          body: payload
-        });
-
-        if (funcError) {
-          console.error("❌ Erro detalhado da Function:", funcError);
+          if (funcError) {
+            console.error("❌ Erro detalhado da Function:", funcError);
+          }
         }
 
       } catch (err) {

@@ -38,12 +38,12 @@ export interface ActiveSubscription {
 
 interface BookingContextType {
   appointments: Appointment[];
-  addAppointment: (appointment: Omit<Appointment, 'id'>) => Promise<{ success: boolean; error?: string }>;
+  addAppointment: (appointment: Omit<Appointment, 'id'>) => Promise<{ success: boolean; error?: string; appointment_id?: string }>;
   updateStatus: (id: string, updates: any) => Promise<{ success: boolean; error?: string }>;
   deleteAppointment: (id: string) => Promise<{ success: boolean; error?: string }>;
   fetchAppointments: (barbershopId?: string) => Promise<void>;
   checkSlotAvailability: (barberId: string, date: string, time: string) => Promise<boolean>;
-  sendCancellationNotification: (appointment: Appointment, barbershopPhone: string) => Promise<{ success: boolean; error?: string }>;
+  sendCancellationNotification: (appointment: Appointment) =>Promise<{ success: boolean; error?: string }>;
   reservingSlots: Set<string>;
   loading: boolean;
   // ✅ NOVAS FUNÇÕES PARA ASSINANTES
@@ -334,38 +334,12 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const sendCancellationNotification = useCallback(async (
-    appointment: Appointment,
-    barbershopPhone: string
+    appointment: Appointment
   ): Promise<{ success: boolean; error?: string }> => {
     try {
-      if (!barbershopPhone || barbershopPhone.trim() === '') {
-        return {
-          success: false,
-          error: 'Telefone da barbearia não informado'
-        };
-      }
-
-      const formattedDate = new Date(appointment.date + 'T00:00:00').toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
-
-      const message = `🔔 *AGENDAMENTO CANCELADO* 🔔\n\n` +
-        `👤 *Cliente:* ${appointment.customerName}\n` +
-        `📞 *Telefone:* ${appointment.customerPhone}\n` +
-        `💈 *Serviço:* ${appointment.service}\n` +
-        `✂️ *Barbeiro:* ${appointment.barber}\n` +
-        `📅 *Data:* ${formattedDate}\n` +
-        `⏰ *Horário:* ${appointment.time}\n\n` +
-        `❌ _O cliente cancelou este agendamento._`;
-
-      const { data, error } = await supabase.functions.invoke('send-whatsapp', {
-        body: {
-          number: appointment.customerPhone,
-          shopNumber: barbershopPhone,
-          message: message
-        }
+      // A mensagem e os números são montados na edge function a partir do banco
+      const { error } = await supabase.functions.invoke('send-whatsapp', {
+        body: { appointmentId: appointment.id, type: 'cancelled' }
       });
 
       if (error) {
@@ -548,7 +522,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [fetchAppointments, fetchActiveSubscriptions]);
 
-  const addAppointment = async (data: Omit<Appointment, 'id'>): Promise<{ success: boolean; error?: string }> => {
+  const addAppointment = async (data: Omit<Appointment, 'id'>): Promise<{ success: boolean; error?: string; appointment_id?: string }> => {
     try {
       const { data: userData } = await supabase.auth.getUser();
       const rpcParams = {
@@ -605,7 +579,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         }
       }
 
-      return { success: true };
+      return { success: true, appointment_id: result.appointment_id };
 
     } catch (err: any) {
       console.error("❌ Erro ao adicionar agendamento:", err);

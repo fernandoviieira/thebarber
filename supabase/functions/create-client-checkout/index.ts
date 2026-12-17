@@ -1,61 +1,47 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import Stripe from "https://esm.sh/stripe@14.14.0?target=deno"
+// Checkout do cliente final para assinar um plano do clube de uma barbearia.
+import { requireUser, supabaseAdmin } from '../_shared/auth.ts';
+import { errorResponse, HttpError, json, preflight, readJson, requireString, safeRedirectUrl } from '../_shared/http.ts';
+import { stripe } from '../_shared/stripe.ts';
 
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
-  httpClient: Stripe.createFetchHttpClient(),
-})
-
-const ALLOWED_ORIGIN = Deno.env.get('FRONTEND_URL') ?? 'https://thebarber-delta.vercel.app';
-
-function buildCorsHeaders(req: Request) {
-  const origin = req.headers.get('origin') ?? '';
-  const allowedOrigin = origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN;
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform',
-    'Vary': 'Origin',
-  };
-}
-
-serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: buildCorsHeaders(req) })
+Deno.serve(async (req) => {
+  const pre = preflight(req);
+  if (pre) return pre;
 
   try {
-    const { priceId, customerId, successUrl, cancelUrl, planId, barbershopId } = await req.json()
+    const user = await requireUser(req);
+    const body = await readJson(req);
+    const planId = requireString(body.planId, 'planId');
 
-    // Cria a sessão de checkout no Stripe
+    // Preço e barbearia vêm do banco, nunca do cliente
+    const { data: plan, error } = await supabaseAdmin
+      .from('club_plans')
+      .select('id, barbershop_id, stripe_price_id, is_active')
+      .eq('id', planId)
+      .maybeSingle();
+
+    if (error || !plan || plan.is_active === false || !plan.stripe_price_id) {
+      throw new HttpError(404, 'Plano não encontrado ou inativo');
+    }
+
+    const metadata = {
+      type: 'club_member',
+      customerId: user.id, // sempre o usuário logado
+      planId: plan.id,
+      barbershopId: plan.barbershop_id,
+    };
+
     const session = await stripe.checkout.sessions.create({
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [{ price: plan.stripe_price_id, quantity: 1 }],
       mode: 'subscription',
-      success_url: successUrl,
-      cancel_url: cancelUrl,
-      // Metadata para o Webhook identificar o pagamento
-      metadata: {
-        type: 'club_member',
-        customerId: customerId,
-        planId: planId,       // OBRIGATÓRIO
-        barbershopId: barbershopId // OBRIGATÓRIO
-      },
-      subscription_data: {
-        metadata: {
-          type: 'club_member',
-          customerId: customerId,
-          planId: planId,       // OBRIGATÓRIO
-          barbershopId: barbershopId // OBRIGATÓRIO
-        }
-      }
-    })
+      customer_email: user.email ?? undefined,
+      success_url: safeRedirectUrl(req, body.successUrl),
+      cancel_url: safeRedirectUrl(req, body.cancelUrl),
+      metadata,
+      subscription_data: { metadata },
+    });
 
-    return new Response(JSON.stringify({ url: session.url }), {
-      headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' },
-      status: 200
-    })
-
-  } catch (error) {
-    console.error("Erro create-client-checkout:", error.message)
-    return new Response(JSON.stringify({ error: 'Erro ao processar checkout' }), {
-      headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' },
-      status: 400
-    })
+    return json(req, { url: session.url });
+  } catch (err) {
+    return errorResponse(req, err, 'Erro ao processar checkout');
   }
-})
+});

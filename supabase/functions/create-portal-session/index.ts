@@ -1,66 +1,36 @@
-// supabase/functions/create-portal-session/index.ts
-
-import Stripe from "https://esm.sh/stripe@14.14.0?target=deno"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
-  apiVersion: '2023-10-16',
-  httpClient: Stripe.createFetchHttpClient(),
-})
-
-const ALLOWED_ORIGIN = Deno.env.get('FRONTEND_URL') ?? 'https://thebarber-delta.vercel.app';
-
-function buildCorsHeaders(req: Request) {
-  const origin = req.headers.get('origin') ?? '';
-  const allowedOrigin = origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN;
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform',
-    'Vary': 'Origin',
-  };
-}
+// Portal de cobrança Stripe da barbearia (cartão, faturas, cancelamento).
+import { requireShopAdmin, supabaseAdmin } from '../_shared/auth.ts';
+import { errorResponse, HttpError, json, preflight, readJson, requireString, trustedOrigin } from '../_shared/http.ts';
+import { stripe } from '../_shared/stripe.ts';
 
 Deno.serve(async (req) => {
-  // Resposta para o preflight do CORS
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: buildCorsHeaders(req) })
-  }
+  const pre = preflight(req);
+  if (pre) return pre;
 
   try {
-    const { barbershopId } = await req.json()
+    const body = await readJson(req);
+    const barbershopId = requireString(body.barbershopId, 'barbershopId');
 
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    )
+    // Só o dono da barbearia acessa o portal de cobrança dela
+    await requireShopAdmin(req, barbershopId);
 
-    // Busca o customer_id salvo no banco
-    const { data: barbershop, error: dbError } = await supabaseAdmin
+    const { data: barbershop, error } = await supabaseAdmin
       .from('barbershops')
       .select('stripe_customer_id')
       .eq('id', barbershopId)
-      .single()
+      .single();
 
-    if (dbError || !barbershop?.stripe_customer_id) {
-      throw new Error('Cliente Stripe não encontrado para esta barbearia.')
+    if (error || !barbershop?.stripe_customer_id) {
+      throw new HttpError(404, 'Cliente Stripe não encontrado para esta barbearia.');
     }
 
-    // Cria a sessão do portal (onde ele gerencia cartão/cancelamento)
     const session = await stripe.billingPortal.sessions.create({
       customer: barbershop.stripe_customer_id,
-      return_url: `${req.headers.get('origin')}/billing`,
-    })
+      return_url: `${trustedOrigin(req)}/billing`,
+    });
 
-    return new Response(
-      JSON.stringify({ url: session.url }),
-      { headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' }, status: 200 }
-    )
-
-  } catch (error) {
-    console.error("Erro create-portal-session:", error.message)
-    return new Response(
-      JSON.stringify({ error: 'Erro ao criar sessão do portal' }),
-      { headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' }, status: 400 }
-    )
+    return json(req, { url: session.url });
+  } catch (err) {
+    return errorResponse(req, err, 'Erro ao criar sessão do portal');
   }
-})
+});

@@ -370,11 +370,15 @@ port = 54327
 backend = "postgres"
 
 [functions.send-whatsapp]
+verify_jwt = true
+
+# Stripe não envia JWT: a autenticidade é garantida pela assinatura (STRIPE_WEBHOOK_SECRET)
+[functions.stripe-webhook]
 verify_jwt = false
 
 [functions.get-ai-insights]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 import_map = "./functions/get-ai-insights/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx

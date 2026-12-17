@@ -1,51 +1,44 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
-import Stripe from "https://esm.sh/stripe@14.25.0?target=deno"
+// Cria (POST) ou desativa (DELETE) o produto/preço Stripe de um plano do clube.
+import { requireShopAdmin } from '../_shared/auth.ts';
+import { errorResponse, HttpError, json, preflight, readJson, requireString } from '../_shared/http.ts';
+import { stripe } from '../_shared/stripe.ts';
 
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
-  httpClient: Stripe.createFetchHttpClient(),
-})
-
-const ALLOWED_ORIGIN = Deno.env.get('FRONTEND_URL') ?? 'https://thebarber-delta.vercel.app';
-
-function buildCorsHeaders(req: Request) {
-  const origin = req.headers.get('origin') ?? '';
-  const allowedOrigin = origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN;
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS, DELETE',
-    'Vary': 'Origin',
-  };
-}
-
-serve(async (req) => {
-  const method = req.method;
-  if (method === 'OPTIONS') {
-    return new Response('ok', { headers: buildCorsHeaders(req) })
-  }
+Deno.serve(async (req) => {
+  const pre = preflight(req);
+  if (pre) return pre;
 
   try {
-    if (method === 'DELETE') {
-      const body = await req.json();
-      const { productId } = body;
-      if (!productId) {
-        console.error("❌ [ERRO] ProductId não foi enviado no corpo da requisição.");
-        throw new Error("productId is required for deletion");
-      }
+    if (req.method === 'DELETE') {
+      const body = await readJson(req);
+      const productId = requireString(body.productId, 'productId');
 
-      const product = await stripe.products.update(productId, { active: false });
-      return new Response(
-        JSON.stringify({ success: true, message: 'Produto desativado no Stripe', id: product.id }),
-        { headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' }, status: 200 }
-      )
+      // O dono é descoberto pelo próprio produto, não pelo que o cliente envia
+      const product = await stripe.products.retrieve(productId);
+      const ownerShopId = product.metadata?.barbershop_id;
+      if (!ownerShopId) throw new HttpError(403, 'Produto não pertence a um plano de clube');
+
+      await requireShopAdmin(req, ownerShopId);
+
+      await stripe.products.update(productId, { active: false });
+      return json(req, { success: true, id: productId });
     }
 
-    if (method === 'POST') {
-      const { name, description, amount, barbershopId } = await req.json();
+    if (req.method === 'POST') {
+      const body = await readJson(req);
+      const barbershopId = requireString(body.barbershopId, 'barbershopId');
+      const name = requireString(body.name, 'name');
+      const description = typeof body.description === 'string' && body.description.trim()
+        ? body.description.trim()
+        : undefined;
+      const amount = Number(body.amount);
+      if (!Number.isFinite(amount) || amount <= 0) throw new HttpError(400, 'Valor inválido');
+
+      await requireShopAdmin(req, barbershopId);
+
       const product = await stripe.products.create({
-        name: name,
-        description: description,
-        metadata: { barbershop_id: barbershopId }
+        name,
+        description,
+        metadata: { barbershop_id: barbershopId },
       });
       const price = await stripe.prices.create({
         product: product.id,
@@ -53,19 +46,12 @@ serve(async (req) => {
         currency: 'brl',
         recurring: { interval: 'month' },
       });
-      return new Response(
-        JSON.stringify({ priceId: price.id, productId: product.id }),
-        { headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' }, status: 200 }
-      )
+
+      return json(req, { priceId: price.id, productId: product.id });
     }
 
-    return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405 });
-
-  } catch (error) {
-    console.error(`🔥 [ERRO CRÍTICO]: ${error.message}`);
-    return new Response(
-      JSON.stringify({ error: 'Erro ao processar operação' }),
-      { headers: { ...buildCorsHeaders(req), 'Content-Type': 'application/json' }, status: 400 }
-    )
+    return json(req, { error: 'Method not allowed' }, 405);
+  } catch (err) {
+    return errorResponse(req, err, 'Erro ao processar operação');
   }
-})
+});

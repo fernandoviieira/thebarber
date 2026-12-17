@@ -44,7 +44,6 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
 }) => {
   const { appointments, loading, updateStatus, deleteAppointment, sendCancellationNotification, fetchAppointments } = useBooking();
   const [justUpdated, setJustUpdated] = useState<string | null>(null);
-  const [barbershopPhone, setBarbershopPhone] = useState<string>('');
   const [lastUpdate, setLastUpdate] = useState<number>(Date.now());
 
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('todos');
@@ -58,24 +57,6 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
   useEffect(() => {
     setLastUpdate(Date.now());
   }, [appointments]);
-
-  useEffect(() => {
-    const fetchBarbershopPhone = async () => {
-      if (barbershopId) {
-        const { data } = await supabase
-          .from('barbershops')
-          .select('phone')
-          .eq('id', barbershopId)
-          .single();
-
-        if (data?.phone) {
-          setBarbershopPhone(data.phone);
-        }
-      }
-    };
-
-    fetchBarbershopPhone();
-  }, [barbershopId]);
 
   const isDateInRange = (appointmentDate: string) => {
     const today = new Date();
@@ -221,8 +202,8 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
         } else {
           result = await updateStatus(id, { status: 'cancelado' });
 
-          if (result.success && appointment && barbershopPhone) {
-            sendCancellationNotification(appointment, barbershopPhone)
+          if (result.success && appointment) {
+            sendCancellationNotification(appointment)
               .then(notifResult => {
                 if (!notifResult.success) {
                   console.warn('⚠️ Notificação não enviada (em background):', notifResult.error);

@@ -1,21 +1,5 @@
-import Stripe from "npm:stripe@^14.14.0"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
-  httpClient: Stripe.createFetchHttpClient(),
-})
-
-const supabaseAdmin = createClient(
-  Deno.env.get('SUPABASE_URL') ?? '',
-  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-)
-
-// ✅ MAPEAMENTO PARA BATER EXATAMENTE COM OS NOMES DO SEU FRONTEND
-const PLAN_MAP: Record<string, string> = {
-  'price_1T9qnnCTbvM1pa7EwJFD7WhI': 'Mensal PRO',
-  'price_1SwTpoCTbvM1pa7Er9JCBnPA': 'Semestral ELITE',
-  'price_1SwTqVCTbvM1pa7EKBjA66GO': 'Anual BLACK',
-};
+import { supabaseAdmin } from '../_shared/auth.ts'
+import { LICENSE_PLANS, stripe } from '../_shared/stripe.ts'
 
 Deno.serve(async (req) => {
   const signature = req.headers.get('stripe-signature');
@@ -57,7 +41,7 @@ Deno.serve(async (req) => {
 
       // ✅ IDENTIFICAR O NOME DO PLANO BASEADO NO PRICE ID DA ASSINATURA
       const priceId = subscription.items.data[0].price.id;
-      const planFriendlyName = PLAN_MAP[priceId] || 'Plano Profissional';
+      const planFriendlyName = LICENSE_PLANS[priceId] || 'Plano Profissional';
 
       // Combinamos metadados do objeto de dados e da assinatura
       const metadata = {
@@ -87,7 +71,14 @@ Deno.serve(async (req) => {
       } else {
         const barbershopId = metadata.barbershopId;
 
-        if (!barbershopId) {
+        // Preço de plano clube (produto com barbershop_id) nunca ativa a licença da barbearia
+        const productId = subscription.items.data[0].price.product;
+        const isClubPrice = !LICENSE_PLANS[priceId] && typeof productId === 'string'
+          && !!(await stripe.products.retrieve(productId)).metadata?.barbershop_id;
+
+        if (isClubPrice) {
+          console.error(`❌ Preço ${priceId} é de plano clube; licença não ativada (barbearia ${barbershopId}).`);
+        } else if (!barbershopId) {
           console.error("❌ ERRO CRÍTICO: 'barbershopId' não encontrado nos metadados!");
         } else {
           const { data, error: shopError } = await supabaseAdmin

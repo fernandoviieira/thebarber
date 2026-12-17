@@ -352,6 +352,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     try {
       const payload = {
+        barbershopId,
         faturamentoBruto: totalBruto,
         lucroLiquido: lucroLiquidoRealFinal,
         status: lucroLiquidoRealFinal < 0 ? 'PREJUÍZO' : 'LUCRO',

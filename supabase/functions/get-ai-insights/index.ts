@@ -1,55 +1,37 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { GoogleGenerativeAI } from "https://esm.sh/@google/generative-ai@0.1.0";
+// Insight rápido da "Sarah" (Gemini) sobre os números do dashboard.
+import { GoogleGenerativeAI } from 'https://esm.sh/@google/generative-ai@0.1.0';
+import { requireShopAdmin } from '../_shared/auth.ts';
+import { errorResponse, HttpError, json, preflight, readJson } from '../_shared/http.ts';
 
-const ALLOWED_ORIGIN = Deno.env.get('FRONTEND_URL') ?? 'https://thebarber-delta.vercel.app';
+const MAX_PAYLOAD_CHARS = 5000;
 
-function buildCorsHeaders(req: Request) {
-  const origin = req.headers.get('origin') ?? '';
-  const allowedOrigin = origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN;
-  return {
-    "Access-Control-Allow-Origin": allowedOrigin,
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-supabase-client-platform",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Vary": "Origin",
-  };
-}
-
-serve(async (req) => {
-  // 1. Tratamento de CORS para o navegador não bloquear a chamada
-  if (req.method === "OPTIONS") return new Response("ok", { headers: buildCorsHeaders(req) });
+Deno.serve(async (req) => {
+  const pre = preflight(req);
+  if (pre) return pre;
 
   try {
-    // 2. Pegamos o objeto que vem do Dashboard (ajustado para bater com o seu payload)
-   const payload = await req.json(); 
+    const { barbershopId, ...metrics } = await readJson(req);
 
-    const apiKey = Deno.env.get("GEMINI_API_KEY");
-    if (!apiKey) throw new Error("GEMINI_API_KEY não encontrada nos Secrets do Supabase");
+    // Só o dono da barbearia consome a cota de IA
+    await requireShopAdmin(req, barbershopId);
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    
-    // NOTA: O modelo 2.5-flash pode não estar disponível em todas as regiões, 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const data = JSON.stringify(metrics);
+    if (data.length > MAX_PAYLOAD_CHARS) throw new HttpError(413, 'Dados grandes demais para análise');
 
-    // 3. Criamos o prompt estruturado com os dados recebidos
-    const promptSarah = `
+    const apiKey = Deno.env.get('GEMINI_API_KEY');
+    if (!apiKey) throw new Error('GEMINI_API_KEY não configurada');
+
+    const model = new GoogleGenerativeAI(apiKey).getGenerativeModel({ model: 'gemini-2.5-flash' });
+
+    const prompt = `
       Você é a Sarah, assistente de IA de uma barbearia.
       Analise estes dados e dê um insight rápido e motivador (máximo 3 frases).
-      Dados: ${JSON.stringify(payload)}
+      Dados: ${data}
     `;
 
-    const result = await model.generateContent(promptSarah);
-    const text = result.response.text();
-
-    // 4. Retornamos com o nome 'insight' para bater com o seu Dashboard (data.insight)
-    return new Response(JSON.stringify({ insight: text }), {
-      headers: { ...buildCorsHeaders(req), "Content-Type": "application/json" },
-      status: 200,
-    });
-  } catch (error) {
-    console.error("Erro na Function:", error.message);
-    return new Response(JSON.stringify({ error: 'Erro ao gerar insight' }), {
-      headers: { ...buildCorsHeaders(req), "Content-Type": "application/json" },
-      status: 400,
-    });
+    const result = await model.generateContent(prompt);
+    return json(req, { insight: result.response.text() });
+  } catch (err) {
+    return errorResponse(req, err, 'Erro ao gerar insight');
   }
 });
