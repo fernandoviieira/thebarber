@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { useBooking } from './BookingContext';
+import { useBooking, type Appointment } from './BookingContext';
 import {
   Calendar,
   Clock,
@@ -113,7 +113,7 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
   }, [appointments, isAdmin, userId, customerPhone, lastUpdate]);
 
   const myAppointments = useMemo(() => {
-    let result = Array.from(new Map(filtered.map(item => [item.id, item])).values());
+    let result = Array.from(new Map<string, Appointment>(filtered.map(item => [item.id, item])).values());
 
     if (filterStatus !== 'todos') {
       result = result.filter(app => app.status === filterStatus);

@@ -659,7 +659,7 @@ function StatCard({
   );
 }
 
-function FeatureCard({ icon, title, description, bullets }: Feature) {
+const FeatureCard: React.FC<Feature> = ({ icon, title, description, bullets }) => {
   return (
     <div className="group p-8 md:p-10 rounded-[2.5rem] bg-zinc-900/50 border border-white/5 hover:border-amber-500/30 transition-all duration-500 relative overflow-hidden">
       <div className="absolute -top-10 -right-10 w-40 h-40 bg-amber-500/5 rounded-full blur-3xl group-hover:bg-amber-500/10 transition-all" />
@@ -684,7 +684,7 @@ function FeatureCard({ icon, title, description, bullets }: Feature) {
   );
 }
 
-function TestimonialCard({ name, shop, text }: Testimonial) {
+const TestimonialCard: React.FC<Testimonial> = ({ name, shop, text }) => {
   return (
     <div className="p-8 rounded-[2rem] bg-zinc-900 border border-zinc-800 relative shadow-2xl">
       <div className="flex items-center justify-between mb-4">

@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 3000,
       host: '0.0.0.0',
-      allowedHosts: 'all',
+      allowedHosts: true,
       // 💡 Remova o bloco hmr: { ... } por enquanto
       proxy: {
         '/api': {

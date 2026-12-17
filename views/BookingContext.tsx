@@ -74,6 +74,9 @@ const formatAppointment = (app: any): Appointment => ({
   tip_amount: app.tip_amount || 0
 });
 
+// Dias de histórico de agendamentos carregados (calendário, caixa, histórico)
+const HISTORY_DAYS = 60;
+
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
 
 export const BookingProvider = ({ children }: { children: ReactNode }) => {
@@ -225,7 +228,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
 
       // Atualiza o mapa de assinantes (reduz remaining_services)
       setActiveSubscriptions(prev => {
-        const updated = new Map(prev);
+        const updated = new Map<string, ActiveSubscription>(prev);
         for (let [phone, sub] of updated.entries()) {
           if (sub.id === subscriptionId) {
             updated.set(phone, {
@@ -266,16 +269,16 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
 
-      // 🛠️ Pega a data de 3 dias atrás no formato YYYY-MM-DD
-      const threeDaysAgo = new Date();
-      threeDaysAgo.setDate(threeDaysAgo.getDate() - 60);
-      const formattedStartDate = threeDaysAgo.toISOString().split('T')[0];
+      // Histórico carregado: últimos HISTORY_DAYS dias + todo o futuro
+      const startDate = new Date();
+      startDate.setDate(startDate.getDate() - HISTORY_DAYS);
+      const formattedStartDate = startDate.toISOString().split('T')[0];
 
       const { data, error } = await supabase
         .from('appointments')
         .select('*')
         .eq('barbershop_id', barbershopId)
-        .gte('date', formattedStartDate) // 🚀 FILTRO: Trás apenas de 3 dias atrás para frente (futuro ilimitado)
+        .gte('date', formattedStartDate)
         .order('date', { ascending: true })
         .order('time', { ascending: true });
 
@@ -545,7 +548,8 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         p_venda_id: data.venda_id || null
       };
 
-      const { data: result, error } = await supabase.rpc('create_appointment_safe', rpcParams);
+      const { data: rpcData, error } = await supabase.rpc('create_appointment_safe', rpcParams);
+      const result = rpcData as { success?: boolean; error?: string; id?: string; appointment_id?: string } | null;
 
       if (error) {
         console.error('❌ Erro ao chamar função RPC:', error);

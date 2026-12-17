@@ -45,22 +45,8 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     setLoading(true);
 
     const cleanTargetUrl = window.location.origin + window.location.pathname;
-    const path = window.location.pathname.split('/').filter(Boolean)[0];
-    const isRegistrarPath = window.location.pathname.includes('registrar');
 
     try {
-      let barbershopId = currentBarbershop?.id;
-
-      if (!barbershopId && !isRegistrarPath && path) {
-        const { data: bData } = await supabase
-          .from('barbershops')
-          .select('id')
-          .eq('slug', path)
-          .maybeSingle();
-
-        if (bData) barbershopId = bData.id;
-      }
-
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -69,10 +55,8 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
             prompt: 'select_account',
             access_type: 'offline',
           },
-          data: {
-            role: isRegistrarPath ? 'admin' : 'client',
-            barbershop_id: barbershopId || null
-          }
+          // OAuth não aceita metadata: o vínculo com a barbearia (slug da URL) e o
+          // papel de dono (/registrar) são definidos após o login, em App.tsx.
         },
       });
 

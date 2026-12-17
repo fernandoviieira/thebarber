@@ -329,7 +329,12 @@ const AppContent: React.FC = () => {
         await new Promise(resolve => setTimeout(resolve, 2000));
         const { data: retryProfile } = await supabase
           .from('profiles')
-          .select('role, full_name, barbershop_id')
+          .select(`
+            role,
+            full_name,
+            barbershop_id,
+            barbershops:barbershop_id(name, slug, subscription_status, trial_ends_at, expires_at, current_plan)
+          `)
           .eq('id', currentSession.user.id)
           .maybeSingle();
 
