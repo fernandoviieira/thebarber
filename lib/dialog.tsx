@@ -120,7 +120,7 @@ export const DialogHost: React.FC = () => {
           <div className="flex-shrink-0">{style.icon}</div>
           <div className="space-y-1 min-w-0">
             {current.title && (
-              <p className="text-white font-black uppercase italic tracking-tighter text-sm">{current.title}</p>
+              <p className="text-white font-semibold tracking-tight text-sm">{current.title}</p>
             )}
             <p id={`dialog-${current.id}-text`} className="text-zinc-200 text-sm font-medium whitespace-pre-line break-words">
               {text}
@@ -132,7 +132,7 @@ export const DialogHost: React.FC = () => {
             <button
               type="button"
               onClick={() => close(current.id, false)}
-              className="flex-1 bg-zinc-800 text-white font-black py-3 rounded-2xl uppercase italic text-[11px]"
+              className="flex-1 bg-zinc-800 text-white font-semibold py-3 rounded-2xl uppercase text-xs"
             >
               {current.cancelLabel ?? 'Cancelar'}
             </button>
@@ -141,7 +141,7 @@ export const DialogHost: React.FC = () => {
             ref={confirmRef}
             type="button"
             onClick={() => close(current.id, true)}
-            className={`flex-1 ${style.button} font-black py-3 rounded-2xl uppercase italic text-[11px]`}
+            className={`flex-1 ${style.button} font-semibold py-3 rounded-2xl uppercase text-xs`}
           >
             {current.confirmLabel ?? (isConfirm ? 'Confirmar' : 'OK')}
           </button>

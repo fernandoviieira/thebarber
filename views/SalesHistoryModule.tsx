@@ -229,11 +229,11 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 pb-24 md:pb-0 font-bold italic">
+    <div className="space-y-6 animate-in fade-in duration-500 pb-24 md:pb-0">
 
       {/* FILTROS RESPONSIVOS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-        <div className="lg:col-span-2 bg-zinc-900 border border-white/10 rounded-2xl md:rounded-[2.5rem] p-4 md:p-8 space-y-6 shadow-2xl">
+        <div className="lg:col-span-2 bg-zinc-900 border border-white/10 rounded-2xl md:rounded-3xl p-4 md:p-8 space-y-6 shadow-2xl">
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="relative">
@@ -243,16 +243,16 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                 placeholder="BUSCAR CLIENTE OU SERVIÇO..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-black border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white text-sm font-black focus:border-amber-500 outline-none transition-all uppercase italic"
+                className="w-full bg-zinc-950 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white text-sm font-semibold focus:border-amber-500 outline-none transition-all"
               />
             </div>
 
-            <div className="flex bg-black p-1 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar">
+            <div className="flex bg-zinc-950 p-1 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar">
               {(['hoje', 'ontem', '7dias', '30dias', 'personalizado', 'tudo'] as DateFilter[]).map((d) => (
                 <button
                   key={d}
                   onClick={() => setDateFilter(d)}
-                  className={`flex-1 min-w-[60px] py-3 rounded-xl text-[10px] font-black uppercase transition-all ${dateFilter === d ? 'bg-amber-500 text-black shadow-lg scale-105' : 'text-slate-500 hover:text-white'}`}
+                  className={`flex-1 min-w-[60px] py-3 rounded-xl text-xs font-semibold uppercase transition-all ${dateFilter === d ? 'bg-amber-500 text-black shadow-lg scale-105' : 'text-slate-500 hover:text-white'}`}
                 >
                   {d === '7dias' ? '7D' : d === '30dias' ? '30D' : d === 'personalizado' ? '📅' : d}
                 </button>
@@ -261,9 +261,9 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
           </div>
 
           {dateFilter === 'personalizado' && (
-            <div className="flex flex-col sm:flex-row gap-4 p-4 bg-amber-500/5 border border-amber-500/20 rounded-[1.5rem] animate-in slide-in-from-top-2 duration-300">
+            <div className="flex flex-col sm:flex-row gap-4 p-4 bg-amber-500/5 border border-amber-500/20 rounded-2xl animate-in slide-in-from-top-2 duration-300">
               <div className="flex-1 space-y-2">
-                <span className="text-[10px] font-black uppercase text-amber-500 ml-1">Data Inicial</span>
+                <span className="text-xs font-semibold text-amber-500 ml-1">Data Inicial</span>
                 <DatePicker
                   selected={startDate}
                   onChange={(date) => setStartDate(date)}
@@ -272,11 +272,11 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                   endDate={endDate}
                   locale={ptBR}
                   dateFormat="dd/MM/yyyy"
-                  className="w-full bg-black border border-white/10 rounded-xl py-3 px-4 text-white text-xs font-black outline-none"
+                  className="w-full bg-zinc-950 border border-white/10 rounded-xl py-3 px-4 text-white text-xs font-semibold outline-none"
                 />
               </div>
               <div className="flex-1 space-y-2">
-                <span className="text-[10px] font-black uppercase text-amber-500 ml-1">Data Final</span>
+                <span className="text-xs font-semibold text-amber-500 ml-1">Data Final</span>
                 <DatePicker
                   selected={endDate}
                   onChange={(date) => setEndDate(date)}
@@ -286,7 +286,7 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                   minDate={startDate}
                   locale={ptBR}
                   dateFormat="dd/MM/yyyy"
-                  className="w-full bg-black border border-white/10 rounded-xl py-3 px-4 text-white text-xs font-black outline-none"
+                  className="w-full bg-zinc-950 border border-white/10 rounded-xl py-3 px-4 text-white text-xs font-semibold outline-none"
                 />
               </div>
             </div>
@@ -295,40 +295,40 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
           <div className="space-y-4 pt-2">
             <div className="overflow-x-auto no-scrollbar flex gap-2">
               {barbersList.map(b => (
-                <button key={b} onClick={() => setBarberFilter(b)} className={`shrink-0 px-4 py-2 rounded-xl text-[10px] font-black uppercase border transition-all ${barberFilter === b ? 'border-amber-500 bg-amber-500 text-black' : 'border-white/10 bg-white/5 text-slate-500'}`}>{b}</button>
+                <button key={b} onClick={() => setBarberFilter(b)} className={`shrink-0 px-4 py-2 rounded-xl text-xs font-semibold uppercase border transition-all ${barberFilter === b ? 'border-amber-500 bg-amber-500 text-black' : 'border-white/10 bg-white/5 text-slate-500'}`}>{b}</button>
               ))}
             </div>
             <div className="overflow-x-auto no-scrollbar flex gap-2">
               {(['todos', 'pix', 'dinheiro', 'debito', 'credito', 'pacote'] as PaymentFilter[]).map(p => (
-                <button key={p} onClick={() => setPaymentFilter(p)} className={`shrink-0 px-4 py-2 rounded-xl text-[10px] font-black uppercase border transition-all ${paymentFilter === p ? 'border-amber-500 bg-amber-500 text-black' : 'border-white/10 bg-white/5 text-slate-500'}`}>{p}</button>
+                <button key={p} onClick={() => setPaymentFilter(p)} className={`shrink-0 px-4 py-2 rounded-xl text-xs font-semibold uppercase border transition-all ${paymentFilter === p ? 'border-amber-500 bg-amber-500 text-black' : 'border-white/10 bg-white/5 text-slate-500'}`}>{p}</button>
               ))}
             </div>
           </div>
         </div>
 
         {/* CARD DE TOTAL LÍQUIDO */}
-        <div className="bg-amber-500 rounded-[2.5rem] p-8 flex flex-col justify-center shadow-2xl relative overflow-hidden min-h-[220px]">
+        <div className="bg-amber-500 rounded-3xl p-8 flex flex-col justify-center shadow-2xl relative overflow-hidden min-h-[220px]">
           <TrendingUp className="absolute -right-6 -bottom-6 w-48 h-48 text-black/10" />
           <div className="relative z-10 space-y-2">
-            <p className="text-black/80 text-[12px] font-black uppercase tracking-[0.2em] leading-none">Lucro Líquido Real</p>
-            <h3 className="text-6xl font-black text-black tracking-tighter tabular-nums leading-none">
+            <p className="text-black/80 text-[12px] font-semibold leading-none">Lucro Líquido Real</p>
+            <h3 className="text-6xl font-semibold text-black tracking-tight tabular-nums leading-none">
               <span className="text-2xl mr-1 font-bold">R$</span>
               {totalLiquido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </h3>
           </div>
           <div className="relative z-10 flex justify-between items-center bg-black/10 rounded-2xl p-4 mt-8 border border-black/5">
-            <span className="text-black font-black uppercase text-[10px]">Bruto: R$ {totalBruto.toFixed(2)}</span>
-            <span className="bg-black text-amber-500 px-3 py-1 rounded-lg font-black text-xs tabular-nums">{filteredSales.length} VENDAS</span>
+            <span className="text-black font-semibold text-xs">Bruto: R$ {totalBruto.toFixed(2)}</span>
+            <span className="bg-zinc-950 text-amber-500 px-3 py-1 rounded-lg font-semibold text-xs tabular-nums">{filteredSales.length} VENDAS</span>
           </div>
         </div>
       </div>
 
       {/* LISTAGEM DESKTOP */}
-      <div className="bg-zinc-900 border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl">
+      <div className="bg-zinc-900 border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-white/5 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] bg-black/40">
+              <tr className="border-b border-white/5 text-xs font-semibold text-slate-500 uppercase tracking-wide bg-black/40">
                 <th className="px-4 py-6 text-left w-[50px]"></th>
                 <th className="px-6 py-6 text-left min-w-[120px]">Data/Hora</th>
                 <th className="px-6 py-6 text-left min-w-[100px]">ID Venda</th>
@@ -363,20 +363,20 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                         </button>
                       </td>
                       <td className="px-6 py-5">
-                        <div className="text-white text-[13px] font-black uppercase whitespace-nowrap">{format(new Date(sale.date + 'T00:00:00'), 'dd/MM')}</div>
-                        <div className="text-amber-500 text-[11px] font-black">{sale.time}</div>
+                        <div className="text-white text-[13px] font-semibold whitespace-nowrap">{format(new Date(sale.date + 'T00:00:00'), 'dd/MM')}</div>
+                        <div className="text-amber-500 text-xs font-semibold">{sale.time}</div>
                       </td>
                       <td className="px-6 py-5">
-                        <span className="bg-white/5 px-3 py-1.5 rounded-lg text-[11px] font-black text-slate-400 border border-white/10 italic whitespace-nowrap inline-block">#{visualId}</span>
+                        <span className="bg-white/5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 border border-white/10 whitespace-nowrap inline-block">#{visualId}</span>
                       </td>
                       <td className="px-6 py-5">
-                        <div className="text-sm font-black text-white uppercase leading-none">{sale.customerName || 'VENDA DIRETA'}</div>
-                        <div className="text-[9px] text-slate-500 mt-1 uppercase font-bold whitespace-nowrap">Prof: {sale.barber}</div>
+                        <div className="text-sm font-semibold text-white leading-none">{sale.customerName || 'VENDA DIRETA'}</div>
+                        <div className="text-xs text-slate-500 mt-1 uppercase font-bold whitespace-nowrap">Prof: {sale.barber}</div>
                       </td>
                       <td className="px-6 py-5">
                         <div className="flex flex-col gap-1.5">
                           {sale.serviceList.map((item: any, idx: number) => (
-                            <div key={idx} className="flex items-center gap-2 text-[11px] font-bold text-slate-300 uppercase leading-none">
+                            <div key={idx} className="flex items-center gap-2 text-xs font-bold text-slate-300 leading-none">
                               {item.name.toLowerCase().includes('pomada') || item.name.toLowerCase().includes('produto') || item.name.toLowerCase().includes('creme') ?
                                 <Package size={12} className="text-blue-400 flex-shrink-0" /> :
                                 item.name.toLowerCase().includes('gorjeta') ?
@@ -390,17 +390,17 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                       </td>
                       <td className="px-6 py-5">
                         <div className={`mx-auto w-fit flex flex-col items-center gap-1.5 px-4 py-2.5 rounded-2xl border border-white/5 ${payment.bg} ${payment.color}`}>
-                          <div className="flex items-center gap-2 text-[11px] font-black whitespace-nowrap">
+                          <div className="flex items-center gap-2 text-xs font-semibold whitespace-nowrap">
                             {payment.icon} {payment.label}
                           </div>
                           {methodRaw.includes('+') && (
-                            <span className="text-[9px] font-black opacity-90 whitespace-nowrap tracking-tighter uppercase">{methodRaw.replace(/ /g, '')}</span>
+                            <span className="text-xs font-semibold opacity-90 whitespace-nowrap tracking-tight">{methodRaw.replace(/ /g, '')}</span>
                           )}
                         </div>
                       </td>
                       <td className="px-6 py-5 text-right">
-                        <div className="text-white font-black text-lg tabular-nums leading-none tracking-tighter whitespace-nowrap">R$ {netVal.toFixed(2)}</div>
-                        <div className="text-[11px] text-slate-500 line-through font-bold mt-1 uppercase tracking-widest whitespace-nowrap">R$ {Number(sale.brutoTotal).toFixed(2)}</div>
+                        <div className="text-white font-semibold text-lg tabular-nums leading-none tracking-tight whitespace-nowrap">R$ {netVal.toFixed(2)}</div>
+                        <div className="text-xs text-slate-500 line-through font-bold mt-1 uppercase tracking-wide whitespace-nowrap">R$ {Number(sale.brutoTotal).toFixed(2)}</div>
                       </td>
                       <td className="px-4 py-5 text-right">
                         <button onClick={() => { sale.allIds.forEach((id: string) => onDelete(id)) }} className="p-3 rounded-2xl text-red-500/20 hover:text-red-500 hover:bg-red-500/10 transition-all active:scale-90"><Trash2 size={18} /></button>
@@ -414,7 +414,7 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                           <div className="bg-gradient-to-br from-amber-500/5 to-orange-500/5 border border-amber-500/20 rounded-2xl p-6">
                             <div className="flex items-center gap-3 mb-4 pb-3 border-b border-amber-500/20">
                               <DollarSign size={18} className="text-amber-500" />
-                              <h4 className="text-amber-500 font-black uppercase text-sm tracking-wider">Detalhamento dos Valores</h4>
+                              <h4 className="text-amber-500 font-semibold text-sm">Detalhamento dos Valores</h4>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -435,22 +435,22 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                                         ) : (
                                           <Scissors size={14} className="text-amber-500 flex-shrink-0" />
                                         )}
-                                        <span className="text-white font-black text-xs uppercase leading-tight break-words">{item.name}</span>
+                                        <span className="text-white font-semibold text-xs leading-tight break-words">{item.name}</span>
                                       </div>
                                     </div>
 
                                     <div className="space-y-2">
                                       <div className="flex justify-between items-center">
-                                        <span className="text-[10px] text-slate-500 font-bold uppercase">Valor Total:</span>
-                                        <span className="text-amber-500 font-black text-sm tabular-nums">R$ {Number(item.price).toFixed(2)}</span>
+                                        <span className="text-xs text-slate-500 font-bold uppercase">Valor Total:</span>
+                                        <span className="text-amber-500 font-semibold text-sm tabular-nums">R$ {Number(item.price).toFixed(2)}</span>
                                       </div>
 
                                       {!isGorjeta && (
                                         <div className="flex justify-between items-center pt-2 border-t border-white/5">
-                                          <span className="text-[10px] text-green-400/80 font-bold uppercase">
+                                          <span className="text-xs text-green-400/80 font-bold">
                                             {item.isProduct ? 'Comissão Produto:' : `Comissão (${item.commission_rate}%):`}
                                           </span>
-                                          <span className="text-green-400 font-black text-sm tabular-nums">
+                                          <span className="text-green-400 font-semibold text-sm tabular-nums">
                                             R$ {Number(item.commission).toFixed(2)}
                                           </span>
                                         </div>
@@ -458,8 +458,8 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
 
                                       {isGorjeta && (
                                         <div className="flex justify-between items-center pt-2 border-t border-white/5">
-                                          <span className="text-[10px] text-green-400/80 font-bold uppercase">Gorjeta Integral:</span>
-                                          <span className="text-green-400 font-black text-sm tabular-nums">R$ {Number(item.price).toFixed(2)}</span>
+                                          <span className="text-xs text-green-400/80 font-bold">Gorjeta Integral:</span>
+                                          <span className="text-green-400 font-semibold text-sm tabular-nums">R$ {Number(item.price).toFixed(2)}</span>
                                         </div>
                                       )}
                                     </div>
@@ -471,12 +471,12 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                             {/* TOTALIZADOR */}
                             <div className="mt-6 pt-4 border-t border-amber-500/20 flex flex-wrap gap-4 justify-end">
                               <div className="bg-black/60 px-6 py-3 rounded-xl border border-white/10">
-                                <span className="text-[10px] text-slate-400 font-bold uppercase block mb-1">Total da Venda:</span>
-                                <span className="text-white font-black text-xl tabular-nums">R$ {Number(sale.price).toFixed(2)}</span>
+                                <span className="text-xs text-slate-400 font-bold uppercase block mb-1">Total da Venda:</span>
+                                <span className="text-white font-semibold text-xl tabular-nums">R$ {Number(sale.price).toFixed(2)}</span>
                               </div>
                               <div className="bg-gradient-to-br from-green-500/20 to-emerald-500/20 px-6 py-3 rounded-xl border border-green-500/30">
-                                <span className="text-[10px] text-green-400 font-bold uppercase block mb-1">Total Comissões:</span>
-                                <span className="text-green-400 font-black text-xl tabular-nums">
+                                <span className="text-xs text-green-400 font-bold block mb-1">Total Comissões:</span>
+                                <span className="text-green-400 font-semibold text-xl tabular-nums">
                                   {/* ✅ Agora apenas somamos o campo commission já calculado no processamento */}
                                   R$ {sale.serviceList.reduce((acc: number, item: any) => acc + Number(item.commission || 0), 0).toFixed(2)}
                                 </span>
@@ -507,35 +507,35 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                 <div className="flex justify-between items-start">
                   <div className="flex gap-4">
                     <div className="bg-amber-500 text-black p-3 rounded-2xl flex flex-col items-center justify-center min-w-[55px] shadow-lg">
-                      <span className="text-[12px] font-black leading-none">{format(new Date(sale.date + 'T00:00:00'), 'dd/MM')}</span>
-                      <span className="text-[10px] font-black mt-1">{sale.time}</span>
+                      <span className="text-[12px] font-semibold leading-none">{format(new Date(sale.date + 'T00:00:00'), 'dd/MM')}</span>
+                      <span className="text-xs font-semibold mt-1">{sale.time}</span>
                     </div>
                     <div>
-                      <h4 className="text-white text-base font-black uppercase tracking-tight leading-none">{sale.customer_name || 'VENDA DIRETA'}</h4>
+                      <h4 className="text-white text-base font-semibold tracking-tight leading-none">{sale.customer_name || 'VENDA DIRETA'}</h4>
                       <div className="flex items-center gap-2 mt-2">
-                        <span className="text-[10px] text-slate-500 font-black uppercase tracking-widest">#{visualId}</span>
-                        <div className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-[9px] font-black border border-white/5 ${payment.bg} ${payment.color}`}>
+                        <span className="text-xs text-slate-500 font-semibold uppercase tracking-wide">#{visualId}</span>
+                        <div className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-semibold border border-white/5 ${payment.bg} ${payment.color}`}>
                           {payment.icon} {payment.label}
                         </div>
                       </div>
                       {methodRaw.includes('+') && (
-                        <p className="text-[8px] font-black text-amber-500/60 uppercase mt-1 tracking-tighter">{methodRaw.replace(/ /g, '')}</p>
+                        <p className="text-xs font-semibold text-amber-500/60 mt-1 tracking-tight">{methodRaw.replace(/ /g, '')}</p>
                       )}
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-[9px] text-slate-500 font-black uppercase italic mb-1">Líquido</p>
-                    <div className="text-white font-black text-3xl tabular-nums leading-none tracking-tighter">R$ {netVal.toFixed(2)}</div>
-                    <div className="text-[10px] text-slate-600 line-through font-black mt-1">R$ {sale.price.toFixed(2)}</div>
+                    <p className="text-xs text-slate-500 font-semibold uppercase mb-1">Líquido</p>
+                    <div className="text-white font-semibold text-3xl tabular-nums leading-none tracking-tight">R$ {netVal.toFixed(2)}</div>
+                    <div className="text-xs text-slate-600 line-through font-semibold mt-1">R$ {sale.price.toFixed(2)}</div>
                   </div>
                 </div>
 
                 <div className="bg-black/40 rounded-2xl p-4 space-y-3 border border-white/5">
                   <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                    <span className="text-[10px] font-black text-slate-500 uppercase italic">Itens da Venda</span>
+                    <span className="text-xs font-semibold text-slate-500 uppercase">Itens da Venda</span>
                     <button
                       onClick={() => toggleRowExpand(sale.allIds[0])}
-                      className="flex items-center gap-1 text-[9px] font-black text-amber-500 uppercase"
+                      className="flex items-center gap-1 text-xs font-semibold text-amber-500"
                     >
                       {isExpanded ? 'Ocultar' : 'Detalhes'}
                       {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -544,7 +544,7 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                   <div className="space-y-2">
                     {sale.serviceList.map((item: any, idx: number) => (
                       <div key={idx} className="flex justify-between items-center">
-                        <div className="flex items-center gap-2 text-[11px] font-black text-slate-300 uppercase">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
                           {item.name.toLowerCase().includes('pomada') || item.name.toLowerCase().includes('produto') || item.name.toLowerCase().includes('creme') ?
                             <Package size={12} className="text-blue-400 flex-shrink-0" /> :
                             item.name.toLowerCase().includes('gorjeta') ?
@@ -553,7 +553,7 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                           }
                           <span className="break-words">{item.name}</span>
                         </div>
-                        <span className="text-[11px] text-white/50 tabular-nums font-black italic ml-2">R$ {Number(item.price).toFixed(2)}</span>
+                        <span className="text-xs text-white/50 tabular-nums font-semibold ml-2">R$ {Number(item.price).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
@@ -564,7 +564,7 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                   <div className="bg-gradient-to-br from-amber-500/5 to-orange-500/5 border border-amber-500/20 rounded-2xl p-4 space-y-3 animate-in slide-in-from-top-2 duration-300">
                     <div className="flex items-center gap-2 pb-2 border-b border-amber-500/20">
                       <DollarSign size={14} className="text-amber-500" />
-                      <h5 className="text-amber-500 font-black uppercase text-[10px] tracking-wider">Detalhamento</h5>
+                      <h5 className="text-amber-500 font-semibold text-xs">Detalhamento</h5>
                     </div>
 
                     {sale.serviceList.map((item: any, idx: number) => {
@@ -583,26 +583,26 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
                             ) : (
                               <Scissors size={12} className="text-amber-500 flex-shrink-0" />
                             )}
-                            <span className="text-white font-black text-[10px] uppercase break-words">{item.name}</span>
+                            <span className="text-white font-semibold text-xs break-words">{item.name}</span>
                           </div>
 
                           <div className="space-y-1.5">
                             <div className="flex justify-between items-center">
-                              <span className="text-[9px] text-slate-500 font-bold uppercase">Valor:</span>
-                              <span className="text-amber-500 font-black text-xs tabular-nums">R$ {Number(item.price).toFixed(2)}</span>
+                              <span className="text-xs text-slate-500 font-bold uppercase">Valor:</span>
+                              <span className="text-amber-500 font-semibold text-xs tabular-nums">R$ {Number(item.price).toFixed(2)}</span>
                             </div>
 
                             {!isGorjeta && (
                               <div className="flex justify-between items-center pt-1.5 border-t border-white/5">
-                                <span className="text-[9px] text-green-400/80 font-bold uppercase">Comissão (50%):</span>
-                                <span className="text-green-400 font-black text-xs tabular-nums">R$ {(Number(item.price) * 0.5).toFixed(2)}</span>
+                                <span className="text-xs text-green-400/80 font-bold">Comissão (50%):</span>
+                                <span className="text-green-400 font-semibold text-xs tabular-nums">R$ {(Number(item.price) * 0.5).toFixed(2)}</span>
                               </div>
                             )}
 
                             {isGorjeta && (
                               <div className="flex justify-between items-center pt-1.5 border-t border-white/5">
-                                <span className="text-[9px] text-green-400/80 font-bold uppercase">Integral:</span>
-                                <span className="text-green-400 font-black text-xs tabular-nums">R$ {Number(item.price).toFixed(2)}</span>
+                                <span className="text-xs text-green-400/80 font-bold">Integral:</span>
+                                <span className="text-green-400 font-semibold text-xs tabular-nums">R$ {Number(item.price).toFixed(2)}</span>
                               </div>
                             )}
                           </div>
@@ -612,12 +612,12 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
 
                     <div className="pt-3 border-t border-amber-500/20 space-y-2">
                       <div className="flex justify-between items-center">
-                        <span className="text-[9px] text-slate-400 font-bold uppercase">Total Venda:</span>
-                        <span className="text-white font-black text-sm tabular-nums">R$ {Number(sale.price).toFixed(2)}</span>
+                        <span className="text-xs text-slate-400 font-bold uppercase">Total Venda:</span>
+                        <span className="text-white font-semibold text-sm tabular-nums">R$ {Number(sale.price).toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-[9px] text-green-400 font-bold uppercase">Total Comissões:</span>
-                        <span className="text-green-400 font-black text-sm tabular-nums">
+                        <span className="text-xs text-green-400 font-bold">Total Comissões:</span>
+                        <span className="text-green-400 font-semibold text-sm tabular-nums">
                           R$ {sale.serviceList.reduce((acc: number, item: any) => {
                             const isGorjeta = item.name.toLowerCase().includes('gorjeta');
                             if (isGorjeta) return acc + Number(item.price);
@@ -631,7 +631,7 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
 
                 <button
                   onClick={async () => { if (await confirmDialog('Estornar venda?', { tone: 'error', confirmLabel: 'Sim, estornar', cancelLabel: 'Voltar' })) sale.allIds.forEach((id: string) => onDelete(id)) }}
-                  className="w-full bg-red-500/5 border border-red-500/20 text-red-500 py-3 rounded-2xl text-[10px] font-black uppercase flex items-center justify-center gap-2 active:bg-red-500 active:text-white transition-all"
+                  className="w-full bg-red-500/5 border border-red-500/20 text-red-500 py-3 rounded-2xl text-xs font-semibold flex items-center justify-center gap-2 active:bg-red-500 active:text-white transition-all"
                 >
                   <Trash2 size={14} /> Estornar Venda
                 </button>
@@ -643,7 +643,7 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
         {filteredSales.length === 0 && (
           <div className="py-24 text-center flex flex-col items-center gap-4 opacity-30">
             <XCircle size={48} className="text-slate-700" />
-            <p className="text-sm font-black text-slate-500 uppercase tracking-[0.4em] italic leading-none">Nenhum registro no período</p>
+            <p className="text-sm font-semibold text-slate-500 leading-none">Nenhum registro no período</p>
           </div>
         )}
       </div>
@@ -651,39 +651,39 @@ const SalesHistoryModule: React.FC<SalesHistoryProps> = ({ appointments, onDelet
       <style>{`
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
+ 
         .react-datepicker {
           background-color: #0f1115 !important;
           border: 1px solid rgba(255,255,255,0.1) !important;
           border-radius: 2rem !important;
           font-family: inherit !important;
           padding: 10px;
-        }
+}
         .react-datepicker__header {
           background-color: #0f1115 !important;
           border-bottom: 1px solid rgba(255,255,255,0.05) !important;
-        }
+}
         .react-datepicker__day-name, .react-datepicker__day, .react-datepicker__time-name {
           color: #f8fafc !important;
           font-weight: 900 !important;
-          text-transform: uppercase !important;
-        }
+          text-transform: !important;
+}
         .react-datepicker__day:hover {
           background-color: #f59e0b !important;
           color: #000 !important;
           border-radius: 0.5rem !important;
-        }
+}
         .react-datepicker__day--selected {
           background-color: #f59e0b !important;
           color: #000 !important;
           border-radius: 0.5rem !important;
-        }
+}
         .react-datepicker__current-month {
           color: #f59e0b !important;
           font-weight: 900 !important;
-          text-transform: uppercase !important;
+          text-transform: !important;
           margin-bottom: 10px;
-        }
+}
       `}</style>
     </div>
   );

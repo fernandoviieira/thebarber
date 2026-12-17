@@ -444,18 +444,18 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
     const currentTimeTopPosition = (currentSlotIndex * SLOT_HEIGHT_MOBILE) + (currentMinutesIntoSlot / 15) * SLOT_HEIGHT_MOBILE;
 
     return (
-      <div className="relative space-y-4 pb-20 italic font-black">
-        <div className="bg-gradient-to-br from-[#0f141c] via-[#111827] to-[#0b1020] border border-white/15 rounded-3xl p-4 space-y-4 sticky top-0 z-30 shadow-2xl backdrop-blur-xl">
+      <div className="relative space-y-4 pb-20 font-semibold">
+        <div className="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 border border-white/15 rounded-3xl p-4 space-y-4 sticky top-0 z-30 shadow-2xl backdrop-blur-xl">
           <div className="flex justify-between items-center">
             <button onClick={navigatePrev} className="p-3 hover:bg-white/10 rounded-full text-amber-400 transition-all active:scale-95">
               <ChevronLeft size={20} />
             </button>
 
             <div className="text-center flex-1">
-              <h4 className="text-white font-black uppercase italic text-sm tracking-tight">
+              <h4 className="text-white font-semibold text-sm tracking-tight">
                 {format(currentDate, "dd 'de' MMMM", { locale: ptBR })}
               </h4>
-              <p className="text-[9px] text-slate-300/70 uppercase mt-1">
+              <p className="text-xs text-slate-300/70 mt-1">
                 {format(currentDate, 'EEEE', { locale: ptBR })}
               </p>
             </div>
@@ -468,7 +468,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
           <div className="flex items-center gap-2 bg-white/7 rounded-2xl p-3 border border-white/15">
             <User size={16} className="text-amber-400" />
             <select
-              className="flex-1 bg-transparent text-white text-xs font-black uppercase outline-none"
+              className="flex-1 bg-transparent text-white text-xs font-semibold outline-none"
               value={activeBarber}
               onChange={(e) => {
                 if (viewMode === 'day') setSelectedBarberForDay(e.target.value);
@@ -476,7 +476,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
               }}
             >
               {barbers.map(b => (
-                <option key={b.id || b.name} value={b.name} className="bg-[#0b1020]">
+                <option key={b.id || b.name} value={b.name} className="bg-zinc-950">
                   {b.name}
                 </option>
               ))}
@@ -485,7 +485,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
 
           <button
             onClick={() => setCurrentDate(new Date())}
-            className="w-full px-3 py-2 bg-amber-500/15 text-amber-300 border border-amber-400/40 rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-2 hover:bg-amber-500/20 transition-all active:scale-95"
+            className="w-full px-3 py-2 bg-amber-500/15 text-amber-300 border border-amber-400/40 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 hover:bg-amber-500/20 transition-all active:scale-95"
           >
             <CalendarIcon size={12} />
             Ir para Hoje
@@ -494,15 +494,15 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
 
         {loading && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[150] flex items-center justify-center">
-            <div className="bg-[#111827] border border-white/15 rounded-3xl p-8 flex flex-col items-center gap-4 shadow-2xl">
+            <div className="bg-zinc-900 border border-white/15 rounded-3xl p-8 flex flex-col items-center gap-4 shadow-2xl">
               <Loader2 className="animate-spin text-amber-400" size={40} />
-              <p className="text-white text-sm font-black uppercase italic">Processando...</p>
+              <p className="text-white text-sm font-semibold">Processando...</p>
             </div>
           </div>
         )}
 
         <div className="px-2" ref={scrollContainerRef}>
-          <div className="relative rounded-3xl border border-white/15 bg-gradient-to-br from-[#0f141c] via-[#111827] to-[#0b1020] shadow-2xl overflow-hidden">
+          <div className="relative rounded-3xl border border-white/15 bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 shadow-2xl overflow-hidden">
             <div className="absolute inset-0 pointer-events-none">
               {timeSlots.map((slot, i) => {
                 const full = isFullHour(slot);
@@ -523,8 +523,8 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
                 style={{ top: `${currentTimeTopPosition}px` }}
               >
                 <div className="relative w-full flex items-center">
-                  <div className="absolute -left-1 w-3 h-3 bg-red-500 rounded-full shadow-[0_0_12px_#ef4444] animate-pulse" />
-                  <div className="w-full h-[2px] bg-red-500 opacity-90 shadow-[0_0_8px_rgba(239,68,68,0.6)]" />
+                  <div className="absolute -left-1 w-3 h-3 bg-red-500 rounded-full animate-pulse" />
+                  <div className="w-full h-[2px] bg-red-500 opacity-90" />
                 </div>
               </div>
             )}
@@ -552,7 +552,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
                       >
                         <div className="flex items-center gap-2 text-amber-300/80">
                           <Plus size={16} />
-                          <span className="text-[10px] font-black uppercase">Disponível</span>
+                          <span className="text-xs font-semibold">Disponível</span>
                         </div>
                       </button>
                     )}
@@ -591,7 +591,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
                             <span className="font-mono text-xs font-bold text-white bg-black/25 px-2 py-1 rounded backdrop-blur-sm">
                               {startApp.time}
                             </span>
-                            <span className="block text-[9px] text-slate-200/70 ml-1">
+                            <span className="block text-xs text-slate-200/70 ml-1">
                               até {minutesToTime(timeToMinutes(startApp.time) + getServiceDuration(startApp))}
                             </span>
                           </div>
@@ -610,19 +610,19 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
                           )}
                         </div>
 
-                        <p className="relative z-10 text-white font-black text-sm uppercase mb-1">
+                        <p className="relative z-10 text-white font-semibold text-sm mb-1">
                           {startApp.customerName}
                         </p>
-                        <p className="relative z-10 text-slate-100/75 text-[10px] font-bold uppercase">
+                        <p className="relative z-10 text-slate-100/75 text-xs font-bold">
                           {startApp.service}
                         </p>
 
-                        <div className="relative z-10 flex items-center gap-1 mt-2 text-[9px] text-slate-100/60">
+                        <div className="relative z-10 flex items-center gap-1 mt-2 text-xs text-slate-100/60">
                           <Clock size={10} />
                           {getServiceDuration(startApp)} min
                           {/* ✅ NOVO: Badge de plano */}
                           {isPaidWithPlan(startApp) && (
-                            <span className="ml-2 bg-purple-500/30 text-purple-300 px-1.5 py-0.5 rounded text-[6px] font-black uppercase">
+                            <span className="ml-2 bg-purple-500/30 text-purple-300 px-1.5 py-0.5 rounded text-xs font-semibold">
                               PLANO
                             </span>
                           )}
@@ -675,12 +675,12 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
   }
 
   return (
-    <div className="relative space-y-6 italic font-black">
-      <div className="flex flex-col md:flex-row justify-between items-center bg-gradient-to-br from-[#0f141c] via-[#111827] to-[#0b1020] border border-white/15 rounded-[2rem] p-4 gap-4 shadow-2xl">
+    <div className="relative space-y-6">
+      <div className="flex flex-col md:flex-row justify-between items-center bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 border border-white/15 rounded-2xl p-4 gap-4 shadow-2xl">
         <div className="flex bg-white/7 p-1 rounded-xl border border-white/15">
           <button
             onClick={() => setViewMode('day')}
-            className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase transition-all ${viewMode === 'day'
+            className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase transition-all ${viewMode === 'day'
               ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-black shadow-lg shadow-amber-500/20'
               : 'text-slate-200/70 hover:text-white hover:bg-white/5'
               }`}
@@ -689,7 +689,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
           </button>
           <button
             onClick={() => setViewMode('week')}
-            className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase transition-all ${viewMode === 'week'
+            className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase transition-all ${viewMode === 'week'
               ? 'bg-gradient-to-r from-amber-300 to-amber-400 text-black shadow-lg shadow-amber-500/20'
               : 'text-slate-200/70 hover:text-white hover:bg-white/5'
               }`}
@@ -704,7 +704,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
           </button>
 
           <div className="text-center">
-            <h4 className="text-white font-black uppercase italic tracking-tighter">
+            <h4 className="text-white font-semibold tracking-tight">
               {viewMode === 'day'
                 ? format(currentDate, "dd 'de' MMMM", { locale: ptBR })
                 : `Semana de ${format(weekStart, 'dd/MM')}`}
@@ -713,12 +713,12 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
             {viewMode === 'week' && (
               <div className="mt-2 relative group">
                 <select
-                  className="appearance-none w-full bg-white/10 border border-white/15 rounded-xl px-4 py-2 pr-8 text-[10px] uppercase text-white font-black italic outline-none hover:bg-white/15 transition-all backdrop-blur-sm cursor-pointer"
+                  className="appearance-none w-full bg-white/10 border border-white/15 rounded-xl px-4 py-2 pr-8 text-xs text-white font-semibold outline-none hover:bg-white/15 transition-all backdrop-blur-sm cursor-pointer"
                   value={selectedBarberForWeek}
                   onChange={(e) => setSelectedBarberForWeek(e.target.value)}
                 >
                   {barbers.map(b => (
-                    <option key={b.id || b.name} value={b.name} className="bg-[#0b1020] text-white">
+                    <option key={b.id || b.name} value={b.name} className="bg-zinc-950 text-white">
                       {b.name}
                     </option>
                   ))}
@@ -738,38 +738,38 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
 
         <button
           onClick={() => setCurrentDate(new Date())}
-          className="px-4 py-2 bg-amber-500/15 text-amber-200 border border-amber-400/40 rounded-xl text-[10px] font-black uppercase hover:bg-amber-500/20 transition-all"
+          className="px-4 py-2 bg-amber-500/15 text-amber-200 border border-amber-400/40 rounded-xl text-xs font-semibold hover:bg-amber-500/20 transition-all"
         >
           Hoje
         </button>
       </div>
 
-      <div className="bg-gradient-to-br from-[#0f141c] via-[#111827] to-[#0b1020] border border-white/15 rounded-[3rem] p-6 shadow-2xl overflow-x-auto custom-scrollbar relative" ref={scrollContainerRef}>
+      <div className="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 border border-white/15 rounded-3xl p-6 shadow-2xl overflow-x-auto custom-scrollbar relative" ref={scrollContainerRef}>
         {loading && (
-          <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px] z-[150] flex items-center justify-center rounded-[3rem]">
-            <div className="bg-[#111827] border border-white/15 rounded-3xl p-8 flex flex-col items-center gap-4 shadow-2xl">
+          <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px] z-[150] flex items-center justify-center rounded-3xl">
+            <div className="bg-zinc-900 border border-white/15 rounded-3xl p-8 flex flex-col items-center gap-4 shadow-2xl">
               <Loader2 className="animate-spin text-amber-300" size={40} />
-              <p className="text-white text-sm font-black uppercase italic">Processando...</p>
+              <p className="text-white text-sm font-semibold">Processando...</p>
             </div>
           </div>
         )}
 
         <div className="min-w-[1000px]">
-          <div className="grid grid-cols-[110px_repeat(auto-fit,minmax(160px,1fr))] gap-4 mb-8 sticky top-0 bg-gradient-to-br from-[#0f141c] to-[#111827] pb-4 border-b border-white/12 z-20 backdrop-blur-xl">
-            <div className="flex items-center justify-center text-slate-100 font-black text-[12px] uppercase italic">
+          <div className="grid grid-cols-[110px_repeat(auto-fit,minmax(160px,1fr))] gap-4 mb-8 sticky top-0 bg-gradient-to-br from-zinc-900 to-zinc-900 pb-4 border-b border-white/12 z-20 backdrop-blur-xl">
+            <div className="flex items-center justify-center text-slate-100 font-semibold text-[12px]">
               Horário
             </div>
 
             {(viewMode === 'day' ? barbers : weekDays).map((item, idx) => (
               <div key={idx} className="text-center p-4 bg-white/7 rounded-2xl border border-white/15 shadow-lg">
-                <p className="text-amber-300 font-black uppercase italic text-xs">
+                <p className="text-amber-300 font-semibold text-xs">
                   {viewMode === 'day'
                     ? (item as Barber).name
                     : format(item as Date, 'eee dd/MM', { locale: ptBR })}
                 </p>
 
                 {viewMode === 'week' && (
-                  <p className="text-[9px] text-slate-200/70 font-black uppercase mt-1">
+                  <p className="text-xs text-slate-200/70 font-semibold mt-1">
                     {selectedBarberForWeek}
                   </p>
                 )}
@@ -798,8 +798,8 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
                     }}
                   >
                     <div className="relative w-full">
-                      <div className="absolute -left-1 -top-[5px] w-3 h-3 bg-red-500 rounded-full shadow-[0_0_15px_#ef4444] animate-pulse" />
-                      <div className="w-full h-[2px] bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.7)]" />
+                      <div className="absolute -left-1 -top-[5px] w-3 h-3 bg-red-500 rounded-full animate-pulse" />
+                      <div className="w-full h-[2px] bg-red-500" />
                     </div>
                   </div>
                 )}
@@ -866,7 +866,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
                             <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                             <div className="flex justify-between items-center leading-none mb-1 relative z-10">
-                              <span className="bg-black/20 px-1 rounded text-[8px] font-bold backdrop-blur-sm">
+                              <span className="bg-black/20 px-1 rounded text-xs font-bold backdrop-blur-sm">
                                 {appStartingHere.time}
                               </span>
                               <div className="flex gap-1">
@@ -879,18 +879,18 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
                               </div>
                             </div>
 
-                            <p className="font-black text-[10px] uppercase truncate relative z-10">
+                            <p className="font-semibold text-xs truncate relative z-10">
                               {appStartingHere.customerName}
                             </p>
-                            <p className="text-[7px] font-bold opacity-70 uppercase truncate relative z-10">
+                            <p className="text-xs font-bold opacity-70 truncate relative z-10">
                               {appStartingHere.service}
                             </p>
                             <div className="relative z-10 flex items-center justify-between mt-auto">
-                              <p className="text-[7px] font-bold opacity-60">
+                              <p className="text-xs font-bold opacity-60">
                                 {getServiceDuration(appStartingHere)}min
                               </p>
                               {isPlanUser && (
-                                <span className="text-[6px] font-black bg-white/20 px-1 rounded uppercase">
+                                <span className="text-xs font-semibold bg-white/20 px-1 rounded">
                                   PLANO
                                 </span>
                               )}

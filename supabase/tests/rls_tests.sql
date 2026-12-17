@@ -148,3 +148,14 @@ select customer_name, shop_slug from claim_waitlist_openings();
 select count(*) as de_novo from claim_waitlist_openings();
 \echo '35. cliente chama claim_waitlist_openings (esperado ERRO de permissao)'
 begin; :cli select * from claim_waitlist_openings(); commit;
+
+\echo '##### COMISSAO DOS BARBEIROS #####'
+update barbers set commission_rate = 50, expenses = 120 where id = 'ba000000-0000-0000-0000-000000000000';
+\echo '36. visitante e cliente leem a tabela barbers (esperado 0 e 0)'
+begin; :anon select count(*) from barbers; commit;
+begin; :cli select count(*) from barbers; commit;
+\echo '37. visitante usa get_shop_barbers (esperado 2 barbeiros, colunas sem comissao/despesas)'
+begin; :anon select count(distinct r.id) as barbeiros, string_agg(distinct k, ',' order by k) as colunas from get_shop_barbers('a1000000-0000-0000-0000-000000000000') r, jsonb_object_keys(to_jsonb(r)) k; commit;
+\echo '38. dono A le comissao e despesas do Ze (esperado 50 e 120); dono B nao ve barbeiros da Loja A (esperado 0)'
+begin; :donoa select commission_rate, expenses from barbers where id = 'ba000000-0000-0000-0000-000000000000'; commit;
+begin; :donob select count(*) from barbers where barbershop_id = 'a1000000-0000-0000-0000-000000000000'; commit;

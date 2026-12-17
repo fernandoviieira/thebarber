@@ -2,22 +2,8 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useBooking, type Appointment } from './BookingContext';
 import { supabase } from '@/lib/supabase';
 import { brasiliaNow, canClientCancel } from '@/lib/schedule';
-import {
-  Calendar,
-  Clock,
-  MapPin,
-  ChevronLeft,
-  User,
-  Loader2,
-  Trash2,
-  CheckCircle2,
-  Filter,
-  Search,
-  X,
-  TrendingUp,
-  AlertCircle,
-  CalendarDays
-} from 'lucide-react';
+import { Clock, ChevronLeft, User, Loader2, Trash2, Search, X, XCircle, CalendarDays, SlidersHorizontal } from 'lucide-react';
+import { Badge, Button, EmptyState, inputClass } from '@/components/ui';
 import { notify, confirmDialog } from '@/lib/dialog';
 
 
@@ -48,7 +34,7 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
   const [sortType, setSortType] = useState<SortType>('data-asc');
   const [searchTerm, setSearchTerm] = useState('');
   const [showFilters, setShowFilters] = useState(false);
-  const [dateFilter, setDateFilter] = useState<DateFilterType>('todos');
+  const [dateFilter, setDateFilter] = useState<DateFilterType>('proximos');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
 
@@ -154,8 +140,10 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
           return b.date.localeCompare(a.date) || b.time.localeCompare(a.time);
         case 'status':
           return a.status.localeCompare(b.status);
-        default: 
-          return a.date.localeCompare(b.date) || a.time.localeCompare(a.time);
+        default:
+          // histórico: mais recente primeiro
+          if (dateFilter === 'passados') return b.date.localeCompare(a.date) || b.time.localeCompare(a.time);
+          return a.date.localeCompare(b.date) || a.time.localeCompare(b.time);
       }
     });
 
@@ -267,7 +255,7 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
     setFilterStatus('todos');
     setSortType('data-asc');
     setSearchTerm('');
-    setDateFilter('todos');
+    setDateFilter('proximos');
     setCustomStartDate('');
     setCustomEndDate('');
   };
@@ -275,523 +263,238 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
   const hasActiveFilters = filterStatus !== 'todos' ||
     sortType !== 'data-asc' ||
     searchTerm !== '' ||
-    dateFilter !== 'todos' ||
+    !['proximos', 'passados', 'todos'].includes(dateFilter) ||
     customStartDate !== '' ||
     customEndDate !== '';
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-4 text-amber-500 bg-gradient-to-br from-[#08080a] via-zinc-950 to-[#08080a]">
-        <div className="relative">
-          <Loader2 className="animate-spin" size={48} />
-          <div className="absolute inset-0 blur-xl bg-amber-500/20 animate-pulse" />
-        </div>
-        <p className="font-black uppercase italic tracking-widest text-xs animate-pulse">
-          Sincronizando Agenda...
-        </p>
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
+        <Loader2 className="animate-spin text-amber-500" size={32} />
+        <p className="text-sm text-zinc-400">Carregando agendamentos…</p>
       </div>
     );
   }
 
-  return (
-    <div className="max-w-xl mx-auto px-4 py-6 pb-24 min-h-screen bg-gradient-to-br from-[#08080a] via-zinc-950 to-[#08080a]">
+  const STATUS_META: Record<string, { label: string; tone: 'amber' | 'green' | 'blue' | 'red' | 'neutral' }> = {
+    pendente: { label: 'Pendente', tone: 'amber' },
+    confirmado: { label: 'Confirmado', tone: 'green' },
+    finalizado: { label: 'Concluído', tone: 'blue' },
+    cancelado: { label: 'Cancelado', tone: 'red' },
+  };
 
-      {/* Header Compacto */}
-      <div className="flex items-center gap-3 mb-6 animate-fadeInDown">
+  const statusChips: { key: FilterStatus; label: string; count: number }[] = [
+    { key: 'todos', label: 'Todos', count: stats.total },
+    { key: 'pendente', label: 'Pendentes', count: stats.pendente },
+    { key: 'confirmado', label: 'Confirmados', count: stats.confirmado },
+    { key: 'finalizado', label: 'Concluídos', count: stats.finalizado },
+    ...((isAdmin || stats.cancelado > 0) ? [{ key: 'cancelado' as FilterStatus, label: 'Cancelados', count: stats.cancelado }] : []),
+  ];
+
+  const tabs: { key: DateFilterType; label: string }[] = [
+    { key: 'proximos', label: 'Próximos' },
+    { key: 'passados', label: 'Histórico' },
+    { key: 'todos', label: 'Todos' },
+  ];
+
+  const chipClass = (active: boolean) =>
+    `flex-shrink-0 h-9 px-3.5 rounded-full border text-sm font-medium transition-colors ${active
+      ? 'bg-white text-zinc-950 border-white'
+      : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'}`;
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 pt-6 md:pt-10 pb-24">
+      {/* Cabeçalho */}
+      <div className="flex items-start gap-3 mb-6">
         <button
           onClick={onBack}
-          className="p-2.5 bg-zinc-900 border border-zinc-800 text-amber-500 rounded-xl hover:bg-zinc-800 hover:border-amber-500/50 transition-all hover:scale-105 active:scale-95"
+          aria-label="Voltar"
+          className="mt-0.5 p-2 -ml-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
         >
-          <ChevronLeft size={20} />
+          <ChevronLeft size={22} />
         </button>
-        <div className="flex-1">
-          <h2 className="text-2xl font-black text-white uppercase italic tracking-tighter leading-none">
-            {isAdmin ? "Agenda Geral" : "Meus Agendamentos"}
-          </h2>
-          <p className="text-[9px] font-black text-amber-500 uppercase tracking-widest mt-0.5">
-            {myAppointments.length} de {stats.total} agendamento(s)
+        <div className="flex-1 min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
+            {isAdmin ? 'Agenda geral' : 'Meus agendamentos'}
+          </h1>
+          <p className="text-sm text-zinc-400 mt-0.5">
+            {myAppointments.length === 1 ? '1 agendamento' : `${myAppointments.length} agendamentos`}
+            {hasActiveFilters && ` (de ${stats.total})`}
           </p>
         </div>
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className={`relative p-2.5 rounded-xl transition-all hover:scale-105 active:scale-95 ${showFilters
-            ? 'bg-amber-500 text-black border border-amber-400'
-            : 'bg-zinc-900 border border-zinc-800 text-amber-500'
-            }`}
+          aria-expanded={showFilters}
+          className={`relative inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border text-sm font-medium transition-colors ${showFilters
+            ? 'bg-zinc-800 border-zinc-700 text-white'
+            : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700'}`}
         >
-          <Filter size={18} />
-          {hasActiveFilters && (
-            <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-zinc-950 animate-pulse" />
-          )}
+          <SlidersHorizontal size={16} />
+          <span className="hidden sm:inline">Filtros</span>
+          {hasActiveFilters && <span className="h-2 w-2 rounded-full bg-amber-500" aria-label="filtros ativos" />}
         </button>
       </div>
 
-      {/* Cards de Estatísticas Compactos */}
-      <div className="grid grid-cols-5 gap-1.5 mb-5 animate-fadeInUp" style={{ animationDelay: '0.1s' }}>
-        <button
-          onClick={() => setFilterStatus('todos')}
-          className={`p-2 rounded-xl border transition-all hover:scale-105 active:scale-95 ${filterStatus === 'todos'
-            ? 'bg-amber-500/20 border-amber-500 shadow-lg shadow-amber-500/20'
-            : 'bg-zinc-900/50 border-zinc-800'
-            }`}
-        >
-          <p className="text-lg font-black text-white">{stats.total}</p>
-          <p className="text-[6px] font-black text-zinc-400 uppercase tracking-wider">Total</p>
-        </button>
-
-        <button
-          onClick={() => setFilterStatus('pendente')}
-          className={`p-2 rounded-xl border transition-all hover:scale-105 active:scale-95 ${filterStatus === 'pendente'
-            ? 'bg-amber-500/20 border-amber-500 shadow-lg shadow-amber-500/20'
-            : 'bg-zinc-900/50 border-zinc-800'
-            }`}
-        >
-          <p className="text-lg font-black text-amber-500">{stats.pendente}</p>
-          <p className="text-[6px] font-black text-zinc-400 uppercase tracking-wider">Pendente</p>
-        </button>
-
-        <button
-          onClick={() => setFilterStatus('confirmado')}
-          className={`p-2 rounded-xl border transition-all hover:scale-105 active:scale-95 ${filterStatus === 'confirmado'
-            ? 'bg-emerald-500/20 border-emerald-500 shadow-lg shadow-emerald-500/20'
-            : 'bg-zinc-900/50 border-zinc-800'
-            }`}
-        >
-          <p className="text-lg font-black text-emerald-500">{stats.confirmado}</p>
-          <p className="text-[6px] font-black text-zinc-400 uppercase tracking-wider">Confirmado</p>
-        </button>
-
-        <button
-          onClick={() => setFilterStatus('finalizado')}
-          className={`p-2 rounded-xl border transition-all hover:scale-105 active:scale-95 ${filterStatus === 'finalizado'
-            ? 'bg-blue-500/20 border-blue-500 shadow-lg shadow-blue-500/20'
-            : 'bg-zinc-900/50 border-zinc-800'
-            }`}
-        >
-          <p className="text-lg font-black text-blue-500">{stats.finalizado}</p>
-          <p className="text-[6px] font-black text-zinc-400 uppercase tracking-wider">Finalizado</p>
-        </button>
-
-        {/* Card de Cancelados (visível para admin OU quando há cancelados filtrados) */}
-        {(isAdmin || stats.cancelado > 0) && (
+      {/* Abas de período */}
+      <div role="tablist" aria-label="Período" className="grid grid-cols-3 p-1 mb-4 rounded-xl bg-zinc-900 border border-zinc-800">
+        {tabs.map(tab => (
           <button
-            onClick={() => setFilterStatus('cancelado')}
-            className={`p-2 rounded-xl border transition-all hover:scale-105 active:scale-95 ${filterStatus === 'cancelado'
-              ? 'bg-red-500/20 border-red-500 shadow-lg shadow-red-500/20'
-              : 'bg-zinc-900/50 border-zinc-800'
-              }`}
+            key={tab.key}
+            role="tab"
+            aria-selected={dateFilter === tab.key}
+            onClick={() => { setDateFilter(tab.key); setCustomStartDate(''); setCustomEndDate(''); }}
+            className={`h-9 rounded-lg text-sm font-medium transition-colors ${dateFilter === tab.key ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white'}`}
           >
-            <p className="text-lg font-black text-red-500">{stats.cancelado}</p>
-            <p className="text-[6px] font-black text-zinc-400 uppercase tracking-wider">Cancelado</p>
+            {tab.label}
           </button>
-        )}
+        ))}
       </div>
 
-      {/* Painel de Filtros */}
+      {/* Painel de filtros */}
       {showFilters && (
-        <div className="mb-5 bg-zinc-900/80 backdrop-blur-xl border border-zinc-800 rounded-2xl p-5 space-y-4 animate-slideInFromTop">
-
-          {/* Busca */}
+        <div className="mb-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-4 animate-in fade-in slide-in-from-top-1 duration-150">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" size={16} />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={16} />
             <input
               type="text"
-              placeholder="Buscar por serviço, barbeiro ou cliente..."
+              placeholder={isAdmin ? 'Buscar serviço, profissional ou cliente' : 'Buscar serviço ou profissional'}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-10 py-3 bg-zinc-950 border border-zinc-800 rounded-xl text-white placeholder:text-zinc-600 focus:outline-none focus:border-amber-500 transition-all font-bold text-xs"
+              className={`${inputClass} pl-10 pr-10`}
             />
             {searchTerm && (
-              <button
-                onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white transition-colors"
-              >
+              <button onClick={() => setSearchTerm('')} aria-label="Limpar busca" className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white">
                 <X size={16} />
               </button>
             )}
           </div>
 
-          {/* Filtro de Data */}
-          <div>
-            <label className="flex items-center gap-2 text-[9px] font-black text-zinc-400 uppercase tracking-widest mb-2">
-              <CalendarDays size={12} />
-              Filtrar por Período
-            </label>
-            <div className="grid grid-cols-3 gap-1.5 mb-2">
-              {[
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-zinc-300">Status</p>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4">
+              {statusChips.map(chip => (
+                <button key={chip.key} onClick={() => setFilterStatus(chip.key)} className={chipClass(filterStatus === chip.key)}>
+                  {chip.label} <span className="ml-1 tabular-nums opacity-60">{chip.count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-zinc-300">Período</p>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4">
+              {([
                 { key: 'hoje', label: 'Hoje' },
-                { key: 'semana', label: '7 Dias' },
-                { key: 'mes', label: '30 Dias' },
-                { key: 'proximos', label: 'Próximos' },
-                { key: 'passados', label: 'Passados' },
-                { key: 'todos', label: 'Todos' }
-              ].map(({ key, label }) => (
+                { key: 'semana', label: 'Próximos 7 dias' },
+                { key: 'mes', label: 'Próximos 30 dias' },
+                { key: 'personalizado', label: 'Personalizado' },
+              ] as { key: DateFilterType; label: string }[]).map(({ key, label }) => (
                 <button
                   key={key}
-                  onClick={() => {
-                    setDateFilter(key as DateFilterType);
-                    setCustomStartDate('');
-                    setCustomEndDate('');
-                  }}
-                  className={`py-2 px-2 rounded-lg text-[9px] font-black uppercase transition-all ${dateFilter === key
-                    ? 'bg-amber-500 text-black shadow-lg'
-                    : 'bg-zinc-950 text-zinc-400 border border-zinc-800 hover:border-zinc-700'
-                    }`}
+                  onClick={() => { setDateFilter(key); if (key !== 'personalizado') { setCustomStartDate(''); setCustomEndDate(''); } }}
+                  className={chipClass(dateFilter === key)}
                 >
                   {label}
                 </button>
               ))}
             </div>
-
-            {/* Filtro Personalizado */}
-            <button
-              onClick={() => setDateFilter('personalizado')}
-              className={`w-full py-2.5 px-3 rounded-lg text-[10px] font-black uppercase transition-all mb-2 ${dateFilter === 'personalizado'
-                ? 'bg-purple-500 text-white shadow-lg'
-                : 'bg-zinc-950 text-zinc-400 border border-zinc-800 hover:border-zinc-700'
-                }`}
-            >
-              📅 Período Personalizado
-            </button>
-
             {dateFilter === 'personalizado' && (
-              <div className="grid grid-cols-2 gap-2 p-3 bg-zinc-950 rounded-lg border border-zinc-800 animate-fadeIn">
-                <div>
-                  <label className="block text-[8px] font-black text-zinc-500 uppercase tracking-wider mb-1.5">
-                    Data Inicial
-                  </label>
-                  <input
-                    type="date"
-                    value={customStartDate}
-                    onChange={(e) => setCustomStartDate(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-white text-[10px] font-bold focus:outline-none focus:border-amber-500 transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[8px] font-black text-zinc-500 uppercase tracking-wider mb-1.5">
-                    Data Final
-                  </label>
-                  <input
-                    type="date"
-                    value={customEndDate}
-                    onChange={(e) => setCustomEndDate(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-white text-[10px] font-bold focus:outline-none focus:border-amber-500 transition-all"
-                  />
-                </div>
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <label className="space-y-1.5">
+                  <span className="block text-xs text-zinc-400">De</span>
+                  <input type="date" value={customStartDate} onChange={(e) => setCustomStartDate(e.target.value)} className={inputClass} />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="block text-xs text-zinc-400">Até</span>
+                  <input type="date" value={customEndDate} onChange={(e) => setCustomEndDate(e.target.value)} className={inputClass} />
+                </label>
               </div>
             )}
           </div>
 
-          {/* Ordenação */}
-          <div>
-            <label className="block text-[9px] font-black text-zinc-400 uppercase tracking-widest mb-2">
-              Ordenar Por
-            </label>
-            <div className="grid grid-cols-3 gap-1.5">
-              {[
-                { key: 'data-asc', label: '+ Recente' },
-                { key: 'data-desc', label: '+ Antigo' },
-                { key: 'status', label: 'Status' }
-              ].map(({ key, label }) => (
-                <button
-                  key={key}
-                  onClick={() => setSortType(key as SortType)}
-                  className={`py-2 px-3 rounded-lg text-[10px] font-black uppercase transition-all ${sortType === key
-                    ? 'bg-amber-500 text-black shadow-lg'
-                    : 'bg-zinc-950 text-zinc-400 border border-zinc-800 hover:border-zinc-700'
-                    }`}
-                >
-                  {label}
-                </button>
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-zinc-300">Ordenar</p>
+            <div className="flex gap-2">
+              {([
+                { key: 'data-asc', label: 'Data (mais cedo)' },
+                { key: 'data-desc', label: 'Data (mais tarde)' },
+                { key: 'status', label: 'Status' },
+              ] as { key: SortType; label: string }[]).map(({ key, label }) => (
+                <button key={key} onClick={() => setSortType(key)} className={chipClass(sortType === key)}>{label}</button>
               ))}
             </div>
           </div>
 
-          {/* Limpar Filtros */}
           {hasActiveFilters && (
-            <button
-              onClick={clearFilters}
-              className="w-full py-2.5 bg-gradient-to-r from-red-500/10 to-orange-500/10 text-red-400 border border-red-500/20 rounded-lg font-black text-[10px] uppercase tracking-wider hover:from-red-500 hover:to-orange-500 hover:text-white transition-all shadow-lg hover:shadow-red-500/20"
-            >
-              🗑️ Limpar Todos os Filtros
-            </button>
+            <Button variant="ghost" size="sm" onClick={clearFilters}>Limpar filtros</Button>
           )}
         </div>
       )}
 
-      {/* Banner Realtime Compacto */}
-      <div className="mb-5 bg-gradient-to-r from-emerald-500/10 to-blue-500/10 border border-emerald-500/20 p-3 rounded-xl flex items-center gap-2.5 backdrop-blur-sm animate-fadeIn" style={{ animationDelay: '0.2s' }}>
-        <div className="relative">
-          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-          <div className="absolute inset-0 w-2 h-2 bg-emerald-500 rounded-full animate-ping" />
-        </div>
-        <span className="text-[8px] font-black uppercase text-emerald-400 tracking-widest">
-          🔔 Sincronização Ativa - Atualizações em Tempo Real
-        </span>
-      </div>
-
-      {/* Lista de Agendamentos */}
+      {/* Lista */}
       {myAppointments.length === 0 ? (
-        <div className="text-center py-20 bg-zinc-900/30 rounded-3xl border border-dashed border-zinc-800/50 backdrop-blur-sm animate-fadeIn">
-          <div className="relative inline-block mb-4">
-            <Calendar className="text-zinc-800" size={60} />
-            <AlertCircle className="absolute -top-2 -right-2 text-amber-500" size={24} />
-          </div>
-          <p className="text-zinc-400 font-bold uppercase italic text-sm mb-2">
-            {hasActiveFilters
-              ? 'Nenhum resultado encontrado'
-              : 'Nenhum compromisso agendado'}
-          </p>
-          <p className="text-zinc-700 text-[9px] uppercase font-bold tracking-wider px-8">
-            {hasActiveFilters
-              ? 'Tente ajustar os filtros de busca'
-              : `Telefone cadastrado: ${customerPhone || 'Não informado'}`}
-          </p>
-        </div>
+        <EmptyState
+          icon={<CalendarDays size={32} />}
+          title={hasActiveFilters ? 'Nenhum resultado' : dateFilter === 'passados' ? 'Nenhum atendimento anterior' : 'Nenhum agendamento'}
+          description={hasActiveFilters
+            ? 'Ajuste ou limpe os filtros para ver outros agendamentos.'
+            : dateFilter === 'proximos' && !isAdmin
+              ? 'Quando você agendar um horário, ele aparece aqui.'
+              : undefined}
+          action={hasActiveFilters ? <Button variant="secondary" size="sm" onClick={clearFilters}>Limpar filtros</Button> : undefined}
+        />
       ) : (
-        <div className="space-y-3">
-          {myAppointments.map((app, index) => (
-            <div
-              key={`${app.id}-${index}`}
-              className={`group backdrop-blur-xl border rounded-2xl p-4 space-y-3 relative overflow-hidden transition-all duration-300 hover:scale-[1.01] hover:shadow-xl animate-slideInUp ${app.status === 'cancelado'
-                ? 'bg-red-950/30 border-red-500/50 shadow-lg shadow-red-500/10'
-                : justUpdated === app.id
-                  ? 'bg-zinc-900/60 border-emerald-500 shadow-lg shadow-emerald-500/20 animate-pulse'
-                  : 'bg-zinc-900/60 border-zinc-800 hover:border-amber-500/30'
-                }`}
-              style={{
-                animationDelay: `${index * 50 + 300}ms`,
-                animationFillMode: 'both'
-              }}
-            >
-
-              {/* Barra lateral colorida por status */}
-              <div className={`absolute top-0 left-0 w-1 h-full transition-all ${app.status === 'cancelado'
-                ? 'bg-red-500 shadow-[0_0_15px_rgba(239,68,68,0.6)]'
-                : app.status === 'confirmado'
-                  ? 'bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.5)]'
-                  : app.status === 'finalizado'
-                    ? 'bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.5)]'
-                    : 'bg-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.5)]'
-                }`} />
-
-              {/* Header do Card */}
-              <div className="flex justify-between items-start gap-3">
-                <div className="space-y-2 flex-1">
-                  <span className={`inline-block text-[8px] px-2.5 py-1 rounded-full font-black uppercase tracking-widest border shadow-md ${app.status === 'cancelado'
-                    ? 'bg-red-500/25 text-red-300 border-red-500/40'
-                    : app.status === 'confirmado'
-                      ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                      : app.status === 'finalizado'
-                        ? 'bg-blue-500/20 text-blue-400 border-blue-500/30'
-                        : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
-                    }`}>
-                    {app.status}
-                  </span>
-                  <h4 className={`text-xl font-black uppercase italic tracking-tight leading-none transition-colors ${app.status === 'cancelado'
-                    ? 'text-red-400 line-through opacity-70'
-                    : 'text-white group-hover:text-amber-500'
-                    }`}>
-                    {app.service}
-                  </h4>
-                </div>
-
-                {/* ✅ BOTÃO DE AÇÃO CORRIGIDO - SEMPRE ATIVO PARA ADMIN */}
-                {(isAdmin || (!['confirmado', 'finalizado'].includes(app.status))) ? (
-                  <button
-                    onClick={() => handleCancel(app.id)}
-                    className={`group/btn relative p-2.5 rounded-xl transition-all shadow-md hover:scale-110 active:scale-95 border ${app.status === 'cancelado'
-                      ? 'bg-gradient-to-br from-orange-500/15 to-red-600/15 text-orange-400 hover:from-orange-500 hover:to-red-600 hover:text-white border-orange-500/30 hover:border-orange-400 hover:shadow-lg hover:shadow-orange-500/30'
-                      : 'bg-gradient-to-br from-red-500/15 to-orange-500/15 text-red-400 hover:from-red-500 hover:to-orange-500 hover:text-white border-red-500/30 hover:border-red-400 hover:shadow-lg hover:shadow-red-500/30'
-                      }`}
-                    title={app.status === 'cancelado' ? 'Excluir Agendamento (Permanente)' : 'Cancelar Agendamento'}
-                  >
-                    <Trash2 size={18} className="relative z-10" />
-                    <div className={`absolute inset-0 rounded-xl blur-md opacity-0 group-hover/btn:opacity-100 transition-opacity ${app.status === 'cancelado' ? 'bg-orange-500/20' : 'bg-red-500/20'
-                      }`} />
-                  </button>
-                ) : (
-                  <div className="flex flex-col items-center gap-0.5 p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20 shadow-md">
-                    <CheckCircle2 size={18} />
-                    <span className="text-[7px] font-black uppercase tracking-wider">OK</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Informações do Agendamento - LAYOUT COMPACTO */}
-              <div className="grid grid-cols-2 gap-2 pt-3 border-t border-zinc-800/40">
+        <ul className="space-y-3">
+          {myAppointments.map(app => {
+            const meta = STATUS_META[app.status] ?? { label: app.status, tone: 'neutral' as const };
+            const d = new Date(app.date + 'T12:00:00');
+            const isCanceled = app.status === 'cancelado';
+            const canAct = isAdmin || !['confirmado', 'finalizado'].includes(app.status);
+            return (
+              <li
+                key={app.id}
+                className={`flex gap-4 rounded-2xl border p-4 transition-colors ${justUpdated === app.id
+                  ? 'border-emerald-500/60 bg-emerald-500/5'
+                  : 'border-zinc-800 bg-zinc-900/60'}`}
+              >
                 {/* Data */}
-                <div className={`flex items-center gap-2 p-2 rounded-lg border ${app.status === 'cancelado'
-                  ? 'bg-red-950/20 border-red-900/30'
-                  : 'bg-zinc-950/40 border-zinc-800/30'
-                  }`}>
-                  <div className={`p-1.5 rounded-md ${app.status === 'cancelado' ? 'bg-red-500/10' : 'bg-amber-500/10'
-                    }`}>
-                    <Calendar size={14} className={app.status === 'cancelado' ? 'text-red-500' : 'text-amber-500'} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[7px] font-black text-zinc-500 uppercase tracking-wider">Data</p>
-                    <p className={`text-[11px] font-black uppercase truncate ${app.status === 'cancelado' ? 'text-red-400 line-through' : 'text-white'
-                      }`}>
-                      {new Date(app.date + 'T00:00:00').toLocaleDateString('pt-BR', {
-                        day: '2-digit',
-                        month: 'short'
-                      })}
-                    </p>
-                  </div>
+                <div className={`w-14 flex-shrink-0 rounded-xl border flex flex-col items-center justify-center py-2 ${isCanceled ? 'border-zinc-800 text-zinc-600' : 'border-zinc-700 text-white'}`}>
+                  <span className="text-xs capitalize text-zinc-500">{d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span>
+                  <span className="text-xl font-semibold leading-none tabular-nums">{d.getDate()}</span>
+                  <span className="text-xs capitalize text-zinc-500">{d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</span>
                 </div>
 
-                {/* Horário */}
-                <div className={`flex items-center gap-2 p-2 rounded-lg border ${app.status === 'cancelado'
-                  ? 'bg-red-950/20 border-red-900/30'
-                  : 'bg-zinc-950/40 border-zinc-800/30'
-                  }`}>
-                  <div className={`p-1.5 rounded-md ${app.status === 'cancelado' ? 'bg-red-500/10' : 'bg-amber-500/10'
-                    }`}>
-                    <Clock size={14} className={app.status === 'cancelado' ? 'text-red-500' : 'text-amber-500'} />
+                {/* Detalhes */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className={`font-medium truncate ${isCanceled ? 'text-zinc-500 line-through' : 'text-white'}`}>{app.service}</p>
+                    <Badge tone={meta.tone} className="flex-shrink-0">{meta.label}</Badge>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[7px] font-black text-zinc-500 uppercase tracking-wider">Horário</p>
-                    <p className={`text-[11px] font-black uppercase truncate ${app.status === 'cancelado' ? 'text-red-400 line-through' : 'text-white'
-                      }`}>{app.time}</p>
-                  </div>
-                </div>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-400">
+                    <span className="inline-flex items-center gap-1.5"><Clock size={14} /> {app.time}</span>
+                    <span className="inline-flex items-center gap-1.5"><User size={14} /> {app.barber}</span>
+                  </p>
+                  {isAdmin && app.customerName && (
+                    <p className="mt-1 text-sm text-zinc-500 truncate">Cliente: {app.customerName}</p>
+                  )}
 
-                {/* Barbeiro */}
-                <div className={`flex items-center gap-2 p-2 rounded-lg border ${app.status === 'cancelado'
-                  ? 'bg-red-950/20 border-red-900/30'
-                  : 'bg-zinc-950/40 border-zinc-800/30'
-                  }`}>
-                  <div className={`p-1.5 rounded-md ${app.status === 'cancelado' ? 'bg-red-500/10' : 'bg-amber-500/10'
-                    }`}>
-                    <User size={14} className={app.status === 'cancelado' ? 'text-red-500' : 'text-amber-500'} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[7px] font-black text-zinc-500 uppercase tracking-wider">Barbeiro</p>
-                    <p className={`text-[11px] font-black uppercase truncate ${app.status === 'cancelado' ? 'text-red-400' : 'text-white'
-                      }`}>{app.barber}</p>
-                  </div>
+                  {canAct && (
+                    <div className="mt-3 flex justify-end">
+                      <button
+                        onClick={() => handleCancel(app.id)}
+                        title={isCanceled ? 'Excluir Agendamento (Permanente)' : 'Cancelar Agendamento'}
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+                      >
+                        {isCanceled ? <><Trash2 size={14} /> Excluir</> : <><XCircle size={14} /> Cancelar</>}
+                      </button>
+                    </div>
+                  )}
                 </div>
-
-                {/* Local */}
-                <div className={`flex items-center gap-2 p-2 rounded-lg border ${app.status === 'cancelado'
-                  ? 'bg-red-950/20 border-red-900/30'
-                  : 'bg-zinc-950/40 border-zinc-800/30'
-                  }`}>
-                  <div className={`p-1.5 rounded-md ${app.status === 'cancelado' ? 'bg-red-500/10' : 'bg-amber-500/10'
-                    }`}>
-                    <MapPin size={14} className={app.status === 'cancelado' ? 'text-red-500' : 'text-amber-500'} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[7px] font-black text-zinc-500 uppercase tracking-wider">Local</p>
-                    <p className={`text-[11px] font-black uppercase truncate ${app.status === 'cancelado' ? 'text-red-400' : 'text-white'
-                      }`}>Centro</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Info adicional para admin */}
-              {isAdmin && app.customerName && (
-                <div className={`pt-3 border-t ${app.status === 'cancelado' ? 'border-red-900/30' : 'border-zinc-800/30'
-                  }`}>
-                  <div className="flex items-center gap-2 text-zinc-400">
-                    <User size={12} />
-                    <span className="text-[9px] font-black uppercase tracking-wider">
-                      Cliente: {app.customerName}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
-
-      {/* Indicador de mais resultados */}
-      {myAppointments.length > 0 && stats.total > myAppointments.length && (
-        <div className="mt-5 text-center py-3 bg-zinc-900/30 rounded-xl border border-zinc-800/50 animate-fadeIn" style={{ animationDelay: `${myAppointments.length * 50 + 500}ms`, animationFillMode: 'both' }}>
-          <TrendingUp className="mx-auto mb-1.5 text-amber-500" size={20} />
-          <p className="text-[10px] font-black text-zinc-400 uppercase tracking-wider">
-            Mostrando {myAppointments.length} de {stats.total} agendamentos
-          </p>
-        </div>
-      )}
-
-      {/* CSS para animações premium */}
-      <style>{`
-        @keyframes slideInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-
-        @keyframes fadeInDown {
-          from {
-            opacity: 0;
-            transform: translateY(-20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes slideInFromTop {
-          from {
-            opacity: 0;
-            transform: translateY(-15px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .animate-fadeIn {
-          animation: fadeIn 0.5s ease-out;
-        }
-
-        .animate-fadeInDown {
-          animation: fadeInDown 0.5s ease-out;
-        }
-
-        .animate-fadeInUp {
-          animation: fadeInUp 0.5s ease-out;
-        }
-
-        .animate-slideInUp {
-          animation: slideInUp 0.5s ease-out;
-        }
-
-        .animate-slideInFromTop {
-          animation: slideInFromTop 0.3s ease-out;
-        }
-      `}</style>
     </div>
   );
 };

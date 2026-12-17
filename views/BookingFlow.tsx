@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import {
   Check,
   CheckCircle2,
-  Scissors,
   Loader2,
   AlertTriangle,
   Crown
@@ -15,8 +14,7 @@ import WaitlistPrompt from './booking/WaitlistPrompt';
 import { notify } from '@/lib/dialog';
 
 type WorkDay = { active: boolean; start: string; end: string };
-// Só as colunas que a tela usa (o resto, como comissão, não precisa ir para o celular do cliente)
-const BARBER_COLUMNS = 'id, name, photo, work_days';
+// Só as colunas que a tela usa. Barbeiros vêm da RPC get_shop_barbers (dados de vitrine, sem comissão)
 const SERVICE_COLUMNS = 'id, name, price, duration';
 type Barber = Pick<Tables<'barbers'>, 'id' | 'name' | 'photo'> & { work_days: Record<string, WorkDay> | null };
 type Service = Pick<Tables<'services'>, 'id' | 'name' | 'price' | 'duration'>;
@@ -76,11 +74,11 @@ const EmptyState: React.FC<EmptyStateProps> = ({
     </div>
 
     <div className="space-y-1">
-      <p className="text-white font-black italic uppercase text-sm tracking-tight">
+      <p className="text-white font-semibold text-sm tracking-tight">
         {title}
       </p>
       {description && (
-        <p className="text-zinc-400 text-xs font-bold uppercase tracking-widest italic">
+        <p className="text-zinc-400 text-xs font-bold uppercase tracking-wide">
           {description}
         </p>
       )}
@@ -89,7 +87,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
     {actionLabel && onAction && (
       <button
         onClick={onAction}
-        className="w-full bg-zinc-900 border border-zinc-800 text-white font-black py-3 rounded-xl uppercase italic text-xs hover:border-amber-500/40"
+        className="w-full bg-zinc-900 border border-zinc-800 text-white font-semibold py-3 rounded-xl text-xs hover:border-amber-500/40"
       >
         {actionLabel}
       </button>
@@ -257,12 +255,19 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
           setCurrentBarbershopId(barbershop.id);
           loadBusySlots(barbershop.id);
           const [barbersRes, servicesRes, settingsRes] = await Promise.all([
-            supabase.from('barbers').select(BARBER_COLUMNS).eq('barbershop_id', barbershop.id).order('name'),
+            supabase.rpc('get_shop_barbers', { p_barbershop_id: barbershop.id }),
             supabase.from('services').select(SERVICE_COLUMNS).eq('barbershop_id', barbershop.id).order('name'),
             supabase.from('barbershop_settings').select('is_closed, opening_time, closing_time').eq('barbershop_id', barbershop.id).maybeSingle()
           ]);
 
-          if (barbersRes.data) setAvailableBarbers(barbersRes.data as Barber[]);
+          if (barbersRes.data) {
+            setAvailableBarbers(barbersRes.data.map((b): Barber => ({
+              id: b.id,
+              name: b.name,
+              photo: b.photo,
+              work_days: (b.work_days ?? null) as Record<string, WorkDay> | null,
+            })));
+          }
           if (servicesRes.data) setAvailableServices(servicesRes.data);
           if (settingsRes.data) setShopSettings(settingsRes.data);
         }
@@ -518,233 +523,191 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
   // ✅ IMPORTANTE: mantém skeleton no Step 1 (em vez de travar na tela de loading)
   if (loading && step !== 1) {
     return (
-      <div className="flex flex-col items-center justify-center py-20">
-        <Loader2 className="animate-spin text-amber-500 mb-4" size={40} />
-        <p className="text-zinc-500 font-black uppercase italic text-xs tracking-widest">
-          Carregando Agenda...
-        </p>
+      <div className="flex flex-col items-center justify-center py-20 gap-3">
+        <Loader2 className="animate-spin text-amber-500" size={32} />
+        <p className="text-sm text-zinc-400">Carregando agenda…</p>
       </div>
     );
   }
+
+  const usingPlan = !!(isSubscriber && subscriberInfo?.willUseSubscription);
+  const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const formatLongDate = (iso: string) =>
+    new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const initials = (name: string) =>
+    name.trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() ?? '').join('');
+
+  const StepHeader = ({ title, subtitle }: { title: string; subtitle?: string }) => (
+    <div className="space-y-1">
+      <h2 className="text-xl md:text-2xl font-semibold tracking-tight text-white">{title}</h2>
+      {subtitle && <p className="text-sm text-zinc-400">{subtitle}</p>}
+    </div>
+  );
+
+  // Barra de ações fixa no rodapé (o botão principal nunca some atrás da lista)
+  const ActionBar = ({ children }: { children: React.ReactNode }) => (
+    <div className="sticky bottom-0 -mx-4 px-4 pt-6 pb-4 bg-gradient-to-t from-zinc-950 via-zinc-950/95 to-transparent">
+      <div className="flex gap-3">{children}</div>
+    </div>
+  );
+
+  const backButtonClass = 'h-12 px-5 rounded-xl bg-zinc-800 text-zinc-100 text-sm font-semibold hover:bg-zinc-700 transition-colors';
+  const primaryButtonClass =
+    'flex-1 h-12 rounded-xl bg-amber-500 text-zinc-950 text-sm font-semibold hover:bg-amber-400 transition-colors ' +
+    'disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2';
+
+  // Resumo do que já foi escolhido (aparece a partir da etapa 2)
+  const Summary = () => {
+    if (!selectedServices.length) return null;
+    const parts = [
+      selectedServices.map(s => s.name).join(', '),
+      selectedBarber?.name,
+      selectedDate && selectedTime ? `${new Date(selectedDate + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} · ${selectedTime}` : null,
+    ].filter(Boolean);
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3">
+        <p className="text-sm text-zinc-300 truncate">{parts.join(' · ')}</p>
+        <p className="text-sm font-semibold text-white tabular-nums flex-shrink-0">
+          {usingPlan ? 'Plano' : brl(totalPrice)}
+        </p>
+      </div>
+    );
+  };
 
   const renderStep1 = () => {
     const hasActiveFilters =
       normalizeText(serviceQuery).length > 0 || (serviceCategory && serviceCategory !== 'Todos');
 
     return (
-      <div className="space-y-5 animate-in slide-in-from-right duration-300">
-        <div className="space-y-2">
-          <h3 className="text-xl md:text-2xl font-black text-amber-500 text-center uppercase italic tracking-tighter">
-            O que vamos fazer?
-          </h3>
+      <div className="space-y-5 animate-in fade-in duration-200">
+        <StepHeader title="O que vamos fazer?" subtitle="Escolha o serviço que você quer agendar." />
 
-          {/* Busca */}
-          {hasTooManyServices && (
-            <div className="space-y-2">
-              <input
-                value={serviceQuery}
-                onChange={(e) => {
-                  setServiceQuery(e.target.value);
-                  setShowAllServices(false);
-                }}
-                placeholder={`Buscar serviço... (${servicesCount})`}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 md:p-5 text-white font-black italic outline-none focus:border-amber-500 text-sm"
-              />
+        {hasTooManyServices && (
+          <input
+            value={serviceQuery}
+            onChange={(e) => {
+              setServiceQuery(e.target.value);
+              setShowAllServices(false);
+            }}
+            placeholder={`Buscar entre ${servicesCount} serviços`}
+            aria-label="Buscar serviço"
+            className="w-full h-12 rounded-xl bg-zinc-900 border border-zinc-800 px-4 text-sm text-white placeholder:text-zinc-500 focus:border-amber-500/70 focus:outline-none"
+          />
+        )}
 
-              {/* Serviço selecionado em destaque */}
-              {selectedServices[0] && (
-                <div className="flex items-center justify-between bg-amber-500/10 border border-amber-500/40 rounded-2xl px-4 py-3">
-                  <div className="min-w-0">
-                    <p className="text-[10px] text-zinc-400 uppercase font-black tracking-widest italic">
-                      Selecionado
-                    </p>
-                    <p className="font-black text-white italic uppercase text-sm truncate">
-                      {selectedServices[0].name}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setSelectedServices([])}
-                    className="text-[10px] font-black uppercase tracking-widest text-amber-500 hover:text-amber-400"
-                  >
-                    Limpar
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+        {hasTooManyServices && availableCategories.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-4 px-4">
+            {availableCategories.map(cat => {
+              const active = serviceCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setServiceCategory(cat)}
+                  className={`flex-shrink-0 h-9 px-4 rounded-full border text-sm font-medium transition-colors ${active
+                    ? 'bg-white text-zinc-950 border-white'
+                    : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'}`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-          {/* Categorias (abas) */}
-          {hasTooManyServices && availableCategories.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-4 px-4">
-              {availableCategories.map(cat => {
-                const active = serviceCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => setServiceCategory(cat)}
-                    className={[
-                      "flex-shrink-0 px-4 py-2 rounded-2xl border text-[10px] font-black uppercase italic tracking-widest transition-all",
-                      active
-                        ? "bg-amber-500 text-black border-amber-500"
-                        : "bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-amber-500/40"
-                    ].join(" ")}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        {hasTooManyServices && !showAllServices && !normalizeText(serviceQuery) && (
+          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Mais procurados</p>
+        )}
 
-          {/* Label de “Recomendados” quando não está vendo tudo */}
-          {hasTooManyServices && !showAllServices && !normalizeText(serviceQuery) && (
-            <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest italic text-center">
-              Recomendados para você
-            </p>
-          )}
-        </div>
-
-        {/* ✅ Lista (com skeleton + EmptyState) */}
-        <div
-          className={[
-            "grid grid-cols-1 gap-2",
-            hasTooManyServices ? "max-h-[52vh] overflow-y-auto pr-1" : ""
-          ].join(" ")}
-        >
+        <div className={`grid grid-cols-1 gap-2 ${hasTooManyServices ? 'max-h-[52vh] overflow-y-auto pr-1 custom-scrollbar' : ''}`}>
           {loading ? (
-            <>
-              {Array.from({ length: 6 }).map((_, i) => (
-                <ServiceCardSkeleton key={i} />
-              ))}
-            </>
+            Array.from({ length: 6 }).map((_, i) => <ServiceCardSkeleton key={i} />)
           ) : (
             <>
               {servicesToRender.map(service => {
                 const isSelected = selectedServices[0]?.id === service.id;
-
                 return (
                   <button
                     key={service.id}
                     onClick={() => setSelectedServices(isSelected ? [] : [service])}
                     aria-pressed={isSelected}
-                    className={[
-                      "w-full flex items-center justify-between rounded-2xl border transition-all",
-                      "px-4 py-4 md:px-5 md:py-5",
-                      isSelected
-                        ? "bg-amber-500/10 border-amber-500 shadow-lg shadow-amber-500/10"
-                        : "bg-zinc-900 border-zinc-800 hover:border-amber-500/40"
-                    ].join(" ")}
+                    className={`w-full flex items-center gap-4 rounded-xl border px-4 py-4 text-left transition-colors ${isSelected
+                      ? 'bg-amber-500/10 border-amber-500/70'
+                      : 'bg-zinc-900/60 border-zinc-800 hover:border-zinc-700'}`}
                   >
-                    <div className="text-left min-w-0">
-                      <p className="font-black text-white italic uppercase text-sm md:text-base truncate">
-                        {service.name}
-                      </p>
-                      <p className="text-[9px] md:text-[10px] font-bold text-zinc-500 uppercase tracking-widest italic">
-                        {service.duration}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-3 flex-shrink-0">
-                      <span className="font-black text-amber-500 italic text-sm md:text-base">
-                        R$ {Number(service.price).toFixed(2)}
-                      </span>
-                      {isSelected && <Check size={18} className="text-amber-500" />}
-                    </div>
+                    <span className={`h-5 w-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${isSelected ? 'border-amber-500 bg-amber-500' : 'border-zinc-600'}`}>
+                      {isSelected && <Check size={12} className="text-zinc-950" strokeWidth={3} />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium text-white truncate">{service.name}</span>
+                      <span className="block text-sm text-zinc-500">{service.duration}</span>
+                    </span>
+                    <span className="font-semibold text-white tabular-nums flex-shrink-0">{brl(Number(service.price))}</span>
                   </button>
                 );
               })}
 
-              {/* ✅ EmptyState Premium quando não encontrar */}
               {servicesToRender.length === 0 && (
                 <EmptyState
                   icon={<AlertTriangle size={18} className="text-amber-500" />}
                   title="Nenhum serviço encontrado"
-                  description={
-                    hasActiveFilters
-                      ? "Tente outro termo ou limpe os filtros"
-                      : "Cadastre serviços para aparecer aqui"
-                  }
-                  actionLabel={hasActiveFilters ? "Limpar filtros" : undefined}
-                  onAction={
-                    hasActiveFilters
-                      ? () => {
-                        setServiceQuery('');
-                        setServiceCategory('Todos');
-                        setShowAllServices(false);
-                      }
-                      : undefined
-                  }
+                  description={hasActiveFilters ? 'Tente outro termo ou limpe os filtros.' : 'Esta barbearia ainda não cadastrou serviços.'}
+                  actionLabel={hasActiveFilters ? 'Limpar filtros' : undefined}
+                  onAction={hasActiveFilters ? () => { setServiceQuery(''); setServiceCategory('Todos'); setShowAllServices(false); } : undefined}
                 />
               )}
             </>
           )}
         </div>
 
-        {/* Toggle “ver todos” (só quando não está buscando) */}
         {hasTooManyServices && !normalizeText(serviceQuery) && !loading && (
           <button
             onClick={() => setShowAllServices(v => !v)}
-            className="w-full bg-zinc-900 border border-zinc-800 text-white font-black py-4 rounded-2xl uppercase italic text-xs hover:border-amber-500/40"
+            className="w-full h-11 rounded-xl border border-zinc-800 text-sm font-medium text-zinc-300 hover:border-zinc-700 hover:text-white transition-colors"
           >
-            {showAllServices ? "Ver menos" : `Ver todos (${filteredServices.length})`}
+            {showAllServices ? 'Ver menos' : `Ver todos os serviços (${filteredServices.length})`}
           </button>
         )}
 
-        <button
-          disabled={loading || selectedServices.length === 0}
-          onClick={() => setStep(2)}
-          className="w-full bg-amber-500 text-black font-black py-4 md:py-5 rounded-2xl uppercase italic text-sm shadow-lg shadow-amber-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Continuar
-        </button>
+        <ActionBar>
+          <button disabled={loading || selectedServices.length === 0} onClick={() => setStep(2)} className={primaryButtonClass}>
+            Continuar
+          </button>
+        </ActionBar>
       </div>
     );
   };
 
-  /* ==========================================================
-     A PARTIR DAQUI, SEU CÓDIGO CONTINUA IGUAL (steps 2..5)
-     ========================================================== */
-
   const renderStep2 = () => (
-    <div className="space-y-6 animate-in slide-in-from-right duration-300">
-      <h3 className="text-xl md:text-2xl font-black text-amber-500 text-center uppercase italic tracking-tighter">
-        Qual profissional?
-      </h3>
-      <div className="grid grid-cols-2 gap-3 md:gap-4">
-        {availableBarbers.map(barber => (
-          <button
-            key={barber.id}
-            onClick={() => setSelectedBarber(barber)}
-            className={`flex flex-col items-center p-4 md:p-6 rounded-[1.5rem] md:rounded-[2rem] border transition-all ${selectedBarber?.id === barber.id
-              ? 'bg-amber-500/10 border-amber-500 shadow-lg'
-              : 'bg-zinc-900 border-zinc-800'
-              }`}
-          >
-            <div className="w-16 h-16 md:w-20 md:h-20 rounded-full mb-3 bg-zinc-950 flex items-center justify-center border border-zinc-800 shadow-inner">
-              <Scissors size={48} className="text-amber-500 -rotate-45" />
-            </div>
-
-            <span className="font-black text-white italic uppercase text-[10px] md:text-xs text-center">
-              {barber.name}
-            </span>
-          </button>
-        ))}
+    <div className="space-y-5 animate-in fade-in duration-200">
+      <StepHeader title="Qual profissional?" subtitle="Escolha com quem você quer ser atendido." />
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {availableBarbers.map(barber => {
+          const active = selectedBarber?.id === barber.id;
+          return (
+            <button
+              key={barber.id}
+              onClick={() => setSelectedBarber(barber)}
+              aria-pressed={active}
+              className={`flex flex-col items-center gap-3 rounded-2xl border p-5 transition-colors ${active
+                ? 'bg-amber-500/10 border-amber-500/70'
+                : 'bg-zinc-900/60 border-zinc-800 hover:border-zinc-700'}`}
+            >
+              {barber.photo ? (
+                <img src={barber.photo} alt="" className="h-16 w-16 rounded-full object-cover border border-zinc-700" />
+              ) : (
+                <span className={`h-16 w-16 rounded-full flex items-center justify-center text-lg font-semibold ${active ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-200'}`}>
+                  {initials(barber.name)}
+                </span>
+              )}
+              <span className="text-sm font-medium text-white text-center">{barber.name}</span>
+            </button>
+          );
+        })}
       </div>
-      <div className="flex gap-4">
-        <button
-          onClick={() => setStep(1)}
-          className="flex-1 bg-zinc-800 font-black py-4 rounded-2xl text-white uppercase italic text-xs"
-        >
-          Voltar
-        </button>
-        <button
-          disabled={!selectedBarber}
-          onClick={() => setStep(3)}
-          className="flex-1 bg-amber-500 text-black font-black py-4 rounded-2xl uppercase italic text-xs disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Próximo
-        </button>
-      </div>
+      <ActionBar>
+        <button onClick={() => setStep(1)} className={backButtonClass}>Voltar</button>
+        <button disabled={!selectedBarber} onClick={() => setStep(3)} className={primaryButtonClass}>Próximo</button>
+      </ActionBar>
     </div>
   );
 
@@ -753,91 +716,117 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
     const [nowH, nowM] = brasiliaTime.split(':').map(Number);
     const currentTotalMinutes = nowH * 60 + nowM;
 
+    // horários do dia escolhido, já filtrados pelo expediente da loja e do profissional
+    type Slot = { time: string; disabled: boolean; reserving: boolean };
+    const slots: Slot[] = [];
+    if (selectedDate && selectedBarber) {
+      const dayConfig = selectedBarber.work_days?.[new Date(selectedDate + 'T12:00:00').getDay().toString()];
+      if (dayConfig?.active) {
+        const shopOpenMin = shopSettings ? timeToMinutes(shopSettings.opening_time) : 0;
+        const shopCloseMin = shopSettings ? timeToMinutes(shopSettings.closing_time) : 1440;
+        const barberStart = timeToMinutes(dayConfig.start);
+        const barberEnd = timeToMinutes(dayConfig.end);
+        for (let i = 0; i < 24 * 4; i++) {
+          const timeStr = `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`;
+          const slotMin = timeToMinutes(timeStr);
+          if (slotMin < shopOpenMin || slotMin + totalDuration > shopCloseMin) continue;
+          if (slotMin < barberStart || slotMin + totalDuration > barberEnd) continue;
+          if (selectedDate === todayStr && slotMin <= currentTotalMinutes) continue; // já passou: nem mostra
+          const occupied = isRangeOccupied(selectedDate, timeStr, selectedBarber.name, totalDuration);
+          const reserving = isSlotReserving(selectedBarber.id, selectedDate, timeStr);
+          slots.push({ time: timeStr, disabled: occupied || reserving, reserving });
+        }
+      }
+    }
+    const groups = [
+      { label: 'Manhã', items: slots.filter(s => timeToMinutes(s.time) < 12 * 60) },
+      { label: 'Tarde', items: slots.filter(s => timeToMinutes(s.time) >= 12 * 60 && timeToMinutes(s.time) < 18 * 60) },
+      { label: 'Noite', items: slots.filter(s => timeToMinutes(s.time) >= 18 * 60) },
+    ].filter(g => g.items.length > 0);
+    const freeCount = slots.filter(s => !s.disabled).length;
+
     return (
-      <div className="space-y-6 animate-in slide-in-from-right duration-300">
-        <h3 className="text-xl md:text-2xl font-black text-amber-500 text-center uppercase italic tracking-tighter">Escolha o Horário</h3>
+      <div className="space-y-5 animate-in fade-in duration-200">
+        <StepHeader title="Escolha o horário" subtitle={selectedBarber ? `Agenda de ${selectedBarber.name}` : undefined} />
 
         {slotNotice && (
-          <div role="alert" className="flex items-start gap-3 bg-red-500/10 border border-red-500/40 text-red-300 rounded-2xl p-4 text-xs font-bold">
-            <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
+          <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+            <AlertTriangle size={18} className="flex-shrink-0 mt-0.5" />
             <span>{slotNotice}</span>
           </div>
         )}
 
-        {/* Grid de Datas */}
-        <div className="flex gap-2 md:gap-3 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4">
+        {/* Datas */}
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-4 px-4">
           {Array.from({ length: 30 }, (_, i) => {
             const [year, month, day] = todayStr.split('-').map(Number);
             const d = new Date(year, month - 1, day);
             d.setDate(d.getDate() + i);
-            const dateStr = d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric' });
+            const weekday = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+            const monthName = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
             const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
             const isWorkingDay = selectedBarber?.work_days?.[d.getDay().toString()]?.active;
+            const active = selectedDate === value;
 
             return (
               <button
                 key={i}
                 disabled={!isWorkingDay}
                 onClick={() => { setSelectedDate(value); setSelectedTime(''); setSlotNotice(null); }}
-                className={`flex-shrink-0 w-16 md:w-20 py-4 md:py-5 rounded-2xl border transition-all flex flex-col items-center justify-center ${selectedDate === value
-                  ? 'bg-amber-500 text-black border-amber-500 shadow-lg'
+                aria-pressed={active}
+                aria-label={d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                className={`flex-shrink-0 w-16 py-3 rounded-xl border transition-colors flex flex-col items-center gap-0.5 ${active
+                  ? 'bg-amber-500 border-amber-500 text-zinc-950'
                   : isWorkingDay
-                    ? 'bg-zinc-900 border-zinc-800'
-                    : 'opacity-10 grayscale cursor-not-allowed'
-                  }`}
+                    ? 'bg-zinc-900/60 border-zinc-800 text-white hover:border-zinc-700'
+                    : 'bg-transparent border-zinc-900 text-zinc-700 cursor-not-allowed'}`}
               >
-                <p className="text-[8px] md:text-[9px] uppercase font-black italic">{dateStr.split(' ')[0]}</p>
-                <p className="text-lg md:text-xl font-black italic">{dateStr.split(' ')[1]}</p>
+                <span className={`text-xs capitalize ${active ? 'text-zinc-950/70' : 'text-zinc-500'}`}>{i === 0 ? 'Hoje' : weekday}</span>
+                <span className="text-lg font-semibold leading-none tabular-nums">{d.getDate()}</span>
+                <span className={`text-xs ${active ? 'text-zinc-950/70' : 'text-zinc-500'}`}>{monthName}</span>
               </button>
             );
           })}
         </div>
 
+        {!selectedDate && (
+          <p className="text-sm text-zinc-500">Escolha um dia para ver os horários livres.</p>
+        )}
+
         {selectedDate && (
-          <div className="grid grid-cols-3 md:grid-cols-4 gap-2">
-            {Array.from({ length: 24 * 4 }, (_, i) => {
-              const hour = Math.floor(i / 4);
-              const min = (i % 4) * 15;
-              const timeStr = `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
+          <div className="space-y-5">
+            <p className="text-sm text-zinc-400">
+              <span className="inline-block first-letter:uppercase">{formatLongDate(selectedDate)}</span>
+              {' · '}
+              {freeCount === 0 ? 'nenhum horário livre' : `${freeCount} ${freeCount === 1 ? 'horário livre' : 'horários livres'}`}
+            </p>
 
-              const selectedDateObj = new Date(selectedDate + 'T12:00:00');
-              const dayConfig = selectedBarber?.work_days?.[selectedDateObj.getDay().toString()];
-
-              if (!dayConfig || !dayConfig.active) return null;
-
-              const slotMin = timeToMinutes(timeStr);
-              const shopOpenMin = shopSettings ? timeToMinutes(shopSettings.opening_time) : 0;
-              const shopCloseMin = shopSettings ? timeToMinutes(shopSettings.closing_time) : 1440;
-              const barberStart = timeToMinutes(dayConfig.start);
-              const barberEnd = timeToMinutes(dayConfig.end);
-              const isOutsideShop = slotMin < shopOpenMin || (slotMin + totalDuration) > shopCloseMin;
-              const isOutsideBarber = slotMin < barberStart || (slotMin + totalDuration) > barberEnd;
-              const isOccupied = isRangeOccupied(selectedDate, timeStr, selectedBarber!.name, totalDuration);
-              const isPastTime = selectedDate === todayStr && slotMin <= currentTotalMinutes;
-              const isReserving = isSlotReserving(selectedBarber!.id, selectedDate, timeStr);
-
-              if (isOutsideShop || isOutsideBarber) return null;
-
-              return (
-                <button
-                  key={i}
-                  disabled={isOccupied || isPastTime || isReserving}
-                  onClick={() => { setSelectedTime(timeStr); setSlotNotice(null); }}
-                  className={`py-3 rounded-xl border transition-all text-[11px] font-black italic 
-                  ${selectedTime === timeStr
-                      ? 'bg-amber-500 text-black border-amber-500 scale-105 shadow-lg shadow-amber-500/20'
-                      : (isOccupied || isPastTime)
-                        ? 'opacity-20 line-through cursor-not-allowed bg-zinc-950 border-zinc-900'
-                        : isReserving
-                          ? 'opacity-50 cursor-not-allowed bg-zinc-900 border-amber-500/50 animate-pulse'
-                          : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-amber-500/50'
-                    }`}
-                >
-                  {timeStr}
-                  {isReserving && <span className="ml-1">⏳</span>}
-                </button>
-              );
-            })}
+            {groups.map(group => (
+              <div key={group.label} className="space-y-2">
+                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{group.label}</p>
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                  {group.items.map(slot => {
+                    const active = selectedTime === slot.time;
+                    return (
+                      <button
+                        key={slot.time}
+                        disabled={slot.disabled}
+                        onClick={() => { setSelectedTime(slot.time); setSlotNotice(null); }}
+                        aria-pressed={active}
+                        title={slot.disabled ? 'Horário ocupado' : undefined}
+                        className={`h-11 rounded-lg border text-sm font-medium tabular-nums transition-colors ${active
+                          ? 'bg-amber-500 border-amber-500 text-zinc-950'
+                          : slot.disabled
+                            ? 'border-transparent bg-zinc-900/30 text-zinc-700 line-through cursor-not-allowed'
+                            : 'bg-zinc-900/60 border-zinc-800 text-zinc-100 hover:border-amber-500/60'}`}
+                      >
+                        {slot.time}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
@@ -851,220 +840,160 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
           />
         )}
 
-        <div className="flex gap-4">
-          <button onClick={() => setStep(2)} className="flex-1 bg-zinc-800 font-black py-4 rounded-2xl text-white uppercase italic text-xs">Voltar</button>
-          <button
-            disabled={!selectedDate || !selectedTime || checkingSlot}
-            onClick={goToDetailsStep}
-            className="flex-1 bg-amber-500 text-black font-black py-4 rounded-2xl uppercase italic text-xs disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {checkingSlot ? 'Verificando...' : 'Próximo'}
+        <ActionBar>
+          <button onClick={() => setStep(2)} className={backButtonClass}>Voltar</button>
+          <button disabled={!selectedDate || !selectedTime || checkingSlot} onClick={goToDetailsStep} className={primaryButtonClass}>
+            {checkingSlot ? <><Loader2 size={16} className="animate-spin" /> Verificando…</> : 'Próximo'}
           </button>
-        </div>
+        </ActionBar>
       </div>
     );
   };
 
+  const inputBase =
+    'w-full h-12 rounded-xl bg-zinc-900 border px-4 text-sm text-white placeholder:text-zinc-500 focus:outline-none transition-colors';
+
   const renderStep4 = () => (
-    <div className="space-y-6 animate-in slide-in-from-right duration-300">
-      <h3 className="text-xl md:text-2xl font-black text-amber-500 text-center uppercase italic tracking-tighter">Seus dados</h3>
+    <div className="space-y-5 animate-in fade-in duration-200">
+      <StepHeader title="Seus dados" subtitle="Usamos seu WhatsApp para confirmar e lembrar do horário." />
+
       <div className="space-y-4">
-        <input
-          type="text"
-          placeholder="Nome Completo"
-          value={customerName}
-          onChange={(e) => setCustomerName(e.target.value)}
-          className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 md:p-5 text-white font-black italic outline-none focus:border-amber-500 text-sm"
-        />
-
-        {/* ✅ NOVO: Campo de telefone com indicador de assinante */}
-        <div className="relative">
+        <div className="space-y-1.5">
+          <label htmlFor="booking-name" className="text-sm font-medium text-zinc-300">Nome</label>
           <input
-            type="tel"
-            placeholder="WhatsApp"
-            value={customerPhone}
-            onChange={(e) => setCustomerPhone(formatPhone(e.target.value))}
-            className={`w-full bg-zinc-950 border rounded-2xl p-4 md:p-5 text-white font-black italic outline-none text-sm pr-12
-              ${checkingSubscriber
-                ? 'border-blue-500/50 animate-pulse'
-                : isSubscriber
-                  ? 'border-purple-500 bg-purple-500/5'
-                  : 'border-zinc-800 focus:border-amber-500'
-              }`}
+            id="booking-name"
+            type="text"
+            autoComplete="name"
+            placeholder="Nome Completo"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            className={`${inputBase} border-zinc-800 focus:border-amber-500/70`}
           />
-
-          {/* ✅ NOVO: Indicador de assinante */}
-          {checkingSubscriber && (
-            <div className="absolute right-4 top-1/2 -translate-y-1/2">
-              <Loader2 size={20} className="animate-spin text-blue-500" />
-            </div>
-          )}
-
-          {!checkingSubscriber && isSubscriber && subscriberInfo && (
-            <div className="absolute right-4 top-1/2 -translate-y-1/2">
-              <Crown size={20} className="text-purple-500" />
-            </div>
-          )}
         </div>
 
-        {/* ✅ NOVO: Card de informações do assinante */}
+        <div className="space-y-1.5">
+          <label htmlFor="booking-phone" className="text-sm font-medium text-zinc-300">WhatsApp</label>
+          <div className="relative">
+            <input
+              id="booking-phone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              placeholder="WhatsApp"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(formatPhone(e.target.value))}
+              className={`${inputBase} pr-12 ${isSubscriber ? 'border-violet-500/60' : 'border-zinc-800 focus:border-amber-500/70'}`}
+            />
+            <span className="absolute right-4 top-1/2 -translate-y-1/2">
+              {checkingSubscriber && <Loader2 size={18} className="animate-spin text-zinc-400" />}
+              {!checkingSubscriber && isSubscriber && <Crown size={18} className="text-violet-400" />}
+            </span>
+          </div>
+        </div>
+
         {isSubscriber && subscriberInfo && (
-          <div className="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-purple-400">
-              <Crown size={16} />
-              <span className="text-[10px] font-black uppercase tracking-widest">ASSINANTE {subscriberInfo.planName}</span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] text-zinc-400 uppercase">Créditos restantes</span>
-              <span className="text-sm font-black text-purple-400">{subscriberInfo.remainingServices}</span>
-            </div>
-
-            {subscriberInfo.remainingServices > 0 && (
-              <button
-                onClick={() => setSubscriberInfo({
-                  ...subscriberInfo,
-                  willUseSubscription: !subscriberInfo.willUseSubscription
-                })}
-                className={`w-full py-3 rounded-xl text-[9px] font-black uppercase transition-all border
-                  ${subscriberInfo.willUseSubscription
-                    ? 'bg-purple-500 text-white border-purple-500'
-                    : 'bg-transparent text-purple-400 border-purple-500/30 hover:bg-purple-500/10'
-                  }`}
-              >
-                {subscriberInfo.willUseSubscription
-                  ? '✓ Usar crédito do plano'
-                  : 'Usar crédito do plano (R$ 0,00)'}
-              </button>
-            )}
-
-            {subscriberInfo.willUseSubscription && (
-              <p className="text-[8px] text-green-500 text-center">
-                ✅ Este serviço será descontado do seu plano!
+          <div className="rounded-xl border border-violet-500/30 bg-violet-500/10 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-sm font-semibold text-violet-300">
+                <Crown size={16} /> Assinante {subscriberInfo.planName}
               </p>
+              <p className="text-sm text-violet-300 tabular-nums">
+                {subscriberInfo.remainingServices} {subscriberInfo.remainingServices === 1 ? 'crédito' : 'créditos'}
+              </p>
+            </div>
+
+            {subscriberInfo.remainingServices > 0 ? (
+              <label className="flex items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={subscriberInfo.willUseSubscription}
+                  onChange={() => setSubscriberInfo({ ...subscriberInfo, willUseSubscription: !subscriberInfo.willUseSubscription })}
+                  className="h-5 w-5 rounded accent-violet-500"
+                />
+                <span className="text-sm text-zinc-200">Usar 1 crédito do plano neste agendamento (sem custo)</span>
+              </label>
+            ) : (
+              <p className="text-sm text-red-300">Você já usou todos os créditos do plano este mês.</p>
             )}
           </div>
         )}
-
-        {/* ✅ NOVO: Aviso quando não tem créditos */}
-        {isSubscriber && subscriberInfo?.remainingServices === 0 && (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-4">
-            <p className="text-[9px] text-red-400 text-center font-black uppercase">
-              ⚠️ Você já utilizou todos os créditos do seu plano este mês
-            </p>
-          </div>
-        )}
       </div>
 
-      <div className="flex gap-4">
+      <Summary />
+
+      <ActionBar>
+        <button onClick={() => setStep(3)} className={backButtonClass}>Voltar</button>
         <button
-          onClick={() => setStep(3)}
-          className="flex-1 bg-zinc-800 font-black py-4 rounded-2xl text-white uppercase italic text-xs"
-        >
-          Voltar
-        </button>
-        <button
-          disabled={
-            customerName.length < 3 ||
-            customerPhone.length < 14 ||
-            sendingWhatsApp ||
-            checkingSubscriber
-          }
+          disabled={customerName.length < 3 || customerPhone.length < 14 || sendingWhatsApp || checkingSubscriber}
           onClick={handleFinalizeBooking}
-          className={`flex-1 font-black py-4 rounded-2xl uppercase italic text-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2
-            ${isSubscriber && subscriberInfo?.willUseSubscription
-              ? 'bg-purple-500 text-white'
-              : 'bg-amber-500 text-black'
-            }`}
+          className={primaryButtonClass}
         >
-          {sendingWhatsApp ? (
-            <>
-              <Loader2 className="animate-spin" size={16} />
-              Finalizando...
-            </>
-          ) : (
-            isSubscriber && subscriberInfo?.willUseSubscription ? 'Agendar com Plano' : 'Finalizar'
-          )}
+          {sendingWhatsApp ? <><Loader2 className="animate-spin" size={16} /> Finalizando…</> : usingPlan ? 'Finalizar com plano' : 'Finalizar'}
         </button>
-      </div>
+      </ActionBar>
     </div>
   );
 
   const renderStep5 = () => (
-    <div className="space-y-8 text-center py-6 md:py-8 animate-in zoom-in duration-500">
-      <div className="relative">
-        <CheckCircle2 size={64} className={`mx-auto ${isSubscriber && subscriberInfo?.willUseSubscription ? 'text-purple-500' : 'text-amber-500'}`} />
-        {isSubscriber && subscriberInfo?.willUseSubscription && (
-          <Crown size={24} className="absolute -top-2 -right-2 text-purple-500 animate-pulse" />
-        )}
+    <div className="space-y-6 py-6 animate-in fade-in zoom-in-95 duration-300">
+      <div className="text-center space-y-3">
+        <span className="mx-auto h-16 w-16 rounded-full bg-emerald-500/15 flex items-center justify-center">
+          <CheckCircle2 size={36} className="text-emerald-400" />
+        </span>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">Agendado!</h2>
+        <p className="text-sm text-zinc-400">Você vai receber a confirmação no WhatsApp.</p>
       </div>
 
-      <h3 className="text-2xl md:text-3xl font-black text-white uppercase italic tracking-tighter">
-        {isSubscriber && subscriberInfo?.willUseSubscription ? 'Agendado com Plano!' : 'Agendado!'}
-      </h3>
-
-      <div className={`p-6 md:p-10 rounded-[2rem] md:rounded-[3rem] border text-left space-y-4 shadow-2xl
-        ${isSubscriber && subscriberInfo?.willUseSubscription
-          ? 'bg-purple-900/20 border-purple-500/30'
-          : 'bg-zinc-900/50 border-zinc-800'
-        }`}>
-        <div className="flex justify-between items-center">
-          <span className="text-[10px] font-black text-zinc-500 uppercase">Serviço</span>
-          <span className="font-black italic text-sm">{selectedServices.map(s => s.name).join(', ')}</span>
-        </div>
-        <div className="flex justify-between items-center">
-          <span className="text-[10px] font-black text-zinc-500 uppercase">Profissional</span>
-          <span className="font-black italic text-sm">{selectedBarber?.name}</span>
-        </div>
-        <div className="flex justify-between items-center">
-          <span className="text-[10px] font-black text-zinc-500 uppercase">Data</span>
-          <span className="font-black italic text-sm">{new Date(selectedDate + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
-        </div>
-        <div className="flex justify-between items-center">
-          <span className="text-[10px] font-black text-zinc-500 uppercase">Horário</span>
-          <span className="font-black italic text-sm">{selectedTime}</span>
-        </div>
-
-        {isSubscriber && subscriberInfo?.willUseSubscription && (
-          <div className="pt-2 border-t border-purple-500/30 flex justify-between items-center">
-            <span className="text-[10px] font-black text-purple-400 uppercase">Plano utilizado</span>
-            <span className="text-sm font-black text-purple-400 italic">{subscriberInfo.planName}</span>
+      <dl className="rounded-2xl border border-zinc-800 bg-zinc-900/60 divide-y divide-zinc-800">
+        {[
+          ['Serviço', selectedServices.map(s => s.name).join(', ')],
+          ['Profissional', selectedBarber?.name ?? ''],
+          ['Data', selectedDate ? formatLongDate(selectedDate) : ''],
+          ['Horário', selectedTime],
+          ...(usingPlan ? [['Plano', subscriberInfo?.planName ?? '']] : []),
+        ].map(([label, value]) => (
+          <div key={label} className="flex items-center justify-between gap-4 px-5 py-3.5">
+            <dt className="text-sm text-zinc-500">{label}</dt>
+            <dd className="text-sm font-medium text-white text-right first-letter:uppercase">{value}</dd>
           </div>
-        )}
-
-        <div className="pt-4 border-t border-zinc-800 flex justify-between items-center">
-          <span className="text-[10px] font-black text-zinc-500 uppercase">Total</span>
-          <span className={`text-lg md:text-xl font-black italic
-            ${isSubscriber && subscriberInfo?.willUseSubscription
-              ? 'text-purple-500 line-through decoration-2'
-              : 'text-amber-500'
-            }`}>
-            R$ {totalPrice.toFixed(2)}
-          </span>
+        ))}
+        <div className="flex items-center justify-between gap-4 px-5 py-4">
+          <dt className="text-sm text-zinc-400">Total</dt>
+          <dd className="text-lg font-semibold text-white tabular-nums">
+            {usingPlan ? <span><span className="line-through text-zinc-500 text-sm mr-2">{brl(totalPrice)}</span>{brl(0)}</span> : brl(totalPrice)}
+          </dd>
         </div>
+      </dl>
 
-        {isSubscriber && subscriberInfo?.willUseSubscription && (
-          <div className="flex justify-end">
-            <span className="text-sm font-black text-green-500 italic">R$ 0,00 (Crédito)</span>
-          </div>
-        )}
-      </div>
-
-      <button
-        onClick={onComplete}
-        className={`w-full font-black py-4 md:py-5 rounded-2xl uppercase italic text-sm
-          ${isSubscriber && subscriberInfo?.willUseSubscription
-            ? 'bg-purple-500 text-white'
-            : 'bg-zinc-800 text-white'
-          }`}
-      >
+      <button onClick={onComplete} className={`${primaryButtonClass} w-full`}>
         Concluir
       </button>
     </div>
   );
 
+  const STEPS = ['Serviço', 'Profissional', 'Horário', 'Seus dados'];
+
   return (
-    <div className="w-full max-w-xl mx-auto px-4 py-4 md:py-8 overflow-x-hidden">
+    <div className="w-full max-w-xl mx-auto px-4 pt-6 md:pt-10 overflow-x-hidden">
+      {step <= 4 && (
+        <div className="mb-6 space-y-3">
+          <ol className="flex items-center gap-2" aria-label="Etapas do agendamento">
+            {STEPS.map((label, i) => {
+              const n = i + 1;
+              const done = step > n;
+              const current = step === n;
+              return (
+                <li key={label} className="flex-1" aria-current={current ? 'step' : undefined}>
+                  <div className={`h-1 rounded-full ${done || current ? 'bg-amber-500' : 'bg-zinc-800'}`} />
+                  <p className={`mt-2 text-xs ${current ? 'text-white font-medium' : 'text-zinc-500'} hidden sm:block`}>{label}</p>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="text-xs text-zinc-500 sm:hidden">Etapa {step} de 4 · {STEPS[step - 1]}</p>
+          {step >= 2 && <Summary />}
+        </div>
+      )}
       {step === 1 && renderStep1()}
       {step === 2 && renderStep2()}
       {step === 3 && renderStep3()}

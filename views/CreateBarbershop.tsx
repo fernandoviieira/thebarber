@@ -82,25 +82,25 @@ const CreateBarbershop: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-6 selection:bg-amber-500/30">
-      <div className="max-w-md w-full bg-zinc-900 border border-zinc-800 p-10 rounded-[3rem] shadow-2xl relative overflow-hidden">
+    <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-6 selection:bg-amber-500/30">
+      <div className="max-w-md w-full bg-zinc-900 border border-zinc-800 p-10 rounded-3xl shadow-2xl relative overflow-hidden">
         {/* Decorativo de fundo */}
         <div className="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl" />
 
         {step === 1 ? (
           <div className="space-y-6 relative z-10">
             <header className="text-center space-y-2">
-              <div className="bg-amber-500 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-[0_0_30px_rgba(245,158,11,0.4)] transform -rotate-6">
+              <div className="bg-amber-500 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 transform -rotate-6">
                 <Store size={32} className="text-black" />
               </div>
-              <h2 className="text-3xl font-black text-white uppercase tracking-tighter italic">Nova Unidade</h2>
-              <p className="text-zinc-500 text-xs uppercase tracking-widest font-bold">Configure seu espaço no Barbers Pro</p>
+              <h2 className="text-3xl font-semibold text-white tracking-tight">Nova Unidade</h2>
+              <p className="text-zinc-500 text-xs uppercase tracking-wide font-bold">Configure seu espaço no Barbers Pro</p>
             </header>
 
             <div className="space-y-4">
               {/* NOME COMERCIAL */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-2 block">Nome Comercial</label>
+                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide ml-2 block">Nome Comercial</label>
                 <input
                   type="text"
                   autoFocus
@@ -109,15 +109,15 @@ const CreateBarbershop: React.FC = () => {
                     setName(e.target.value);
                     setSlug(e.target.value.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w-]+/g, ''));
                   }}
-                  className="w-full bg-black border border-zinc-800 rounded-2xl p-4 focus:border-amber-500 outline-none text-white transition-all placeholder:text-zinc-800"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 focus:border-amber-500 outline-none text-white transition-all placeholder:text-zinc-800"
                   placeholder="Ex: Barbearia Luxo"
                 />
               </div>
 
               {/* SLUG (URL) */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-amber-500/50 uppercase tracking-widest ml-2 block italic">Link exclusivo (Slug)</label>
-                <div className="flex items-center bg-black border border-zinc-800 rounded-2xl p-4 focus-within:border-amber-500 transition-all">
+                <label className="text-xs font-semibold text-amber-500/50 ml-2 block">Link exclusivo (Slug)</label>
+                <div className="flex items-center bg-zinc-950 border border-zinc-800 rounded-2xl p-4 focus-within:border-amber-500 transition-all">
                   <Globe size={16} className="text-zinc-600 mr-2" />
                   <input
                     type="text"
@@ -131,8 +131,8 @@ const CreateBarbershop: React.FC = () => {
 
               {/* TELEFONE */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-2 block">Telefone / WhatsApp</label>
-                <div className="flex items-center bg-black border border-zinc-800 rounded-2xl p-4 focus-within:border-amber-500 transition-all">
+                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide ml-2 block">Telefone / WhatsApp</label>
+                <div className="flex items-center bg-zinc-950 border border-zinc-800 rounded-2xl p-4 focus-within:border-amber-500 transition-all">
                   <Phone size={16} className="text-zinc-600 mr-2" />
                   <input
                     type="tel"
@@ -146,12 +146,12 @@ const CreateBarbershop: React.FC = () => {
 
               {/* CIDADE / LOCALIZAÇÃO */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-2">Cidade / Localização</label>
+                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide ml-2">Cidade / Localização</label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full bg-black border border-zinc-800 rounded-2xl p-4 focus:border-amber-500 outline-none text-white transition-all placeholder:text-zinc-800"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 focus:border-amber-500 outline-none text-white transition-all placeholder:text-zinc-800"
                   placeholder="Ex: São Paulo, SP"
                 />
               </div>
@@ -160,7 +160,7 @@ const CreateBarbershop: React.FC = () => {
               <button
                 onClick={handleCreate}
                 disabled={!name || !slug || isSubmitting}
-                className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-zinc-800 disabled:text-zinc-600 text-black font-black py-5 rounded-2xl mt-4 transition-all shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 uppercase tracking-widest text-xs"
+                className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-zinc-800 disabled:text-zinc-600 text-black font-semibold py-5 rounded-2xl mt-4 transition-all shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 uppercase tracking-wide text-xs"
               >
                 {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : 'Ativar Unidade'}
               </button>
@@ -168,11 +168,11 @@ const CreateBarbershop: React.FC = () => {
           </div>
         ) : (
           <div className="text-center space-y-6 py-6 animate-in zoom-in duration-500 relative z-10">
-            <div className="bg-emerald-500/20 w-24 h-24 rounded-full flex items-center justify-center mx-auto shadow-[0_0_40px_rgba(16,185,129,0.2)]">
+            <div className="bg-emerald-500/20 w-24 h-24 rounded-full flex items-center justify-center mx-auto">
               <CheckCircle size={56} className="text-emerald-500" />
             </div>
             <div>
-              <h2 className="text-3xl font-black text-white uppercase italic tracking-tighter">Pronto!</h2>
+              <h2 className="text-3xl font-semibold text-white tracking-tight">Pronto!</h2>
               <p className="text-zinc-400 text-sm mt-2">Sua unidade <span className="text-amber-500 font-bold">{name}</span> está online.</p>
             </div>
 
@@ -181,7 +181,7 @@ const CreateBarbershop: React.FC = () => {
               onClick={() => {
                 window.location.href = `/${slug}`;
               }}
-              className="w-full bg-white text-black font-black py-5 rounded-2xl shadow-lg hover:bg-zinc-200 transition-all active:scale-95 uppercase tracking-widest text-xs"
+              className="w-full bg-white text-black font-semibold py-5 rounded-2xl shadow-lg hover:bg-zinc-200 transition-all active:scale-95 text-xs"
             >
               Ver meu site de agendamento
             </button>

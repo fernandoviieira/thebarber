@@ -144,23 +144,23 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
             {/* HEADER */}
             <header className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 border-b border-white/5 pb-8 print:hidden">
                 <div className="space-y-1">
-                    <h2 className="text-3xl md:text-6xl font-black text-white italic uppercase tracking-tighter leading-none">
+                    <h2 className="text-3xl md:text-6xl font-semibold text-white tracking-tight leading-none">
                         Fechamento <span className="text-amber-500">PRO</span>
                     </h2>
-                    <p className="text-[8px] md:text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] md:tracking-[0.4em] ml-1">
+                    <p className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide md:tracking-wide ml-1">
                         Gestão de Comissões e Vales
                     </p>
                 </div>
 
                 <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 w-full xl:w-auto">
                     <div className="flex flex-col gap-1 flex-1">
-                        <span className="text-[8px] font-black uppercase tracking-widest text-slate-500 ml-2">Profissional</span>
+                        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 ml-2">Profissional</span>
                         <div className="bg-slate-900/80 border border-white/10 rounded-xl md:rounded-2xl px-4 py-3 flex items-center gap-3">
                             <Filter size={16} className="text-amber-500" />
                             <select
                                 value={selectedBarberId}
                                 onChange={(e) => setSelectedBarberId(e.target.value)}
-                                className="bg-transparent text-white font-black text-xs md:text-sm outline-none cursor-pointer uppercase appearance-none flex-1"
+                                className="bg-transparent text-white font-semibold text-xs md:text-sm outline-none cursor-pointer appearance-none flex-1"
                             >
                                 <option value="all" className="bg-slate-900">Todos</option>
                                 {reportData.map(b => (
@@ -170,11 +170,11 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                         </div>
                     </div>
 
-                    <div className="bg-slate-900/80 border border-white/10 rounded-xl md:rounded-[2rem] p-3 md:p-4 flex items-center shadow-2xl flex-1">
+                    <div className="bg-slate-900/80 border border-white/10 rounded-xl md:rounded-2xl p-3 md:p-4 flex items-center shadow-2xl flex-1">
                         <div className="flex items-center gap-3 px-2 md:px-4">
                             <CalendarIcon size={20} className="text-amber-500 shrink-0" />
                             <div className="flex flex-col min-w-0">
-                                <span className="text-[7px] md:text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Período</span>
+                                <span className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Período</span>
                                 <DatePicker
                                     selectsRange={true}
                                     startDate={startDate}
@@ -182,7 +182,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                     onChange={(update) => setDateRange(update)}
                                     locale={ptBR}
                                     dateFormat="dd/MM/yy"
-                                    className="bg-transparent text-white font-black text-sm md:text-base outline-none cursor-pointer w-full"
+                                    className="bg-transparent text-white font-semibold text-sm md:text-base outline-none cursor-pointer w-full"
                                     shouldCloseOnSelect={false}
                                 />
                             </div>
@@ -194,7 +194,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
             {/* LISTA DE BARBEIROS */}
             <div className="grid grid-cols-1 gap-4 md:gap-6 print:hidden">
                 {loading ? (
-                    <div className="py-20 flex flex-col items-center gap-4 text-amber-500 font-black text-[10px] tracking-[0.5em]">
+                    <div className="py-20 flex flex-col items-center gap-4 text-amber-500 font-semibold text-xs tracking-wide">
                         <Loader2 className="animate-spin" size={40} />
                         PROCESSANDO...
                     </div>
@@ -206,15 +206,15 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                             <div key={barber.id} className="group">
                                 <div
                                     onClick={() => setExpandedBarber(expandedBarber === barber.id ? null : barber.id)}
-                                    className={`bg-slate-900/40 border border-white/5 rounded-2xl md:rounded-[3rem] p-4 md:p-8 hover:border-amber-500/30 transition-all cursor-pointer flex flex-col md:flex-row items-center justify-between gap-4 ${expandedBarber === barber.id ? 'border-amber-500/50 rounded-b-none bg-slate-900' : ''}`}
+                                    className={`bg-slate-900/40 border border-white/5 rounded-2xl md:rounded-3xl p-4 md:p-8 hover:border-amber-500/30 transition-all cursor-pointer flex flex-col md:flex-row items-center justify-between gap-4 ${expandedBarber === barber.id ? 'border-amber-500/50 rounded-b-none bg-slate-900' : ''}`}
                                 >
                                     <div className="flex items-center gap-4 md:gap-8 w-full md:w-auto">
-                                        <div className="w-12 h-12 md:w-20 md:h-20 rounded-xl md:rounded-[2rem] bg-gradient-to-br from-slate-800 to-black flex items-center justify-center text-amber-500 border border-white/5 shadow-2xl shrink-0">
+                                        <div className="w-12 h-12 md:w-20 md:h-20 rounded-xl md:rounded-2xl bg-gradient-to-br from-slate-800 to-black flex items-center justify-center text-amber-500 border border-white/5 shadow-2xl shrink-0">
                                             <Users size={24} />
                                         </div>
                                         <div className="min-w-0">
-                                            <h4 className="text-xl md:text-3xl font-black text-white uppercase italic tracking-tighter truncate">{barber.name}</h4>
-                                            <p className="text-[8px] md:text-[9px] font-black text-slate-500 uppercase tracking-widest mt-1">{barber.atendimentos} vendas</p>
+                                            <h4 className="text-xl md:text-3xl font-semibold text-white tracking-tight truncate">{barber.name}</h4>
+                                            <p className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide mt-1">{barber.atendimentos} vendas</p>
                                         </div>
                                         <div className="ml-auto md:hidden">
                                             {expandedBarber === barber.id ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
@@ -223,16 +223,16 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
 
                                     <div className="flex flex-wrap md:flex-nowrap items-center justify-between md:justify-end gap-4 md:gap-12 w-full md:w-auto border-t border-white/5 pt-4 md:border-0 md:pt-0">
                                         <div className="text-left md:text-right">
-                                            <p className="text-[8px] md:text-[10px] font-black text-slate-500 uppercase mb-1">Comissão</p>
-                                            <p className="text-sm md:text-xl font-black text-white italic tabular-nums">R$ {barber.totalComissaoCalculada.toFixed(2)}</p>
+                                            <p className="text-xs md:text-xs font-semibold text-slate-500 uppercase mb-1">Comissão</p>
+                                            <p className="text-sm md:text-xl font-semibold text-white tabular-nums">R$ {barber.totalComissaoCalculada.toFixed(2)}</p>
                                         </div>
                                         <div className="text-right text-green-500">
-                                            <p className="text-[8px] md:text-[10px] font-black uppercase mb-1 opacity-60">Gorjetas</p>
-                                            <p className="text-sm md:text-xl font-black italic tabular-nums">+ R$ {barber.totalGorjetas.toFixed(2)}</p>
+                                            <p className="text-xs md:text-xs font-semibold mb-1 opacity-60">Gorjetas</p>
+                                            <p className="text-sm md:text-xl font-semibold tabular-nums">+ R$ {barber.totalGorjetas.toFixed(2)}</p>
                                         </div>
-                                        <div className="bg-amber-500 px-6 md:px-10 py-3 md:py-5 rounded-xl md:rounded-[2rem] text-center shadow-xl w-full md:w-auto min-w-[140px] md:min-w-[200px]">
-                                            <p className="text-[8px] md:text-[10px] font-black text-black/40 uppercase mb-1 italic leading-none">Saldo Final</p>
-                                            <p className="text-2xl md:text-4xl font-black text-black italic leading-none tabular-nums">R$ {totalLiquido.toFixed(2)}</p>
+                                        <div className="bg-amber-500 px-6 md:px-10 py-3 md:py-5 rounded-xl md:rounded-2xl text-center shadow-xl w-full md:w-auto min-w-[140px] md:min-w-[200px]">
+                                            <p className="text-xs md:text-xs font-semibold text-black/40 mb-1 leading-none">Saldo Final</p>
+                                            <p className="text-2xl md:text-4xl font-semibold text-black leading-none tabular-nums">R$ {totalLiquido.toFixed(2)}</p>
                                         </div>
                                         <div className="hidden md:block">
                                             {expandedBarber === barber.id ? <ChevronUp className="text-amber-500" /> : <ChevronDown className="text-slate-700" />}
@@ -241,11 +241,11 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                 </div>
 
                                 {expandedBarber === barber.id && (
-                                    <div className="bg-black/60 border-x border-b border-white/10 rounded-b-2xl md:rounded-b-[3rem] overflow-hidden animate-in slide-in-from-top-4 duration-300 p-4 md:p-8 space-y-6 md:space-y-8">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 bg-white/[0.02] p-4 md:p-8 rounded-2xl md:rounded-[2rem] border border-white/5">
+                                    <div className="bg-black/60 border-x border-b border-white/10 rounded-b-2xl md:rounded-b-3xl overflow-hidden animate-in slide-in-from-top-4 duration-300 p-4 md:p-8 space-y-6 md:space-y-8">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 bg-white/[0.02] p-4 md:p-8 rounded-2xl md:rounded-2xl border border-white/5">
                                             <div className="space-y-3">
                                                 <div className="bg-red-500/5 border border-red-500/20 rounded-2xl p-4 mt-4">
-                                                    <h5 className="text-[10px] font-black text-red-500 uppercase mb-3 flex items-center gap-2">
+                                                    <h5 className="text-xs font-semibold text-red-500 mb-3 flex items-center gap-2">
                                                         <MinusCircle size={14} /> Novo Vale / Adiantamento
                                                     </h5>
                                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -259,7 +259,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                                                 const v = (document.getElementById(`val-${barber.id}`) as HTMLInputElement).value;
                                                                 if (d && v) handleAddAdvance(barber.id, d, Number(v), new Date().toISOString().split('T')[0]);
                                                             }}
-                                                            className="bg-red-500 text-white font-black text-[10px] uppercase rounded-lg p-2 hover:bg-red-600 transition-colors"
+                                                            className="bg-red-500 text-white font-semibold text-xs rounded-lg p-2 hover:bg-red-600 transition-colors"
                                                         >
                                                             Lançar Vale
                                                         </button>
@@ -267,16 +267,16 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                                 </div>
 
                                                 <div className="space-y-2 mt-6">
-                                                    <h5 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Detalhamento de Vales (Neste Período)</h5>
+                                                    <h5 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Detalhamento de Vales (Neste Período)</h5>
                                                     {barber.advancesList && barber.advancesList.length > 0 ? (
                                                         barber.advancesList.map((adv: any) => (
                                                             <div key={adv.id} className="flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/5">
                                                                 <div>
                                                                     <p className="text-white font-bold text-xs">{adv.description}</p>
-                                                                    <p className="text-[9px] text-slate-500">{new Date(adv.date).toLocaleDateString('pt-BR')}</p>
+                                                                    <p className="text-xs text-slate-500">{new Date(adv.date).toLocaleDateString('pt-BR')}</p>
                                                                 </div>
                                                                 <div className="flex items-center gap-4">
-                                                                    <span className="text-red-500 font-black text-sm">- R$ {Number(adv.amount).toFixed(2)}</span>
+                                                                    <span className="text-red-500 font-semibold text-sm">- R$ {Number(adv.amount).toFixed(2)}</span>
                                                                     <button onClick={() => handleDeleteAdvance(adv.id)} className="text-slate-600 hover:text-red-500 transition-colors">
                                                                         <X size={14} />
                                                                     </button>
@@ -284,32 +284,32 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                                             </div>
                                                         ))
                                                     ) : (
-                                                        <p className="text-[10px] text-slate-600 italic">Nenhum vale encontrado para este período.</p>
+                                                        <p className="text-xs text-slate-600">Nenhum vale encontrado para este período.</p>
                                                     )}
                                                 </div>
 
                                                 <div className="flex items-center gap-2 text-amber-500">
                                                     <Percent size={14} />
-                                                    <span className="text-[10px] font-black uppercase italic">Comissão Serviços (%)</span>
+                                                    <span className="text-xs font-semibold">Comissão Serviços (%)</span>
                                                 </div>
                                                 <input
                                                     type="number"
                                                     value={barber.currentRate}
                                                     onChange={(e) => updateLocalValue(barber.id, 'currentRate', Number(e.target.value))}
-                                                    className="w-full bg-slate-900 border border-white/10 rounded-xl p-3 text-amber-500 font-black text-xl outline-none"
+                                                    className="w-full bg-slate-900 border border-white/10 rounded-xl p-3 text-amber-500 font-semibold text-xl outline-none"
                                                 />
                                             </div>
 
                                             <div className="space-y-3">
                                                 <div className="flex items-center gap-2 text-red-500">
                                                     <MinusCircle size={14} />
-                                                    <span className="text-[10px] font-black uppercase italic">Vale / Adiantamento (R$)</span>
+                                                    <span className="text-xs font-semibold">Vale / Adiantamento (R$)</span>
                                                 </div>
                                                 <input
                                                     type="number"
                                                     value={barber.expenses}
                                                     onChange={(e) => updateLocalValue(barber.id, 'expenses', Number(e.target.value))}
-                                                    className="w-full bg-slate-900 border border-white/10 rounded-xl p-3 text-red-500 font-black text-xl outline-none"
+                                                    className="w-full bg-slate-900 border border-white/10 rounded-xl p-3 text-red-500 font-semibold text-xl outline-none"
                                                 />
                                             </div>
 
@@ -317,7 +317,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                                 <button
                                                     onClick={() => saveBarberChanges(barber.id)}
                                                     disabled={isSaving === barber.id}
-                                                    className="w-full md:w-auto flex items-center justify-center gap-3 bg-amber-500 text-black px-8 py-4 rounded-xl font-black uppercase text-[10px] tracking-widest transition-all hover:bg-amber-400 disabled:opacity-50"
+                                                    className="w-full md:w-auto flex items-center justify-center gap-3 bg-amber-500 text-black px-8 py-4 rounded-xl font-semibold text-xs transition-all hover:bg-amber-400 disabled:opacity-50"
                                                 >
                                                     {isSaving === barber.id ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
                                                     Salvar Dados
@@ -330,10 +330,10 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                             <table className="w-full text-left border-separate border-spacing-0 min-w-[600px]">
                                                 <thead className="sticky top-0 z-10">
                                                     <tr className="bg-slate-900">
-                                                        <th className="px-6 py-4 text-[8px] md:text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-white/5">Data</th>
-                                                        <th className="px-6 py-4 text-[8px] md:text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-white/5">Descrição da Venda</th>
-                                                        <th className="px-6 py-4 text-[8px] md:text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-white/5 text-right">Valor</th>
-                                                        <th className="px-6 py-4 text-[8px] md:text-[9px] font-black text-amber-500 uppercase tracking-widest border-b border-white/5 text-right italic">Comissão</th>
+                                                        <th className="px-6 py-4 text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide border-b border-white/5">Data</th>
+                                                        <th className="px-6 py-4 text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide border-b border-white/5">Descrição da Venda</th>
+                                                        <th className="px-6 py-4 text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide border-b border-white/5 text-right">Valor</th>
+                                                        <th className="px-6 py-4 text-xs md:text-xs font-semibold text-amber-500 border-b border-white/5 text-right">Comissão</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y divide-white/5">
@@ -347,10 +347,10 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
 
                                                         return (
                                                             <tr key={venda.id} className="hover:bg-white/[0.03] transition-colors">
-                                                                <td className="px-6 py-3 text-[9px] text-slate-400 font-bold whitespace-nowrap">
+                                                                <td className="px-6 py-3 text-xs text-slate-400 font-bold whitespace-nowrap">
                                                                     {new Date(venda.date + 'T00:00:00').toLocaleDateString('pt-BR')}
                                                                 </td>
-                                                                <td className="px-6 py-3 text-[10px] font-black uppercase text-white tracking-tighter">
+                                                                <td className="px-6 py-3 text-xs font-semibold text-white tracking-tight">
                                                                     <div className="flex flex-col gap-2">
                                                                         {(venda.detailedItems || []).map((item: any, i: number) => (
                                                                             <div key={i} className="flex items-center gap-2">
@@ -367,7 +367,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                                                             </div>
                                                                         ))}
                                                                         {gorjetaVenda > 0 && (
-                                                                            <div className="flex items-center gap-2 text-green-500 text-[8px]">
+                                                                            <div className="flex items-center gap-2 text-green-500 text-xs">
                                                                                 <TrendingUp size={10} />
                                                                                 <span>+ GORJETA: R$ {gorjetaVenda.toFixed(2)}</span>
                                                                             </div>
@@ -377,17 +377,17 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
 
                                                                 {/* Valor pago + original riscado */}
                                                                 <td className="px-6 py-3 text-right">
-                                                                    <div className="text-white font-black text-sm tabular-nums leading-none">
+                                                                    <div className="text-white font-semibold text-sm tabular-nums leading-none">
                                                                         R$ {valorPago.toFixed(2)}
                                                                     </div>
                                                                     {temDesconto && (
-                                                                        <div className="text-[10px] text-slate-500 line-through font-bold mt-1 tabular-nums">
+                                                                        <div className="text-xs text-slate-500 line-through font-bold mt-1 tabular-nums">
                                                                             R$ {valorOriginal.toFixed(2)}
                                                                         </div>
                                                                     )}
                                                                 </td>
 
-                                                                <td className="px-6 py-3 text-right text-[11px] font-black tabular-nums text-amber-500">
+                                                                <td className="px-6 py-3 text-right text-xs font-semibold tabular-nums text-amber-500">
                                                                     R$ {comissaoTotal.toFixed(2)}
                                                                 </td>
                                                             </tr>
@@ -406,14 +406,14 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
 
             {/* BOTÕES DE IMPRESSÃO */}
             {!loading && filteredReportData.length > 0 && (
-                <div className="bg-amber-500 rounded-2xl md:rounded-[4rem] p-6 md:p-12 flex flex-col xl:flex-row justify-between items-center shadow-2xl mt-8 md:mt-12 print:hidden gap-8">
+                <div className="bg-amber-500 rounded-2xl md:rounded-3xl p-6 md:p-12 flex flex-col xl:flex-row justify-between items-center shadow-2xl mt-8 md:mt-12 print:hidden gap-8">
                     <div className="flex flex-col md:flex-row items-center gap-4 md:gap-10 text-center md:text-left">
-                        <div className="p-4 md:p-8 bg-black rounded-2xl md:rounded-[2.5rem] shadow-2xl">
+                        <div className="p-4 md:p-8 bg-zinc-950 rounded-2xl md:rounded-3xl shadow-2xl">
                             <Wallet size={32} className="text-amber-500 md:w-12 md:h-12" />
                         </div>
                         <div>
-                            <p className="text-[10px] md:text-[12px] font-black text-black/50 uppercase tracking-[0.2em] md:tracking-[0.3em] mb-1 md:mb-3">Repasse Total Período</p>
-                            <h3 className="text-4xl md:text-7xl font-black text-black italic leading-none tabular-nums">
+                            <p className="text-xs md:text-[12px] font-semibold text-black/50 md:tracking-wide mb-1 md:mb-3">Repasse Total Período</p>
+                            <h3 className="text-4xl md:text-7xl font-semibold text-black leading-none tabular-nums">
                                 R${' '}
                                 {filteredReportData
                                     .reduce((acc, b) => acc + (b.totalComissaoCalculada + b.totalGorjetas - (b.expenses || 0)), 0)
@@ -423,11 +423,11 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                     </div>
                     <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
                         <button onClick={handlePrintSimple}
-                            className="w-full md:w-auto bg-black text-amber-500 px-6 md:px-10 py-5 md:py-7 rounded-xl md:rounded-[2.5rem] font-black uppercase text-xs md:text-sm tracking-widest flex items-center justify-center gap-4 hover:scale-105 transition-all border-2 border-amber-500/20">
+                            className="w-full md:w-auto bg-zinc-950 text-amber-500 px-6 md:px-10 py-5 md:py-7 rounded-xl md:rounded-3xl font-semibold text-xs md:text-sm flex items-center justify-center gap-4 hover:scale-105 transition-all border-2 border-amber-500/20">
                             <FileText size={20} /> Recibo Simplificado
                         </button>
                         <button onClick={handlePrintComplete}
-                            className="w-full md:w-auto bg-black text-amber-500 px-6 md:px-10 py-5 md:py-7 rounded-xl md:rounded-[2.5rem] font-black uppercase text-xs md:text-sm tracking-widest flex items-center justify-center gap-4 hover:scale-105 transition-all">
+                            className="w-full md:w-auto bg-zinc-950 text-amber-500 px-6 md:px-10 py-5 md:py-7 rounded-xl md:rounded-3xl font-semibold text-xs md:text-sm flex items-center justify-center gap-4 hover:scale-105 transition-all">
                             <Printer size={20} /> Recibo Completo
                         </button>
                     </div>
@@ -446,12 +446,12 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                             {/* Cabeçalho */}
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '30px', borderBottom: '2px solid black', paddingBottom: '20px' }}>
                                 <div>
-                                    <h1 style={{ fontSize: '24px', fontWeight: '900', textTransform: 'uppercase', fontStyle: 'italic', margin: 0 }}>{barbershopName || 'Barber Pro'}</h1>
-                                    <p style={{ fontSize: '8px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '2px', margin: '5px 0 0 0' }}>
+                                    <h1 style={{ fontSize: '24px', fontWeight: '900', textTransform: '', fontStyle: '', margin: 0 }}>{barbershopName || 'Barber Pro'}</h1>
+                                    <p style={{ fontSize: '8px', fontWeight: 'bold', textTransform: '', letterSpacing: '2px', margin: '5px 0 0 0' }}>
                                         Recibo de Repasse de Comissões {printMode === 'simple' ? '(SIMPLIFICADO)' : '(COMPLETO)'}
                                     </p>
                                 </div>
-                                <div style={{ textAlign: 'right', fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase' }}>
+                                <div style={{ textAlign: 'right', fontSize: '10px', fontWeight: 'bold', textTransform: '' }}>
                                     <p style={{ margin: '0 0 5px 0' }}>Emitido em: {new Date().toLocaleDateString('pt-BR')}</p>
                                     <p style={{ margin: 0 }}>Período: {startDate?.toLocaleDateString('pt-BR')} - {endDate?.toLocaleDateString('pt-BR')}</p>
                                 </div>
@@ -459,33 +459,33 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
 
                             {/* Profissional */}
                             <div style={{ marginBottom: '30px' }}>
-                                <p style={{ fontSize: '10px', textTransform: 'uppercase', fontWeight: 'bold', color: '#666', margin: '0 0 5px 0' }}>Profissional:</p>
-                                <h2 style={{ fontSize: '36px', fontWeight: '900', textTransform: 'uppercase', fontStyle: 'italic', margin: 0 }}>{barber.name}</h2>
+                                <p style={{ fontSize: '10px', textTransform: '', fontWeight: 'bold', color: '#666', margin: '0 0 5px 0' }}>Profissional:</p>
+                                <h2 style={{ fontSize: '36px', fontWeight: '900', textTransform: '', fontStyle: '', margin: 0 }}>{barber.name}</h2>
                             </div>
 
                             {/* Resumo Financeiro */}
                             <div style={{ backgroundColor: '#f3f4f6', padding: '20px', borderRadius: '12px', marginBottom: '25px', border: '1px solid #e5e7eb' }}>
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '20px', textAlign: 'center', marginBottom: '25px' }}>
                                     <div>
-                                        <p style={{ fontSize: '8px', fontWeight: '900', textTransform: 'uppercase', color: '#9ca3af', margin: '0 0 8px 0' }}>Comissões Total</p>
+                                        <p style={{ fontSize: '8px', fontWeight: '900', textTransform: '', color: '#9ca3af', margin: '0 0 8px 0' }}>Comissões Total</p>
                                         <p style={{ fontSize: '18px', fontWeight: '900', margin: 0 }}>R$ {barber.totalComissaoCalculada.toFixed(2)}</p>
                                     </div>
                                     <div>
-                                        <p style={{ fontSize: '8px', fontWeight: '900', textTransform: 'uppercase', color: '#9ca3af', margin: '0 0 8px 0' }}>Gorjetas (+)</p>
+                                        <p style={{ fontSize: '8px', fontWeight: '900', textTransform: '', color: '#9ca3af', margin: '0 0 8px 0' }}>Gorjetas (+)</p>
                                         <p style={{ fontSize: '18px', fontWeight: '900', margin: 0 }}>R$ {barber.totalGorjetas.toFixed(2)}</p>
                                     </div>
                                     <div>
-                                        <p style={{ fontSize: '8px', fontWeight: '900', textTransform: 'uppercase', color: '#9ca3af', margin: '0 0 8px 0' }}>Taxa Base (%)</p>
+                                        <p style={{ fontSize: '8px', fontWeight: '900', textTransform: '', color: '#9ca3af', margin: '0 0 8px 0' }}>Taxa Base (%)</p>
                                         <p style={{ fontSize: '18px', fontWeight: '900', margin: 0 }}>{barber.currentRate}%</p>
                                     </div>
                                     <div>
-                                        <p style={{ fontSize: '8px', fontWeight: '900', textTransform: 'uppercase', color: '#9ca3af', margin: '0 0 8px 0' }}>Vales/Desc (-)</p>
+                                        <p style={{ fontSize: '8px', fontWeight: '900', textTransform: '', color: '#9ca3af', margin: '0 0 8px 0' }}>Vales/Desc (-)</p>
                                         <p style={{ fontSize: '18px', fontWeight: '900', color: '#dc2626', margin: 0 }}>R$ {Number(barber.expenses || 0).toFixed(2)}</p>
                                     </div>
                                 </div>
                                 <div style={{ borderTop: '1px solid #d1d5db', paddingTop: '25px', textAlign: 'center' }}>
-                                    <p style={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', color: '#9ca3af', margin: '0 0 8px 0' }}>Total Líquido a Receber</p>
-                                    <p style={{ fontSize: '36px', fontWeight: '900', fontStyle: 'italic', margin: 0 }}>R$ {totalLiquidoPrint.toFixed(2)}</p>
+                                    <p style={{ fontSize: '10px', fontWeight: '900', textTransform: '', color: '#9ca3af', margin: '0 0 8px 0' }}>Total Líquido a Receber</p>
+                                    <p style={{ fontSize: '36px', fontWeight: '900', fontStyle: '', margin: 0 }}>R$ {totalLiquidoPrint.toFixed(2)}</p>
                                 </div>
                             </div>
 
@@ -494,7 +494,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                 <>
                                     {barber.advancesList && barber.advancesList.length > 0 && (
                                         <div style={{ marginBottom: '25px' }}>
-                                            <h3 style={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', borderBottom: '1px solid #e5e7eb', paddingBottom: '10px', marginBottom: '15px', fontStyle: 'italic', color: '#dc2626' }}>
+                                            <h3 style={{ fontSize: '10px', fontWeight: '900', textTransform: '', borderBottom: '1px solid #e5e7eb', paddingBottom: '10px', marginBottom: '15px', fontStyle: '', color: '#dc2626' }}>
                                                 ⚠️ Detalhamento de Vales / Adiantamentos
                                             </h3>
                                             <table style={{ width: '100%', fontSize: '9px', borderCollapse: 'collapse' }}>
@@ -516,7 +516,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                                 </tbody>
                                                 <tfoot>
                                                     <tr style={{ borderTop: '2px solid #d1d5db' }}>
-                                                        <td colSpan={2} style={{ padding: '10px', fontWeight: '900', textTransform: 'uppercase', fontSize: '8px' }}>Total de Vales Descontados:</td>
+                                                        <td colSpan={2} style={{ padding: '10px', fontWeight: '900', textTransform: '', fontSize: '8px' }}>Total de Vales Descontados:</td>
                                                         <td style={{ padding: '10px', textAlign: 'right', fontWeight: '900', color: '#dc2626', fontSize: '11px' }}>
                                                             - R$ {barber.advancesList.reduce((acc: number, adv: any) => acc + Number(adv.amount), 0).toFixed(2)}
                                                         </td>
@@ -527,7 +527,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                     )}
 
                                     <div style={{ marginBottom: '50px' }}>
-                                        <h3 style={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', borderBottom: '1px solid black', paddingBottom: '10px', marginBottom: '20px', fontStyle: 'italic' }}>
+                                        <h3 style={{ fontSize: '10px', fontWeight: '900', textTransform: '', borderBottom: '1px solid black', paddingBottom: '10px', marginBottom: '20px', fontStyle: '' }}>
                                             Detalhamento das Vendas
                                         </h3>
                                         <table style={{ width: '100%', fontSize: '9px', borderCollapse: 'collapse' }}>
@@ -553,7 +553,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                                             <td style={{ padding: '10px 0', verticalAlign: 'top' }}>
                                                                 {new Date(venda.date + 'T00:00:00').toLocaleDateString('pt-BR')}
                                                             </td>
-                                                            <td style={{ padding: '10px 0', fontWeight: 'bold', textTransform: 'uppercase', verticalAlign: 'top' }}>
+                                                            <td style={{ padding: '10px 0', fontWeight: 'bold', textTransform: '', verticalAlign: 'top' }}>
                                                                 <div>
                                                                     {/* ✅ (Com: X) no print também usa a comissão já ajustada */}
                                                                     {(venda.detailedItems || []).map((item: any, i: number) => (
@@ -593,7 +593,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
 
                             {/* Assinatura */}
                             <div style={{ marginTop: '50px', paddingTop: '30px', borderTop: '1px solid black', width: '250px', margin: '50px auto 0', textAlign: 'center' }}>
-                                <p style={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', fontStyle: 'italic', margin: 0 }}>Assinatura</p>
+                                <p style={{ fontSize: '10px', fontWeight: '900', textTransform: '', fontStyle: '', margin: 0 }}>Assinatura</p>
                             </div>
                         </div>
                     );
@@ -609,7 +609,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                     .print\\:block { position: absolute; left: 0; top: 0; width: 100%; }
                     .print\\:hidden { display: none !important; }
                     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-                }
+            }
                 .react-datepicker { background-color: #0f1115 !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 1.5rem !important; }
                 .react-datepicker__header { background-color: #0f1115 !important; border-bottom: 1px solid rgba(255,255,255,0.05) !important; }
                 .react-datepicker__current-month, .react-datepicker__day-name { color: #94a3b8 !important; }

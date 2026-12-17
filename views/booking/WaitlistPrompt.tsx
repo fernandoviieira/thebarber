@@ -79,7 +79,7 @@ const WaitlistPrompt: React.FC<WaitlistPromptProps> = ({ barbershopId, barberId,
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center justify-center gap-2 border border-dashed border-zinc-700 hover:border-amber-500/60 text-zinc-400 hover:text-amber-500 rounded-2xl py-3 text-[10px] font-black uppercase italic tracking-widest transition-all"
+        className="w-full flex items-center justify-center gap-2 border border-dashed border-zinc-700 hover:border-amber-500/60 text-zinc-400 hover:text-amber-500 rounded-2xl py-3 text-xs font-semibold uppercase tracking-wide transition-all"
       >
         <BellRing size={14} />
         Nenhum horário bom? Avise-me se vagar em {formatDay(date)}
@@ -89,7 +89,7 @@ const WaitlistPrompt: React.FC<WaitlistPromptProps> = ({ barbershopId, barberId,
 
   return (
     <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
-      <p className="text-[10px] font-black uppercase italic tracking-widest text-amber-500 flex items-center gap-2">
+      <p className="text-xs font-semibold text-amber-500 flex items-center gap-2">
         <BellRing size={14} /> Lista de espera de {formatDay(date)}
       </p>
       <p className="text-xs text-zinc-400">
@@ -102,14 +102,14 @@ const WaitlistPrompt: React.FC<WaitlistPromptProps> = ({ barbershopId, barberId,
         placeholder="WhatsApp"
         value={phone}
         onChange={(e) => setPhone(formatPhone(e.target.value))}
-        className="w-full bg-black border border-zinc-800 rounded-xl p-3 text-white text-sm font-bold outline-none focus:border-amber-500"
+        className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-white text-sm font-bold outline-none focus:border-amber-500"
       />
       {error && <p role="alert" className="text-red-400 text-xs font-bold">{error}</p>}
       <div className="flex gap-2">
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="flex-1 bg-zinc-800 text-white font-black py-3 rounded-xl uppercase italic text-[10px]"
+          className="flex-1 bg-zinc-800 text-white font-semibold py-3 rounded-xl text-xs"
         >
           Agora não
         </button>
@@ -117,7 +117,7 @@ const WaitlistPrompt: React.FC<WaitlistPromptProps> = ({ barbershopId, barberId,
           type="button"
           disabled={status === 'saving' || phone.replace(/\D/g, '').length < 10}
           onClick={submit}
-          className="flex-1 bg-amber-500 text-black font-black py-3 rounded-xl uppercase italic text-[10px] disabled:opacity-50 flex items-center justify-center gap-2"
+          className="flex-1 bg-amber-500 text-black font-semibold py-3 rounded-xl text-xs disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {status === 'saving' && <Loader2 size={12} className="animate-spin" />}
           Avise-me

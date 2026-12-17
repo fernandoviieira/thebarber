@@ -264,10 +264,10 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
       {/* 1) STATUS BAR */}
       <div
         className={`
-          border rounded-[2.5rem] p-5 lg:p-8 flex flex-col md:flex-row items-center justify-between gap-6 transition-all duration-500
+          border rounded-3xl p-5 lg:p-8 flex flex-col md:flex-row items-center justify-between gap-6 transition-all duration-500
           ${
             statusTone === 'danger'
-              ? 'bg-red-500/10 border-red-500/40 shadow-[0_0_30px_rgba(239,68,68,0.12)]'
+              ? 'bg-red-500/10 border-red-500/40'
               : 'bg-zinc-900/50 border-white/5'
           }
         `}
@@ -291,21 +291,21 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
 
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Plano Atual:{' '}
                 <span className="text-white ml-1">{currentPlan || 'Nenhum'}</span>
               </p>
 
               {isOperationallyActive && (
-                <span className="h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_10px_#22c55e]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
               )}
             </div>
 
-            <h3 className="text-white font-black uppercase italic text-xl lg:text-2xl leading-none tracking-tighter">
+            <h3 className="text-white font-semibold text-xl lg:text-2xl leading-none tracking-tight">
               {statusLabel}
             </h3>
 
-            <div className="mt-2 flex items-center gap-2 text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+            <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 font-bold uppercase tracking-wide">
               <CalendarClock size={14} className="opacity-80" />
               <span>{helperLine}</span>
             </div>
@@ -317,8 +317,8 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
           disabled={
             isBillingLoading || subscriptionStatus === 'trialing' || !canOpenBillingPortal
           }
-          className={`flex items-center gap-3 px-8 py-4 rounded-2xl transition-all group border font-black uppercase text-[10px] tracking-widest
-            ${
+          className={`flex items-center gap-3 px-8 py-4 rounded-2xl transition-all group border font-semibold uppercase text-xs tracking-wide
+          ${
               statusTone === 'danger'
                 ? 'bg-red-500 text-white border-red-400 hover:bg-red-600 shadow-xl shadow-red-500/20'
                 : canOpenBillingPortal && subscriptionStatus !== 'trialing'
@@ -342,10 +342,10 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
 
       {/* 2) TÍTULO */}
       <div className="text-center space-y-4">
-        <h2 className="text-4xl md:text-7xl font-black uppercase tracking-tighter italic leading-none text-white">
+        <h2 className="text-4xl md:text-7xl font-semibold tracking-tight leading-none text-white">
           POTENCIALIZE <br /> <span className="text-amber-500">SUA UNIDADE</span>
         </h2>
-        <p className="text-slate-500 uppercase text-[10px] tracking-[0.5em] font-bold">
+        <p className="text-slate-500 uppercase text-xs tracking-wide font-bold">
           Assine agora e libere acesso ilimitado
         </p>
       </div>
@@ -364,9 +364,9 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
               key={plan.id}
               onClick={() => setSelectedPlanId(plan.id)}
               className={`
-                relative flex flex-col rounded-[3rem] p-10 transition-all duration-500 cursor-pointer
+                relative flex flex-col rounded-3xl p-10 transition-all duration-500 cursor-pointer
                 min-w-0 overflow-hidden
-                ${
+          ${
                   plan.popular
                     ? 'bg-gradient-to-b from-amber-500/10 to-transparent border-2 border-amber-500 shadow-2xl'
                     : 'bg-zinc-900/40 border border-white/5'
@@ -376,7 +376,7 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
               `}
             >
               {plan.popular && (
-                <div className="absolute -top-0.5 left-1/2 -translate-x-1/2 bg-amber-500 text-black text-[9px] px-6 py-2 rounded-full font-black uppercase tracking-widest">
+                <div className="absolute -top-0.5 left-1/2 -translate-x-1/2 bg-amber-500 text-black text-xs px-6 py-2 rounded-full font-semibold">
                   Mais Popular
                 </div>
               )}
@@ -387,24 +387,24 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
                 {plan.icon}
               </div>
 
-              <h3 className="text-3xl font-black uppercase italic text-white mb-2">
+              <h3 className="text-3xl font-semibold text-white mb-2">
                 {plan.name}
               </h3>
 
-              <p className="text-slate-500 text-[10px] uppercase tracking-widest mb-10 font-bold leading-relaxed">
+              <p className="text-slate-500 text-xs uppercase tracking-wide mb-10 font-bold leading-relaxed">
                 {plan.description}
               </p>
 
               <div className="mb-10 flex flex-wrap items-end gap-x-2 gap-y-2 min-w-0">
-                <span className="text-xl sm:text-2xl font-black text-white/30 leading-none">
+                <span className="text-xl sm:text-2xl font-semibold text-white/30 leading-none">
                   R$
                 </span>
 
-                <span className="text-5xl sm:text-6xl font-black tracking-tighter text-white leading-none">
+                <span className="text-5xl sm:text-6xl font-semibold tracking-tight text-white leading-none">
                   {plan.price}
                 </span>
 
-                <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-black text-slate-300 whitespace-nowrap">
+                <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300 whitespace-nowrap">
                   / {plan.period}
                 </span>
               </div>
@@ -420,7 +420,7 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
                     <div className="p-1 rounded-full bg-amber-500/20 text-amber-500">
                       <Check size={14} />
                     </div>
-                    <span className="text-[11px] uppercase font-black text-slate-300">
+                    <span className="text-xs font-semibold text-slate-300">
                       {f}
                     </span>
                   </div>
@@ -435,8 +435,8 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
                   }}
                   disabled={checkoutDisabled || isLoading}
                   className={`
-                    w-full py-6 rounded-2xl font-black uppercase text-[11px] tracking-widest transition-all flex items-center justify-center gap-3
-                    ${
+                    w-full py-6 rounded-2xl font-semibold uppercase text-xs tracking-wide transition-all flex items-center justify-center gap-3
+          ${
                       plan.popular
                         ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20'
                         : 'bg-white/10 text-white hover:bg-white/20'
@@ -482,7 +482,7 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
                     <span>Pagar via WhatsApp</span>
                   </div>
 
-                  <div className="relative mt-2 text-[9px] font-extrabold uppercase tracking-[0.25em] text-white/80 text-center">
+                  <div className="relative mt-2 text-xs font-extrabold text-white/80 text-center">
                     Atendimento rápido
                   </div>
                 </button>
@@ -494,10 +494,10 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
 
       <footer className="text-center pt-10 space-y-4 opacity-50">
         <div className="flex items-center justify-center gap-8 text-slate-500">
-          <div className="flex items-center gap-2 text-[10px] font-black uppercase">
+          <div className="flex items-center gap-2 text-xs font-semibold">
             <ShieldCheck size={16} /> Safe Checkout
           </div>
-          <div className="flex items-center gap-2 text-[10px] font-black uppercase">
+          <div className="flex items-center gap-2 text-xs font-semibold">
             <CreditCard size={16} /> Stripe Secure
           </div>
         </div>

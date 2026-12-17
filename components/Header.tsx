@@ -19,46 +19,39 @@ const Header: React.FC<HeaderProps> = ({
   onMenuClick
 }) => {
   return (
-    <header className="sticky top-0 z-50 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-800 px-4 py-3">
-      <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-        
-        {/* ✅ NOVO: Botão de Menu Hambúrguer (só aparece quando showMenuButton === true) */}
+    <header className="sticky top-0 z-50 bg-zinc-950/85 backdrop-blur-md border-b border-zinc-800/80">
+      <div className={`${showMenuButton ? 'max-w-none' : 'max-w-6xl'} mx-auto h-16 px-4 md:px-6 flex items-center justify-between gap-3`}>
         {showMenuButton && onMenuClick && (
           <button
             onClick={onMenuClick}
-            className="lg:hidden p-3 bg-amber-500 text-black rounded-xl shadow-2xl shadow-amber-500/40 hover:scale-110 active:scale-95 transition-all flex items-center justify-center border border-amber-600 min-w-[44px] min-h-[44px] flex-shrink-0"
+            className="lg:hidden -ml-1 h-10 w-10 inline-flex items-center justify-center rounded-lg text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors flex-shrink-0"
             aria-label="Abrir menu"
           >
-            <Menu size={22} strokeWidth={3} />
+            <Menu size={22} />
           </button>
         )}
 
-        {/* Logo e Nome da Barbearia */}
-        <div 
-          className="flex items-center gap-3 cursor-pointer group flex-1 min-w-0" 
+        <button
+          type="button"
           onClick={onLogoClick}
+          className="flex items-center gap-3 min-w-0 flex-1 text-left rounded-lg"
+          aria-label={`${title} — início`}
         >
-          <div className="bg-amber-500 p-2 rounded-lg transition-transform group-hover:scale-110 flex-shrink-0">
-            <Scissors size={20} className="text-zinc-950" />
-          </div>
-          
-          <h1 className="font-serif text-lg md:text-2xl font-black text-white tracking-tighter uppercase truncate">
-            {title.toUpperCase()}
-          </h1>
-        </div>
+          <span className="h-9 w-9 rounded-xl bg-amber-500 inline-flex items-center justify-center flex-shrink-0">
+            <Scissors size={18} className="text-zinc-950" />
+          </span>
+          <span className="text-base md:text-lg font-semibold text-white tracking-tight truncate">{title}</span>
+        </button>
 
-        {/* Botão de Perfil */}
-        <nav className="flex items-center gap-4 flex-shrink-0">
-          <button 
-            onClick={onProfileClick}
-            className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 px-4 py-2 rounded-full hover:border-amber-500 transition-all active:scale-95 min-h-[40px]"
-          >
-            <User size={18} className="text-amber-500 flex-shrink-0" />
-            <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-              {isAdmin ? 'Admin' : 'Perfil'}
-            </span>
-          </button>
-        </nav>
+        <button
+          onClick={onProfileClick}
+          className="h-10 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 pl-2.5 pr-2.5 sm:pr-4 text-sm font-medium text-zinc-300 hover:border-zinc-700 hover:text-white transition-colors flex-shrink-0"
+        >
+          <span className="h-6 w-6 rounded-full bg-zinc-800 inline-flex items-center justify-center">
+            <User size={14} className="text-amber-500" />
+          </span>
+          <span className="hidden sm:inline">{isAdmin ? 'Admin' : 'Perfil'}</span>
+        </button>
       </div>
     </header>
   );

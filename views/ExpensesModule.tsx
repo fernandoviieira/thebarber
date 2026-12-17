@@ -115,61 +115,61 @@ const ExpensesModule: React.FC<ExpensesModuleProps> = ({ barbershopId }) => {
       .reduce((acc, curr) => acc + curr.amount, 0);
   }, [expenses]);
 
-  if (loading) return <div className="p-20 text-center text-red-500 font-black animate-pulse uppercase tracking-[0.4em]">Carregando Custos...</div>;
+  if (loading) return <div className="p-20 text-center text-red-500 font-semibold animate-pulse">Carregando Custos...</div>;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 italic font-black">
+    <div className="space-y-8 animate-in fade-in duration-500">
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* FORMULÁRIO */}
-        <div className="lg:col-span-2 bg-[#0a0b0e] border border-white/5 rounded-[2.5rem] p-8 shadow-2xl space-y-6">
+        <div className="lg:col-span-2 bg-zinc-950 border border-white/5 rounded-3xl p-8 shadow-2xl space-y-6">
           <div className="flex items-center gap-3 text-red-500 border-b border-white/5 pb-4">
             <MinusCircle size={20} />
-            <h2 className="text-xs font-black uppercase tracking-[0.2em]">Registrar Saída / Despesa</h2>
+            <h2 className="text-xs font-semibold">Registrar Saída / Despesa</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[10px] text-slate-500 uppercase px-2">Descrição</label>
+              <label className="text-xs text-slate-500 uppercase px-2">Descrição</label>
               <input 
                 value={description} onChange={e => setDescription(e.target.value)}
                 placeholder="Ex: Aluguel, Luz..."
-                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white text-sm font-black outline-none focus:border-red-500/40"
+                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white text-sm font-semibold outline-none focus:border-red-500/40"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] text-slate-500 uppercase px-2">Valor (R$)</label>
+              <label className="text-xs text-slate-500 uppercase px-2">Valor (R$)</label>
               <input 
                 type="number" value={amount} onChange={e => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white text-sm font-black outline-none focus:border-red-500/40"
+                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white text-sm font-semibold outline-none focus:border-red-500/40"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] text-slate-500 uppercase px-2">Categoria</label>
+              <label className="text-xs text-slate-500 uppercase px-2">Categoria</label>
               <select 
                 value={category} onChange={e => setCategory(e.target.value)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white text-sm font-black outline-none focus:border-red-500/40 appearance-none"
+                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white text-sm font-semibold outline-none focus:border-red-500/40 appearance-none"
               >
-                {CATEGORIES.map(c => <option key={c} value={c} className="bg-[#0a0b0e]">{c}</option>)}
+                {CATEGORIES.map(c => <option key={c} value={c} className="bg-zinc-950">{c}</option>)}
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] text-slate-500 uppercase px-2">Forma de Pagamento</label>
+              <label className="text-xs text-slate-500 uppercase px-2">Forma de Pagamento</label>
               <select 
                 value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white text-sm font-black outline-none focus:border-red-500/40 appearance-none"
+                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-white text-sm font-semibold outline-none focus:border-red-500/40 appearance-none"
               >
-                {METHODS.map(m => <option key={m} value={m} className="bg-[#0a0b0e] uppercase">{m}</option>)}
+                {METHODS.map(m => <option key={m} value={m} className="bg-zinc-950">{m}</option>)}
               </select>
             </div>
           </div>
           {formError && (
-            <p className="text-red-400 text-[10px] font-bold text-center -mt-2">{formError}</p>
+            <p className="text-red-400 text-xs font-bold text-center -mt-2">{formError}</p>
           )}
           <button
             onClick={handleAddExpense} disabled={isAdding}
-            className="w-full bg-red-600 hover:bg-red-500 text-white py-4 rounded-xl flex items-center justify-center gap-2 transition-all font-black uppercase text-xs"
+            className="w-full bg-red-600 hover:bg-red-500 text-white py-4 rounded-xl flex items-center justify-center gap-2 transition-all font-semibold text-xs"
           >
             {isAdding ? <Loader2 className="animate-spin" size={18} /> : <Plus size={18} />}
             Lançar Despesa
@@ -177,11 +177,11 @@ const ExpensesModule: React.FC<ExpensesModuleProps> = ({ barbershopId }) => {
         </div>
 
         {/* RESUMO TOTAL */}
-        <div className="bg-red-600 rounded-[2.5rem] p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden group">
+        <div className="bg-red-600 rounded-3xl p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden group">
           <ArrowDownCircle className="absolute -right-6 -bottom-6 w-40 h-40 text-black/10 group-hover:scale-110 transition-transform" />
           <div className="relative z-10">
-            <p className="text-black/60 text-[10px] font-black uppercase tracking-widest mb-1">Total Gasto (Mês)</p>
-            <h3 className="text-5xl font-black italic text-black tracking-tighter leading-none">
+            <p className="text-black/60 text-xs font-semibold mb-1">Total Gasto (Mês)</p>
+            <h3 className="text-5xl font-semibold text-black tracking-tight leading-none">
               <span className="text-2xl mr-1">R$</span>
               {totalMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </h3>
@@ -190,10 +190,10 @@ const ExpensesModule: React.FC<ExpensesModuleProps> = ({ barbershopId }) => {
       </div>
 
       {/* TABELA */}
-      <div className="bg-[#0a0b0e]/50 border border-white/5 rounded-[3rem] overflow-hidden shadow-2xl backdrop-blur-md">
+      <div className="bg-zinc-950/50 border border-white/5 rounded-3xl overflow-hidden shadow-2xl backdrop-blur-md">
         <table className="w-full text-left">
           <thead>
-            <tr className="bg-white/[0.02] border-b border-white/5 text-[10px] font-black text-slate-500 uppercase tracking-widest">
+            <tr className="bg-white/[0.02] border-b border-white/5 text-xs font-semibold text-slate-500 uppercase tracking-wide">
               <th className="px-8 py-6">Data</th>
               <th className="px-8 py-6">Descrição</th>
               <th className="px-8 py-6">Pagamento</th>
@@ -203,18 +203,18 @@ const ExpensesModule: React.FC<ExpensesModuleProps> = ({ barbershopId }) => {
           </thead>
           <tbody className="divide-y divide-white/5">
             {expenses.map(exp => (
-              <tr key={exp.id} className="group hover:bg-white/[0.02] transition-all font-black italic">
+              <tr key={exp.id} className="group hover:bg-white/[0.02] transition-all font-semibold">
                 <td className="px-8 py-5">
                   <span className="text-white text-xs">{format(new Date(exp.date + 'T00:00:00'), 'dd/MM/yy')}</span>
                 </td>
                 <td className="px-8 py-5">
-                  <p className="text-white text-xs uppercase">{exp.description}</p>
-                  <span className="text-[9px] text-slate-500 uppercase">{exp.category}</span>
+                  <p className="text-white text-xs">{exp.description}</p>
+                  <span className="text-xs text-slate-500 uppercase">{exp.category}</span>
                 </td>
                 <td className="px-8 py-5">
                   <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-lg w-fit">
                     {getPaymentIcon(exp.payment_method)}
-                    <span className="text-[9px] text-slate-400 uppercase">{exp.payment_method}</span>
+                    <span className="text-xs text-slate-400 uppercase">{exp.payment_method}</span>
                   </div>
                 </td>
                 <td className="px-8 py-5 text-right">

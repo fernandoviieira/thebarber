@@ -34,7 +34,7 @@ const ALLOWED_WHEN_BLOCKED: AdminTab[] = ['billing', 'dashboard'];
 
 const TabLoader: React.FC = () => (
   <div className="flex items-center justify-center py-24">
-    <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
+    <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
   </div>
 );
 
@@ -96,7 +96,7 @@ const AdminArea: React.FC<AdminAreaProps> = ({ barbershopId, shop, isBlocked, us
   );
 
   return (
-    <div className="flex min-h-screen bg-[#0f1115] overflow-hidden">
+    <div className="flex min-h-[calc(100vh-4rem)] bg-zinc-950">
       <Sidebar
         activeTab={tab}
         onTabChange={goToTab}
@@ -106,7 +106,7 @@ const AdminArea: React.FC<AdminAreaProps> = ({ barbershopId, shop, isBlocked, us
         onClose={onSidebarClose}
       />
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 min-w-0 px-4 py-6 md:px-8 md:py-8">
         <Suspense fallback={<TabLoader />}>
         {tab === 'dashboard' && (
           <AdminDashboard

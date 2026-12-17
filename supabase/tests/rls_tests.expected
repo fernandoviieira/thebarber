@@ -197,3 +197,27 @@ ERROR:  permission denied for table waitlist
 
 35. cliente chama claim_waitlist_openings (esperado ERRO de permissao)
 ERROR:  permission denied for function claim_waitlist_openings
+##### COMISSAO DOS BARBEIROS #####
+36. visitante e cliente leem a tabela barbers (esperado 0 e 0)
+ count 
+-------
+     0
+
+ count 
+-------
+     0
+
+37. visitante usa get_shop_barbers (esperado 2 barbeiros, colunas sem comissao/despesas)
+ barbeiros |                  colunas                   
+-----------+--------------------------------------------
+         2 | id,name,photo,rating,specialties,work_days
+
+38. dono A le comissao e despesas do Ze (esperado 50 e 120); dono B nao ve barbeiros da Loja A (esperado 0)
+ commission_rate | expenses 
+-----------------+----------
+              50 |      120
+
+ count 
+-------
+     0
+

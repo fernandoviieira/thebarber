@@ -18,7 +18,7 @@ const BarberPicker: React.FC<BarberPickerProps> = ({
         <button
           key={b.id}
           onClick={() => setSelectedBarber(b.name)}
-          className={`py-3 rounded-xl border text-[9px] font-black uppercase transition-all ${selectedBarber === b.name
+          className={`py-3 rounded-xl border text-xs font-semibold uppercase transition-all ${selectedBarber === b.name
             ? 'bg-amber-500 text-black border-amber-500 shadow-lg'
             : 'bg-white/5 border-white/10 text-slate-500'
             }`}

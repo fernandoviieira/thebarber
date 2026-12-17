@@ -57,7 +57,7 @@ const PaymentPanel: React.FC<PaymentPanelProps> = ({
       >
         <div className="flex items-center gap-3">
           <Layers size={16} className={isMisto ? "text-amber-500" : "text-slate-500"} />
-          <span className="text-[9px] uppercase font-black italic text-white">
+          <span className="text-xs font-semibold text-white">
             Pagamento Misto
           </span>
         </div>
@@ -103,7 +103,7 @@ const PaymentPanel: React.FC<PaymentPanelProps> = ({
               }>
                 {m.icon}
               </span>
-              <div className="flex-1 text-[10px] uppercase font-black italic text-white">
+              <div className="flex-1 text-xs font-semibold text-white">
                 {m.label}
               </div>
               {isMisto && !isDisabled ? (
@@ -115,7 +115,7 @@ const PaymentPanel: React.FC<PaymentPanelProps> = ({
                     ...splitValues,
                     [m.id]: Number(e.target.value)
                   })}
-                  className="bg-transparent text-right w-20 outline-none font-black text-white text-sm"
+                  className="bg-transparent text-right w-20 outline-none font-semibold text-white text-sm"
                   placeholder="0.00"
                 />
               ) : (
@@ -129,8 +129,8 @@ const PaymentPanel: React.FC<PaymentPanelProps> = ({
         })}
       </div>
 
-      <div className="bg-black/60 p-6 rounded-[2rem] border border-white/5 space-y-2">
-        <div className="flex justify-between text-[9px] text-slate-500 uppercase font-black">
+      <div className="bg-black/60 p-6 rounded-2xl border border-white/5 space-y-2">
+        <div className="flex justify-between text-xs text-slate-500 uppercase font-semibold">
           <span>Preço de Tabela: R$ {valorTotalAbsoluto.toFixed(2)}</span>
           {isMisto && descontoNominal > 0.01 && (
             <span className="text-amber-500">
@@ -139,7 +139,7 @@ const PaymentPanel: React.FC<PaymentPanelProps> = ({
           )}
         </div>
 
-        <div className="flex justify-between text-[9px] text-slate-500 uppercase font-black border-t border-white/5 pt-2">
+        <div className="flex justify-between text-xs text-slate-500 uppercase font-semibold border-t border-white/5 pt-2">
           <span>Recebido (Bruto): R$ {totalPagoInput.toFixed(2)}</span>
           <span className="text-red-400">
             Taxas Cartão: - R$ {taxasCartao.toFixed(2)}
@@ -147,8 +147,8 @@ const PaymentPanel: React.FC<PaymentPanelProps> = ({
         </div>
 
         <div className="pt-2">
-          <p className="text-[9px] font-black text-slate-500 uppercase mb-1">Valor Líquido (Caixa)</p>
-          <h3 className="text-4xl font-black text-white italic tabular-nums leading-none">
+          <p className="text-xs font-semibold text-slate-500 uppercase mb-1">Valor Líquido (Caixa)</p>
+          <h3 className="text-4xl font-semibold text-white tabular-nums leading-none">
             R$ {netValue.toFixed(2)}
           </h3>
         </div>
@@ -157,7 +157,7 @@ const PaymentPanel: React.FC<PaymentPanelProps> = ({
       <button
         disabled={loading || !activeCashSession || !selectedBarber || checkingSubscriber}
         onClick={handleFinalize}
-        className={`w-full py-6 rounded-[2rem] font-black uppercase text-[11px] tracking-[0.3em] transition-all flex items-center justify-center gap-3 ${loading || !activeCashSession || !selectedBarber || checkingSubscriber
+        className={`w-full py-6 rounded-2xl font-semibold uppercase text-xs tracking-wide transition-all flex items-center justify-center gap-3 ${loading || !activeCashSession || !selectedBarber || checkingSubscriber
           ? 'bg-white/5 text-slate-700 cursor-not-allowed'
           : hasSubscriberService
             ? 'bg-purple-500 text-white shadow-xl hover:bg-purple-600 active:scale-95'

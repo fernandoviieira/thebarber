@@ -440,15 +440,15 @@ const CheckoutModule: React.FC<CheckoutProps> = ({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 p-6 bg-[#0a0b0e] min-h-screen text-slate-200 font-bold italic">
+    <div className="flex flex-col lg:flex-row gap-6 text-slate-200">
       {/* ====== COLUNA ESQUERDA: SELEÇÃO DE ITENS ====== */}
       <div className="flex-1 space-y-6 overflow-y-auto custom-scrollbar pr-2 pb-10">
         {!activeCashSession && !checkingCash && (
-          <div className="bg-red-500/10 border border-red-500/20 p-6 rounded-[2rem] flex items-center gap-4 animate-pulse">
+          <div className="bg-red-500/10 border border-red-500/20 p-6 rounded-2xl flex items-center gap-4 animate-pulse">
             <AlertTriangle className="text-red-500" size={32} />
             <div>
-              <h5 className="text-white uppercase font-black text-xl">Caixa Fechado</h5>
-              <p className="text-[10px] text-red-400 uppercase font-bold tracking-widest mt-1">
+              <h5 className="text-white font-semibold text-xl">Caixa Fechado</h5>
+              <p className="text-xs text-red-400 font-bold mt-1">
                 Abra o movimento para lançar vendas
               </p>
             </div>
@@ -485,12 +485,12 @@ const CheckoutModule: React.FC<CheckoutProps> = ({
 
       {/* ====== COLUNA DIREITA: RESUMO E CHECKOUT ====== */}
       <div className="w-full lg:w-[480px]">
-        <div className="sticky top-6 bg-[#0f1115] border border-white/10 rounded-[2.5rem] p-8 space-y-6 shadow-2xl">
+        <div className="sticky top-6 bg-zinc-950 border border-white/10 rounded-3xl p-8 space-y-6 shadow-2xl">
           <div className="flex items-center justify-between">
-            <h4 className="text-xl font-black text-white italic uppercase flex items-center gap-3">
+            <h4 className="text-xl font-semibold text-white flex items-center gap-3">
               <ShoppingCart className="text-amber-500" size={24} /> Resumo
             </h4>
-            <span className="text-[9px] bg-white/5 px-3 py-1 rounded-full text-slate-500 uppercase font-black">
+            <span className="text-xs bg-white/5 px-3 py-1 rounded-full text-slate-500 uppercase font-semibold">
               {pdvItems.length} Itens
             </span>
           </div>

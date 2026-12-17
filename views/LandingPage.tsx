@@ -108,7 +108,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-amber-500/30 overflow-x-hidden">
+    <div className="min-h-screen bg-zinc-950 text-white font-sans selection:bg-amber-500/30 overflow-x-hidden">
       {/* FUNDO / LUZ */}
       <div
         aria-hidden="true"
@@ -126,12 +126,12 @@ const LandingPage: React.FC<LandingPageProps> = ({
             <span className="bg-amber-500 p-1.5 rounded-lg transition-transform group-hover:rotate-6">
               <Scissors size={20} className="text-black" />
             </span>
-            <span className="text-xl font-black tracking-tighter uppercase italic">
+            <span className="text-xl font-semibold tracking-tight">
               BarbersPro
             </span>
           </a>
 
-          <div className="hidden md:flex items-center gap-6 text-xs font-black uppercase tracking-[0.25em] text-zinc-400">
+          <div className="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wide text-zinc-400">
             <a className="hover:text-white transition-colors" href="/">
               Recursos
             </a>
@@ -152,7 +152,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 href={supportWhatsAppUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="hidden sm:inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] border border-white/10 px-4 py-2.5 rounded-full hover:bg-white/5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold border border-white/10 px-4 py-2.5 rounded-full hover:bg-white/5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                 aria-label="Falar no WhatsApp"
               >
                 <MessageCircle size={14} />
@@ -162,7 +162,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
             <button
               onClick={() => window.location.href = '/registrar'}
-              className="text-[10px] font-black uppercase tracking-[0.2em] border border-amber-500/50 px-6 py-2.5 rounded-full hover:bg-amber-500 hover:text-black transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
+              className="text-xs font-semibold border border-amber-500/50 px-6 py-2.5 rounded-full hover:bg-amber-500 hover:text-black transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
               aria-label="Acessar o sistema"
             >
               Acessar Sistema
@@ -175,12 +175,12 @@ const LandingPage: React.FC<LandingPageProps> = ({
       <main id="top">
         <section className="relative pt-16 md:pt-24 pb-14 md:pb-20 px-6">
           <div className="max-w-6xl mx-auto text-center relative z-10">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-black uppercase tracking-[0.3em] mb-8 animate-pulse">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-8 animate-pulse">
               <Zap size={12} className="text-amber-400" />
               Gestão de Elite para Barbearias
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tighter leading-[0.95] uppercase italic mb-6">
+            <h1 className="text-4xl sm:text-5xl md:text-7xl font-semibold tracking-tight leading-[0.95] mb-6">
               Saia do WhatsApp.
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-600">
@@ -190,16 +190,16 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
             <p className="text-zinc-300/90 text-base md:text-xl max-w-3xl mx-auto mb-10 font-medium leading-relaxed">
               O BarbersPro organiza sua agenda, reduz faltas em{" "}
-              <span className="text-amber-400 font-black">47%</span>, controla
+              <span className="text-amber-400 font-semibold">47%</span>, controla
               comissões e mostra seu lucro do dia — por{" "}
-              <span className="text-amber-400 font-black">R$ 89/mês</span> no
+              <span className="text-amber-400 font-semibold">R$ 89/mês</span> no
               plano inicial.
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <button
                 onClick={() => window.location.href = '/registrar'}
-                className="bg-amber-500 text-black px-10 py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-amber-400 transition-all hover:scale-[1.02] shadow-[0_20px_60px_rgba(245,158,11,0.18)] flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                className="bg-amber-500 text-black px-10 py-5 rounded-2xl font-semibold text-sm hover:bg-amber-400 transition-all hover:scale-[1.02] shadow-[0_20px_60px_rgba(245,158,11,0.18)] flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                 aria-label="Começar agora"
               >
                 Começar agora <ChevronRight size={18} strokeWidth={3} />
@@ -210,7 +210,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   if (demoUrl) setIsDemoOpen(true);
                   else onLogin();
                 }}
-                className="bg-zinc-900 border border-zinc-800 text-white px-10 py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-zinc-800 transition-all flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                className="bg-zinc-900 border border-zinc-800 text-white px-10 py-5 rounded-2xl font-semibold text-sm hover:bg-zinc-800 transition-all flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                 aria-label="Ver demonstração"
               >
                 <PlayCircle size={18} />
@@ -219,7 +219,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               </button>
             </div>
 
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-[10px] font-black uppercase tracking-[0.35em] text-zinc-500">
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
               <span className="inline-flex items-center gap-2">
                 <Users size={14} className="text-amber-500" />
                 1.200+ clientes ativos
@@ -243,10 +243,10 @@ const LandingPage: React.FC<LandingPageProps> = ({
         {/* PROVAS / RESULTADOS */}
         <section id="provas" className="px-6 pb-10">
           <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 rounded-[2.5rem] border border-white/5 bg-zinc-950/60 p-8 md:p-10 relative overflow-hidden">
+            <div className="lg:col-span-5 rounded-3xl border border-white/5 bg-zinc-950/60 p-8 md:p-10 relative overflow-hidden">
               <div className="absolute -top-24 -right-24 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl" />
 
-              <h2 className="text-2xl md:text-3xl font-black uppercase italic tracking-tighter mb-3">
+              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mb-3">
                 Menos faltas. <span className="text-amber-500">Mais caixa.</span>
               </h2>
 
@@ -280,12 +280,12 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
               <button
                 onClick={onLogin}
-                className="mt-8 w-full bg-amber-500 text-black px-8 py-4 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-amber-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                className="mt-8 w-full bg-amber-500 text-black px-8 py-4 rounded-2xl font-semibold text-sm hover:bg-amber-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               >
                 Quero profissionalizar agora
               </button>
 
-              <p className="mt-3 text-[11px] text-zinc-500">
+              <p className="mt-3 text-xs text-zinc-500">
                 Plano inicial por R$ 89/mês. (Ajuste benefícios do plano conforme sua oferta.)
               </p>
             </div>
@@ -305,7 +305,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
         >
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12 md:mb-16">
-              <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter mb-4">
+              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-4">
                 Tudo para{" "}
                 <span className="text-amber-500">lotar agenda e dominar caixa</span>
               </h2>
@@ -327,7 +327,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
         <section className="py-16 md:py-24 px-6">
           <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5">
-              <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter">
+              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
                 Começa hoje.
                 <br />
                 <span className="text-amber-500">Sem complicação.</span>
@@ -338,8 +338,8 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 reduzir buracos na agenda e enxergar o dinheiro com clareza.
               </p>
 
-              <div className="mt-8 rounded-[2rem] border border-white/5 bg-zinc-950/60 p-6">
-                <div className="flex items-center gap-2 text-amber-500 font-black uppercase tracking-widest text-xs">
+              <div className="mt-8 rounded-2xl border border-white/5 bg-zinc-950/60 p-6">
+                <div className="flex items-center gap-2 text-amber-500 font-semibold text-xs">
                   <ShieldCheck size={16} />
                   Controle & Segurança
                 </div>
@@ -348,14 +348,14 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 </p>
               </div>
 
-              <div className="mt-4 rounded-[2rem] border border-white/5 bg-zinc-950/60 p-6">
-                <div className="flex items-center gap-2 text-amber-500 font-black uppercase tracking-widest text-xs">
+              <div className="mt-4 rounded-2xl border border-white/5 bg-zinc-950/60 p-6">
+                <div className="flex items-center gap-2 text-amber-500 font-semibold text-xs">
                   <BadgeCheck size={16} />
                   Prova real
                 </div>
                 <p className="mt-3 text-zinc-400 text-sm leading-relaxed">
-                  Barbearias usando o BarbersPro reportam <span className="text-amber-400 font-black">47% menos faltas</span> e já somam
-                  <span className="text-amber-400 font-black"> 1.200+ clientes ativos</span>.
+                  Barbearias usando o BarbersPro reportam <span className="text-amber-400 font-semibold">47% menos faltas</span> e já somam
+                  <span className="text-amber-400 font-semibold"> 1.200+ clientes ativos</span>.
                 </p>
               </div>
             </div>
@@ -389,7 +389,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
         <section id="preco" className="py-16 md:py-24 px-6">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter">
+              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
                 Comece no <span className="text-amber-500">Plano Inicial</span>
               </h2>
               <p className="mt-4 text-zinc-400">
@@ -398,16 +398,16 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="rounded-[2.5rem] border border-white/5 bg-zinc-950/60 p-8 relative overflow-hidden">
+              <div className="rounded-3xl border border-white/5 bg-zinc-950/60 p-8 relative overflow-hidden">
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl" />
 
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-400">
+                <div className="text-xs font-semibold text-amber-400">
                   Plano inicial
                 </div>
 
                 <div className="mt-3 flex items-end gap-2">
-                  <div className="text-5xl font-black tracking-tighter">R$ 89</div>
-                  <div className="text-zinc-400 font-black uppercase text-sm mb-1">
+                  <div className="text-5xl font-semibold tracking-tight">R$ 89</div>
+                  <div className="text-zinc-400 font-semibold text-sm mb-1">
                     /mês
                   </div>
                 </div>
@@ -429,22 +429,22 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
                 <button
                   onClick={() => window.location.href = '/registrar'}
-                  className="mt-8 w-full bg-amber-500 text-black px-8 py-4 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-amber-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                  className="mt-8 w-full bg-amber-500 text-black px-8 py-4 rounded-2xl font-semibold text-sm hover:bg-amber-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                 >
                   Começar agora
                 </button>
 
-                <p className="mt-3 text-[11px] text-zinc-500">
+                <p className="mt-3 text-xs text-zinc-500">
                   Dica: se você tiver mais planos, duplique esse card e compare lado a lado.
                 </p>
               </div>
 
-              <div className="rounded-[2.5rem] border border-white/5 bg-zinc-900/40 p-8">
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400">
+              <div className="rounded-3xl border border-white/5 bg-zinc-900/40 p-8">
+                <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
                   Por que converte
                 </div>
 
-                <h3 className="mt-3 text-2xl font-black uppercase italic tracking-tight">
+                <h3 className="mt-3 text-2xl font-semibold tracking-tight">
                   Menos buracos, mais retorno
                 </h3>
 
@@ -477,25 +477,25 @@ const LandingPage: React.FC<LandingPageProps> = ({
 
         {/* CTA FINAL */}
         <section className="py-16 md:py-24 px-6">
-          <div className="max-w-5xl mx-auto bg-gradient-to-br from-amber-500 to-amber-600 rounded-[3rem] p-10 md:p-14 text-center relative overflow-hidden shadow-[0_40px_120px_rgba(245,158,11,0.22)]">
+          <div className="max-w-5xl mx-auto bg-gradient-to-br from-amber-500 to-amber-600 rounded-3xl p-10 md:p-14 text-center relative overflow-hidden shadow-[0_40px_120px_rgba(245,158,11,0.22)]">
             <div className="absolute top-0 right-0 p-8 opacity-20 rotate-12">
               <Scissors size={120} className="text-black" />
             </div>
 
-            <h2 className="text-3xl md:text-6xl font-black text-black uppercase italic tracking-tighter mb-4 md:mb-6 leading-none">
+            <h2 className="text-3xl md:text-6xl font-semibold text-black tracking-tight mb-4 md:mb-6 leading-none">
               Chega de <br className="hidden sm:block" />
               amadorismo.
             </h2>
 
             <p className="text-black/85 font-bold text-base md:text-lg mb-8 md:mb-10 max-w-2xl mx-auto">
               Agenda profissional + menos faltas + dinheiro claro — por{" "}
-              <span className="font-black">R$ 89/mês</span> no plano inicial.
+              <span className="font-semibold">R$ 89/mês</span> no plano inicial.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={() => window.location.href = '/registrar'}
-                className="bg-black text-white px-10 py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:scale-[1.02] transition-all shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
+                className="bg-zinc-950 text-white px-10 py-5 rounded-2xl font-semibold text-sm hover:scale-[1.02] transition-all shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
               >
                 Começar agora
               </button>
@@ -505,13 +505,13 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   if (demoUrl) setIsDemoOpen(true);
                   else onLogin();
                 }}
-                className="bg-white/10 border border-black/20 text-black px-10 py-5 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-white/20 transition-all"
+                className="bg-white/10 border border-black/20 text-black px-10 py-5 rounded-2xl font-semibold text-sm hover:bg-white/20 transition-all"
               >
                 Ver demo
               </button>
             </div>
 
-            <div className="mt-8 flex flex-wrap justify-center gap-4 text-[11px] font-black uppercase tracking-[0.3em] text-black/70">
+            <div className="mt-8 flex flex-wrap justify-center gap-4 text-xs font-semibold text-black/70">
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 size={14} />
                 47% menos faltas
@@ -532,7 +532,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
         <section id="faq" className="pb-20 px-6">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-10">
-              <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter">
+              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
                 Perguntas <span className="text-amber-500">frequentes</span>
               </h2>
               <p className="mt-4 text-zinc-400">
@@ -572,11 +572,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
           <div className="bg-zinc-800 p-1.5 rounded-lg">
             <Scissors size={16} className="text-amber-500" />
           </div>
-          <span className="text-sm font-black tracking-tighter uppercase italic text-zinc-500">
+          <span className="text-sm font-semibold tracking-tight text-zinc-500">
             BarbersPro
           </span>
         </div>
-        <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.4em]">
+        <p className="text-xs text-zinc-600 font-semibold uppercase tracking-wide">
           © 2026 BARBERSPRO TECH — SOFTWARE DE GESTÃO PROFISSIONAL
         </p>
       </footer>
@@ -585,7 +585,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-[120] border-t border-white/10 bg-black/75 backdrop-blur-md px-4 py-3">
         <button
           onClick={() => window.location.href = '/registrar'}
-          className="w-full bg-amber-500 text-black py-4 rounded-2xl font-black uppercase text-sm tracking-widest flex items-center justify-center gap-2"
+          className="w-full bg-amber-500 text-black py-4 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2"
           aria-label="Começar agora (CTA fixo)"
         >
           Começar agora <ChevronRight size={18} strokeWidth={3} />
@@ -606,11 +606,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
-              <div className="text-xs font-black uppercase tracking-[0.25em] text-zinc-400">
+              <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
                 Demonstração
               </div>
               <button
-                className="inline-flex items-center gap-2 text-zinc-400 hover:text-white text-xs font-black uppercase tracking-[0.2em] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 rounded-lg px-2 py-1"
+                className="inline-flex items-center gap-2 text-zinc-400 hover:text-white text-xs font-semibold uppercase tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 rounded-lg px-2 py-1"
                 onClick={() => setIsDemoOpen(false)}
                 aria-label="Fechar demonstração"
               >
@@ -619,7 +619,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               </button>
             </div>
 
-            <div className="aspect-video bg-black">
+            <div className="aspect-video bg-zinc-950">
               <iframe
                 className="w-full h-full"
                 src={demoUrl}
@@ -648,11 +648,11 @@ function StatCard({
     <div className="rounded-2xl border border-white/5 bg-black/30 p-4">
       <div className="flex items-center gap-2 text-amber-500">
         {icon}
-        <span className="text-[10px] font-black uppercase tracking-[0.25em] text-zinc-400">
+        <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
           {label}
         </span>
       </div>
-      <div className="mt-2 text-sm font-black uppercase italic tracking-tight">
+      <div className="mt-2 text-sm font-semibold tracking-tight">
         {value}
       </div>
     </div>
@@ -661,13 +661,13 @@ function StatCard({
 
 const FeatureCard: React.FC<Feature> = ({ icon, title, description, bullets }) => {
   return (
-    <div className="group p-8 md:p-10 rounded-[2.5rem] bg-zinc-900/50 border border-white/5 hover:border-amber-500/30 transition-all duration-500 relative overflow-hidden">
+    <div className="group p-8 md:p-10 rounded-3xl bg-zinc-900/50 border border-white/5 hover:border-amber-500/30 transition-all duration-500 relative overflow-hidden">
       <div className="absolute -top-10 -right-10 w-40 h-40 bg-amber-500/5 rounded-full blur-3xl group-hover:bg-amber-500/10 transition-all" />
       <div className="text-amber-500 mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
         {icon}
       </div>
 
-      <h3 className="text-xl font-black uppercase italic mb-3">{title}</h3>
+      <h3 className="text-xl font-semibold mb-3">{title}</h3>
       <p className="text-zinc-400 text-sm leading-relaxed font-medium mb-5">
         {description}
       </p>
@@ -686,26 +686,26 @@ const FeatureCard: React.FC<Feature> = ({ icon, title, description, bullets }) =
 
 const TestimonialCard: React.FC<Testimonial> = ({ name, shop, text }) => {
   return (
-    <div className="p-8 rounded-[2rem] bg-zinc-900 border border-zinc-800 relative shadow-2xl">
+    <div className="p-8 rounded-2xl bg-zinc-900 border border-zinc-800 relative shadow-2xl">
       <div className="flex items-center justify-between mb-4">
         <div className="flex gap-1">
           {Array.from({ length: 5 }).map((_, i) => (
             <Star key={i} size={14} className="text-amber-500 fill-amber-500" />
           ))}
         </div>
-        <span className="text-[10px] font-black uppercase tracking-[0.25em] text-zinc-500 inline-flex items-center gap-2">
+        <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500 inline-flex items-center gap-2">
           <Scissors size={14} className="text-amber-500" />
           Cliente
         </span>
       </div>
 
-      <p className="text-zinc-200 italic mb-6 font-medium leading-relaxed">
+      <p className="text-zinc-200 mb-6 font-medium leading-relaxed">
         “{text}”
       </p>
 
       <div>
-        <h4 className="font-black uppercase text-sm italic">{name}</h4>
-        <p className="text-amber-500 text-[10px] font-black uppercase tracking-widest mt-1">
+        <h4 className="font-semibold text-sm">{name}</h4>
+        <p className="text-amber-500 text-xs font-semibold mt-1">
           {shop}
         </p>
       </div>
@@ -723,12 +723,12 @@ function StepCard({
   desc: string;
 }) {
   return (
-    <div className="rounded-[2rem] border border-white/5 bg-zinc-950/60 p-6 md:p-7 flex gap-4">
-      <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 font-black">
+    <div className="rounded-2xl border border-white/5 bg-zinc-950/60 p-6 md:p-7 flex gap-4">
+      <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 font-semibold">
         {step}
       </div>
       <div>
-        <div className="text-lg font-black uppercase italic">{title}</div>
+        <div className="text-lg font-semibold">{title}</div>
         <div className="mt-1 text-zinc-400 leading-relaxed">{desc}</div>
       </div>
     </div>
@@ -748,7 +748,7 @@ function MiniProof({
     <div className="rounded-2xl border border-white/5 bg-black/30 p-5">
       <div className="flex items-center gap-2 text-amber-500">
         {icon}
-        <div className="text-sm font-black uppercase italic tracking-tight text-white">
+        <div className="text-sm font-semibold tracking-tight text-white">
           {title}
         </div>
       </div>
@@ -761,8 +761,8 @@ function FAQItem({ q, a }: { q: string; a: string }) {
   return (
     <details className="group rounded-2xl border border-white/5 bg-zinc-950/60 p-5 md:p-6">
       <summary className="cursor-pointer list-none flex items-center justify-between gap-4">
-        <span className="font-black uppercase italic tracking-tight">{q}</span>
-        <span className="text-amber-500 font-black group-open:rotate-90 transition-transform">
+        <span className="font-semibold tracking-tight">{q}</span>
+        <span className="text-amber-500 font-semibold group-open:rotate-90 transition-transform">
           <ChevronRight size={18} strokeWidth={3} />
         </span>
       </summary>

@@ -34,14 +34,14 @@ const CustomerTipPanel: React.FC<CustomerTipPanelProps> = ({
 }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div className="bg-white/[0.03] border border-white/10 p-3 rounded-[2rem] flex flex-col justify-center">
+      <div className="bg-white/[0.03] border border-white/10 p-3 rounded-2xl flex flex-col justify-center">
         <div className="flex p-1 gap-1 mb-2">
           <button
             onClick={() => {
               setIsVipMode(false);
                   onClearCustomer();
             }}
-            className={`flex-1 py-3 rounded-xl text-[9px] uppercase font-black transition-all ${!isVipMode
+            className={`flex-1 py-3 rounded-xl text-xs uppercase font-semibold transition-all ${!isVipMode
               ? 'bg-white text-black'
               : 'text-slate-500 hover:text-white'
               }`}
@@ -50,7 +50,7 @@ const CustomerTipPanel: React.FC<CustomerTipPanelProps> = ({
           </button>
           <button
             onClick={() => setIsVipMode(true)}
-            className={`flex-1 py-3 rounded-xl text-[9px] uppercase font-black transition-all ${isVipMode
+            className={`flex-1 py-3 rounded-xl text-xs uppercase font-semibold transition-all ${isVipMode
               ? 'bg-amber-500 text-black'
               : 'text-slate-500 hover:text-white'
               }`}
@@ -63,7 +63,7 @@ const CustomerTipPanel: React.FC<CustomerTipPanelProps> = ({
           <div className="px-2">
             {!selectedCustomer ? (
               <select
-                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-xs font-bold outline-none italic text-white"
+                className="w-full bg-black/40 border border-white/10 rounded-xl py-3 px-4 text-xs font-bold outline-none text-white"
                 onChange={(e) => {
                   const customer = localCustomers.find(c => c.id === e.target.value);
                   setSelectedCustomer(customer || null);
@@ -87,21 +87,21 @@ const CustomerTipPanel: React.FC<CustomerTipPanelProps> = ({
                     )}
                   </div>
                   <div className="truncate leading-none">
-                    <p className="text-[10px] font-black uppercase italic text-white truncate">
+                    <p className="text-xs font-semibold text-white truncate">
                       {selectedCustomer.name}
                     </p>
                     {checkingSubscriber && (
-                      <p className="text-[7px] text-blue-400 font-black uppercase mt-1">
+                      <p className="text-xs text-blue-400 font-semibold mt-1">
                         Verificando assinatura...
                       </p>
                     )}
                     {isSubscriber && activeSubscription && !checkingSubscriber && (
-                      <p className="text-[7px] text-purple-400 font-black uppercase mt-1">
+                      <p className="text-xs text-purple-400 font-semibold mt-1">
                         {activeSubscription.planName}: {activeSubscription.remaining} restantes
                       </p>
                     )}
                     {activePkg && !isSubscriber && (
-                      <p className="text-[7px] text-amber-500 font-black uppercase mt-1">
+                      <p className="text-xs text-amber-500 font-semibold mt-1">
                         Combo: {Number(activePkg.total_credits) - Number(activePkg.used_credits)} restantes
                       </p>
                     )}
@@ -119,27 +119,27 @@ const CustomerTipPanel: React.FC<CustomerTipPanelProps> = ({
         )}
       </div>
 
-      <div className="bg-white/[0.03] border border-white/10 p-4 rounded-[2rem]">
+      <div className="bg-white/[0.03] border border-white/10 p-4 rounded-2xl">
         <div className="flex items-center justify-between mb-2">
-          <label className="text-[9px] font-black text-green-500 uppercase italic flex items-center gap-2">
+          <label className="text-xs font-semibold text-green-500 flex items-center gap-2">
             <Coins size={14} /> Gorjeta (Caixinha)
           </label>
           <div className="flex gap-1">
             <button
               onClick={() => setTip(prev => prev + 5)}
-              className="bg-green-500/10 text-green-500 text-[8px] px-2 py-1 rounded-md border border-green-500/20 hover:bg-green-500 hover:text-white"
+              className="bg-green-500/10 text-green-500 text-xs px-2 py-1 rounded-md border border-green-500/20 hover:bg-green-500 hover:text-white"
             >
               +R$5
             </button>
             <button
               onClick={() => setTip(prev => prev + 10)}
-              className="bg-green-500/10 text-green-500 text-[8px] px-2 py-1 rounded-md border border-green-500/20 hover:bg-green-500 hover:text-white"
+              className="bg-green-500/10 text-green-500 text-xs px-2 py-1 rounded-md border border-green-500/20 hover:bg-green-500 hover:text-white"
             >
               +R$10
             </button>
             <button
               onClick={() => setTip(0)}
-              className="bg-red-500/10 text-red-500 text-[8px] px-2 py-1 rounded-md border border-red-500/20 hover:bg-red-500 hover:text-white"
+              className="bg-red-500/10 text-red-500 text-xs px-2 py-1 rounded-md border border-red-500/20 hover:bg-red-500 hover:text-white"
             >
               Limpar
             </button>
@@ -150,7 +150,7 @@ const CustomerTipPanel: React.FC<CustomerTipPanelProps> = ({
             type="number"
             value={tip || ''}
             onChange={e => setTip(Number(e.target.value))}
-            className="bg-transparent text-right w-full outline-none font-black text-white text-xl"
+            className="bg-transparent text-right w-full outline-none font-semibold text-white text-xl"
             placeholder="0.00"
           />
         </div>

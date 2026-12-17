@@ -154,13 +154,13 @@ const ResetPassword: React.FC = () => {
 
   if (!hasValidSession) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-zinc-900/90 backdrop-blur-xl border border-zinc-800 rounded-[3rem] p-8 shadow-2xl">
+      <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-zinc-900/90 backdrop-blur-xl border border-zinc-800 rounded-3xl p-8 shadow-2xl">
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-500/10 border border-red-500/20 mb-4">
               <AlertCircle size={40} className="text-red-500" />
             </div>
-            <h2 className="text-2xl font-black uppercase tracking-tighter text-white mb-2">
+            <h2 className="text-2xl font-semibold tracking-tight text-white mb-2">
               Link Expirado
             </h2>
             <p className="text-zinc-400 text-sm">
@@ -172,7 +172,7 @@ const ResetPassword: React.FC = () => {
             <button
               onClick={handleResendReset}
               disabled={loading}
-              className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-black py-5 px-6 rounded-2xl hover:from-amber-600 hover:to-yellow-600 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 flex items-center justify-center gap-3 disabled:opacity-50"
+              className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-semibold py-5 px-6 rounded-2xl hover:from-amber-600 hover:to-yellow-600 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 flex items-center justify-center gap-3 disabled:opacity-50"
             >
               <Mail size={20} />
               {loading ? 'ENVIANDO...' : 'SOLICITAR NOVO LINK'}
@@ -180,7 +180,7 @@ const ResetPassword: React.FC = () => {
 
             <button
               onClick={executeBackToLogin}
-              className="w-full bg-zinc-800 text-white font-black py-5 px-6 rounded-2xl hover:bg-zinc-700 transition-all duration-300 flex items-center justify-center gap-3 group"
+              className="w-full bg-zinc-800 text-white font-semibold py-5 px-6 rounded-2xl hover:bg-zinc-700 transition-all duration-300 flex items-center justify-center gap-3 group"
             >
               <LogOut size={20} className="group-hover:-translate-x-1 transition-transform" />
               VOLTAR PARA O LOGIN
@@ -190,7 +190,7 @@ const ResetPassword: React.FC = () => {
               <div className="text-center pt-4">
                 <button
                   onClick={executeBackToLogin}
-                  className="text-zinc-600 hover:text-zinc-400 text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 mx-auto"
+                  className="text-zinc-600 hover:text-zinc-400 text-xs uppercase tracking-wide transition-colors flex items-center justify-center gap-2 mx-auto"
                 >
                   <Home size={14} />
                   IR PARA PÁGINA INICIAL
@@ -204,13 +204,13 @@ const ResetPassword: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-zinc-900/90 backdrop-blur-xl border border-zinc-800 rounded-[3rem] p-8 shadow-2xl">
+    <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-zinc-900/90 backdrop-blur-xl border border-zinc-800 rounded-3xl p-8 shadow-2xl">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-500/10 border border-amber-500/20 mb-4">
             <Lock size={40} className="text-amber-500" />
           </div>
-          <h2 className="text-2xl font-black uppercase tracking-tighter text-white mb-2">
+          <h2 className="text-2xl font-semibold tracking-tight text-white mb-2">
             Redefinir Senha
           </h2>
           <p className="text-zinc-400 text-sm">
@@ -220,7 +220,7 @@ const ResetPassword: React.FC = () => {
 
         <form onSubmit={handleResetPassword} className="space-y-5">
           <div>
-            <label className="block text-xs font-black uppercase tracking-wider text-zinc-500 mb-2 ml-2">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-2 ml-2">
               NOVA SENHA
             </label>
             <div className="relative">
@@ -228,7 +228,7 @@ const ResetPassword: React.FC = () => {
                 type={showNewPassword ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full bg-black border-2 border-zinc-800 rounded-2xl px-6 py-4 text-white placeholder-zinc-700 focus:border-amber-500 focus:outline-none transition-all duration-300 pr-14"
+                className="w-full bg-zinc-950 border-2 border-zinc-800 rounded-2xl px-6 py-4 text-white placeholder-zinc-700 focus:border-amber-500 focus:outline-none transition-all duration-300 pr-14"
                 placeholder="••••••••"
                 required
                 minLength={8}
@@ -244,7 +244,7 @@ const ResetPassword: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-black uppercase tracking-wider text-zinc-500 mb-2 ml-2">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-2 ml-2">
               CONFIRMAR SENHA
             </label>
             <div className="relative">
@@ -252,7 +252,7 @@ const ResetPassword: React.FC = () => {
                 type={showConfirmPassword ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full bg-black border-2 border-zinc-800 rounded-2xl px-6 py-4 text-white placeholder-zinc-700 focus:border-amber-500 focus:outline-none transition-all duration-300 pr-14"
+                className="w-full bg-zinc-950 border-2 border-zinc-800 rounded-2xl px-6 py-4 text-white placeholder-zinc-700 focus:border-amber-500 focus:outline-none transition-all duration-300 pr-14"
                 placeholder="••••••••"
                 required
                 minLength={8}
@@ -288,7 +288,7 @@ const ResetPassword: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-black py-5 px-6 rounded-2xl hover:from-amber-600 hover:to-yellow-600 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 disabled:opacity-50"
+            className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-semibold py-5 px-6 rounded-2xl hover:from-amber-600 hover:to-yellow-600 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-amber-500/20 disabled:opacity-50"
           >
             {loading ? 'ATUALIZANDO...' : 'ATUALIZAR SENHA'}
           </button>
@@ -296,7 +296,7 @@ const ResetPassword: React.FC = () => {
           <button
             type="button"
             onClick={handleBackToLogin}
-            className="w-full bg-zinc-800 text-white font-black py-5 px-6 rounded-2xl hover:bg-zinc-700 transition-all duration-300 flex items-center justify-center gap-3 group"
+            className="w-full bg-zinc-800 text-white font-semibold py-5 px-6 rounded-2xl hover:bg-zinc-700 transition-all duration-300 flex items-center justify-center gap-3 group"
           >
             <LogOut size={20} className="group-hover:-translate-x-1 transition-transform" />
             VOLTAR PARA O LOGIN
@@ -306,7 +306,7 @@ const ResetPassword: React.FC = () => {
             <div className="text-center pt-4">
               <button
                 onClick={handleGoToHome}
-                className="text-zinc-600 hover:text-zinc-400 text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 mx-auto"
+                className="text-zinc-600 hover:text-zinc-400 text-xs uppercase tracking-wide transition-colors flex items-center justify-center gap-2 mx-auto"
               >
                 <Home size={14} />
                 IR PARA PÁGINA INICIAL
@@ -318,12 +318,12 @@ const ResetPassword: React.FC = () => {
         {/* Modal de Confirmação */}
         {showExitWarning && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in">
-            <div className="bg-zinc-900 border border-zinc-800 rounded-[2rem] p-8 max-w-md w-full shadow-2xl">
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 max-w-md w-full shadow-2xl">
               <div className="text-center mb-6">
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-yellow-500/10 border border-yellow-500/20 mb-4">
                   <AlertTriangle size={32} className="text-yellow-500" />
                 </div>
-                <h3 className="text-xl font-black uppercase tracking-tighter text-white mb-2">
+                <h3 className="text-xl font-semibold tracking-tight text-white mb-2">
                   SENHA NÃO ALTERADA
                 </h3>
                 <p className="text-zinc-400 text-sm">
@@ -334,14 +334,14 @@ const ResetPassword: React.FC = () => {
               <div className="space-y-3">
                 <button
                   onClick={() => setShowExitWarning(false)}
-                  className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-black py-4 px-6 rounded-2xl hover:from-amber-600 hover:to-yellow-600 transition-all duration-300"
+                  className="w-full bg-gradient-to-r from-amber-500 to-yellow-500 text-black font-semibold py-4 px-6 rounded-2xl hover:from-amber-600 hover:to-yellow-600 transition-all duration-300"
                 >
                   CONTINUAR EDITANDO
                 </button>
 
                 <button
                   onClick={executeBackToLogin}
-                  className="w-full bg-zinc-800 text-white font-black py-4 px-6 rounded-2xl hover:bg-zinc-700 transition-all duration-300 flex items-center justify-center gap-2"
+                  className="w-full bg-zinc-800 text-white font-semibold py-4 px-6 rounded-2xl hover:bg-zinc-700 transition-all duration-300 flex items-center justify-center gap-2"
                 >
                   <LogOut size={18} />
                   SAIR PARA O LOGIN

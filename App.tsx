@@ -38,9 +38,9 @@ const SectionLoader: React.FC = () => (
 );
 
 const Spinner: React.FC = () => (
-  <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4">
+  <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center gap-4">
     <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
-    <p className="text-amber-500 font-black animate-pulse uppercase tracking-[0.3em] text-[10px]">
+    <p className="text-amber-500 font-semibold animate-pulse text-xs">
       Barber Pro • Sincronizando
     </p>
   </div>
@@ -49,11 +49,11 @@ const Spinner: React.FC = () => (
 const NotFound: React.FC<{ message: string }> = ({ message }) => {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-6 p-6 text-center">
-      <p className="text-white font-black uppercase italic tracking-tight text-2xl">{message}</p>
+    <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center gap-6 p-6 text-center">
+      <p className="text-white font-semibold tracking-tight text-2xl">{message}</p>
       <button
         onClick={() => navigate('/', { replace: true })}
-        className="bg-amber-500 text-black font-black py-3 px-8 rounded-2xl uppercase tracking-widest text-xs"
+        className="bg-amber-500 text-black font-semibold py-3 px-8 rounded-2xl text-xs"
       >
         Voltar ao início
       </button>
@@ -132,7 +132,7 @@ const ProfileRoute: React.FC = () => {
   if (!session) return <Login />;
   if (profile?.shop) return <Navigate to={shopPath.profile(profile.shop.slug)} replace />;
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-zinc-950 text-white">
       <ProfileView
         userName={userName}
         email={session.user.email}
@@ -227,7 +227,7 @@ const ShopLayout: React.FC = () => {
   const ctx: ShopContext = { slug, shop, barbershopId: profile.barbershop_id, sidebarOpen, setSidebarOpen };
 
   return (
-    <div className="min-h-screen flex flex-col bg-black text-white font-sans selection:bg-amber-500/30">
+    <div className="min-h-screen flex flex-col bg-zinc-950 text-zinc-100">
       <InstallBanner />
       <Header
         title={shop.name}

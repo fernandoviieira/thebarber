@@ -192,7 +192,7 @@ export function InstallBanner() {
                   </div>
 
                   <div className="flex-1">
-                    <h3 className="text-white font-black text-base uppercase tracking-wider mb-1">
+                    <h3 className="text-white font-semibold text-base mb-1">
                       {isIOS ? '📱 Adicionar à Tela Inicial' : 'Instalar Aplicativo'}
                     </h3>
                     <p className="text-zinc-400 text-sm leading-relaxed">
@@ -247,7 +247,7 @@ export function InstallBanner() {
                 <div className="space-y-4">
                   <button
                     onClick={handleInstallClick}
-                    className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black py-4 rounded-2xl font-black text-base uppercase tracking-wider shadow-lg shadow-amber-500/30 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2"
+                    className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-black py-4 rounded-2xl font-semibold text-base shadow-lg shadow-amber-500/30 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2"
                   >
                     <Download size={20} />
                     Instalar Agora
@@ -274,7 +274,7 @@ export function InstallBanner() {
                     <Home size={28} className="text-white" />
                   </div>
                   <div>
-                    <h1 className="text-white font-black text-2xl uppercase tracking-tight">
+                    <h1 className="text-white font-semibold text-2xl tracking-tight">
                       Adicionar ao iPhone
                     </h1>
                     <p className="text-zinc-400 text-sm">Instruções passo a passo</p>
@@ -295,7 +295,7 @@ export function InstallBanner() {
                 {/* Passo 1 */}
                 <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/20 border-2 border-blue-500/30 rounded-2xl p-5">
                   <div className="flex items-center gap-4 mb-3">
-                    <div className="bg-blue-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-black text-lg flex-shrink-0">
+                    <div className="bg-blue-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-semibold text-lg flex-shrink-0">
                       1
                     </div>
                     <div>
@@ -321,7 +321,7 @@ export function InstallBanner() {
                 {/* Passo 2 */}
                 <div className="bg-gradient-to-br from-amber-500/20 to-amber-600/20 border-2 border-amber-500/30 rounded-2xl p-5">
                   <div className="flex items-center gap-4 mb-3">
-                    <div className="bg-amber-500 text-black w-10 h-10 rounded-full flex items-center justify-center font-black text-lg flex-shrink-0">
+                    <div className="bg-amber-500 text-black w-10 h-10 rounded-full flex items-center justify-center font-semibold text-lg flex-shrink-0">
                       2
                     </div>
                     <div>
@@ -347,7 +347,7 @@ export function InstallBanner() {
                 {/* Passo 3 */}
                 <div className="bg-gradient-to-br from-green-500/20 to-green-600/20 border-2 border-green-500/30 rounded-2xl p-5">
                   <div className="flex items-center gap-4 mb-3">
-                    <div className="bg-green-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-black text-lg flex-shrink-0">
+                    <div className="bg-green-500 text-white w-10 h-10 rounded-full flex items-center justify-center font-semibold text-lg flex-shrink-0">
                       3
                     </div>
                     <div>
@@ -359,7 +359,7 @@ export function InstallBanner() {
                     <div className="bg-zinc-900/80 p-4 rounded-xl border border-zinc-800">
                       <div className="flex items-center gap-3">
                         <div className="bg-green-500/30 p-3 rounded-lg">
-                          <span className="text-green-400 font-black text-lg">✓</span>
+                          <span className="text-green-400 font-semibold text-lg">✓</span>
                         </div>
                         <div>
                           <p className="text-white text-sm font-medium">Toque em Adicionar</p>
@@ -373,7 +373,7 @@ export function InstallBanner() {
                 {/* Botão de Fechar */}
                 <button
                   onClick={handleCloseIOSHelp}
-                  className="w-full bg-gradient-to-r from-zinc-800 to-zinc-900 hover:from-zinc-700 hover:to-zinc-800 text-white py-4 rounded-2xl font-bold text-base uppercase tracking-wider border-2 border-zinc-700 active:scale-[0.98] transition-all duration-200 mt-6"
+                  className="w-full bg-gradient-to-r from-zinc-800 to-zinc-900 hover:from-zinc-700 hover:to-zinc-800 text-white py-4 rounded-2xl font-bold text-base border-2 border-zinc-700 active:scale-[0.98] transition-all duration-200 mt-6"
                 >
                   Entendi, obrigado!
                 </button>

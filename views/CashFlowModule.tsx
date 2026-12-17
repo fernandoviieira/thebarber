@@ -156,29 +156,29 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
     };
 
     if (loading) return (
-        <div className="p-10 lg:p-20 text-center text-amber-500 font-black animate-pulse uppercase tracking-[0.3em] lg:tracking-[0.4em] text-xs lg:text-sm">
+        <div className="p-10 lg:p-20 text-center text-amber-500 font-semibold animate-pulse lg:tracking-wide text-xs lg:text-sm">
             Sincronizando Gaveta...
         </div>
     );
 
     return (
-        <div className="space-y-6 lg:space-y-10 animate-in fade-in duration-500 italic font-black">
+        <div className="space-y-6 lg:space-y-8 animate-in fade-in duration-500">
 
             {!currentSession ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8 items-start">
                     {/* 🔥 TELA DE ABERTURA - RESPONSIVA */}
-                    <div className="bg-[#0a0b0e] border border-white/5 rounded-2xl lg:rounded-[3rem] p-6 sm:p-8 lg:p-10 shadow-2xl text-center">
+                    <div className="bg-zinc-950 border border-white/5 rounded-2xl lg:rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl text-center">
                         <div className="w-12 h-12 lg:w-16 lg:h-16 bg-amber-500/10 rounded-xl lg:rounded-2xl flex items-center justify-center mx-auto mb-4 lg:mb-6 text-amber-500">
                             <Unlock size={24} className="lg:w-8 lg:h-8" />
                         </div>
-                        <h2 className="text-xl sm:text-2xl lg:text-3xl text-white uppercase tracking-tighter mb-2 italic leading-none">
+                        <h2 className="text-xl sm:text-2xl lg:text-3xl text-white tracking-tight mb-2 leading-none">
                             Abertura de <span className="text-amber-500">Caixa</span>
                         </h2>
-                        <p className="text-slate-500 text-[8px] lg:text-[9px] uppercase tracking-widest mb-6 lg:mb-8 text-center italic">
+                        <p className="text-slate-500 text-xs lg:text-xs uppercase tracking-wide mb-6 lg:mb-8 text-center">
                             Valor sugerido do último fechamento
                         </p>
                         
-                        <div className="space-y-3 lg:space-y-4 font-black italic">
+                        <div className="space-y-3 lg:space-y-4 font-semibold">
                             <div className="bg-black/40 border border-white/10 rounded-xl lg:rounded-2xl p-4 lg:p-6 flex items-center gap-3 lg:gap-4">
                                 <Wallet className="text-amber-500 flex-shrink-0" size={20} />
                                 <input
@@ -186,17 +186,17 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
                                     value={initialValue}
                                     onChange={(e) => setInitialValue(e.target.value)}
                                     placeholder="0.00"
-                                    className="bg-transparent text-white text-2xl sm:text-3xl lg:text-4xl outline-none w-full tabular-nums font-black italic min-h-[44px]"
+                                    className="bg-transparent text-white text-2xl sm:text-3xl lg:text-4xl outline-none w-full tabular-nums font-semibold min-h-[44px]"
                                 />
                             </div>
                             {boxMsg && (
-                                <p className={`text-[10px] text-center font-bold py-2 ${boxMsg.type === 'error' ? 'text-red-400' : 'text-green-400'}`}>
+                                <p className={`text-xs text-center font-bold py-2 ${boxMsg.type === 'error' ? 'text-red-400' : 'text-green-400'}`}>
                                     {boxMsg.text}
                                 </p>
                             )}
                             <button
                                 onClick={handleOpenBox}
-                                className="w-full bg-white text-black py-4 lg:py-6 rounded-xl lg:rounded-2xl uppercase text-[10px] lg:text-xs tracking-widest hover:bg-amber-500 transition-all shadow-xl font-black italic min-h-[48px] flex items-center justify-center"
+                                className="w-full bg-white text-black py-4 lg:py-6 rounded-xl lg:rounded-2xl text-xs lg:text-xs hover:bg-amber-500 transition-all shadow-xl font-semibold min-h-[48px] flex items-center justify-center"
                             >
                                 Confirmar Abertura
                             </button>
@@ -204,8 +204,8 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
                     </div>
 
                     {/* 🔥 HISTÓRICO DE FECHAMENTOS - RESPONSIVO */}
-                    <div className="bg-white/[0.02] border border-white/5 rounded-2xl lg:rounded-[3rem] p-6 sm:p-8 lg:p-10 font-black italic">
-                        <h4 className="text-[10px] lg:text-xs text-slate-500 uppercase tracking-widest mb-4 lg:mb-8 flex items-center gap-2">
+                    <div className="bg-white/[0.02] border border-white/5 rounded-2xl lg:rounded-3xl p-6 sm:p-8 lg:p-10 font-semibold">
+                        <h4 className="text-xs lg:text-xs text-slate-500 uppercase tracking-wide mb-4 lg:mb-8 flex items-center gap-2">
                             <History size={14} className="flex-shrink-0" /> Últimos Fechamentos
                         </h4>
                         <div className="space-y-3 lg:space-y-4 max-h-[500px] overflow-y-auto custom-scrollbar pr-2">
@@ -214,23 +214,23 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
                                 return (
                                     <div key={s.id} className="bg-black/40 rounded-2xl lg:rounded-3xl p-4 lg:p-6 border border-white/5 space-y-3 lg:space-y-4">
                                         <div className="flex justify-between items-center gap-2">
-                                            <span className="text-[9px] lg:text-[10px] text-white uppercase truncate">
+                                            <span className="text-xs lg:text-xs text-white truncate">
                                                 {new Date(s.closed_at).toLocaleDateString('pt-BR')}
                                             </span>
-                                            <span className={`text-[7px] lg:text-[8px] uppercase px-2 py-1 rounded-lg whitespace-nowrap flex-shrink-0 ${diff < 0 ? 'bg-amber-500/10 text-amber-500' : 'bg-green-500/10 text-green-500'}`}>
+                                            <span className={`text-xs lg:text-xs px-2 py-1 rounded-lg whitespace-nowrap flex-shrink-0 ${diff < 0 ? 'bg-amber-500/10 text-amber-500' : 'bg-green-500/10 text-green-500'}`}>
                                                 {diff < 0 ? 'Houve Retirada' : 'Caixa Batido'}
                                             </span>
                                         </div>
                                         <div className="grid grid-cols-2 gap-3 lg:gap-4 pt-2 border-t border-white/5">
                                             <div>
-                                                <p className="text-[7px] lg:text-[8px] text-slate-500 uppercase mb-1">Ficou na Gaveta</p>
-                                                <p className="text-xs lg:text-sm text-white tabular-nums font-black italic break-all">
+                                                <p className="text-xs lg:text-xs text-slate-500 uppercase mb-1">Ficou na Gaveta</p>
+                                                <p className="text-xs lg:text-sm text-white tabular-nums font-semibold break-all">
                                                     R$ {Number(s.final_value).toFixed(2)}
                                                 </p>
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-[7px] lg:text-[8px] text-slate-500 uppercase mb-1">Valor Retirado</p>
-                                                <p className={`text-xs lg:text-sm tabular-nums font-black italic break-all ${diff < 0 ? 'text-amber-500' : 'text-slate-400'}`}>
+                                                <p className="text-xs lg:text-xs text-slate-500 uppercase mb-1">Valor Retirado</p>
+                                                <p className={`text-xs lg:text-sm tabular-nums font-semibold break-all ${diff < 0 ? 'text-amber-500' : 'text-slate-400'}`}>
                                                     R$ {diff < 0 ? Math.abs(diff).toFixed(2) : '0.00'}
                                                 </p>
                                             </div>
@@ -243,15 +243,15 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
                 </div>
             ) : (
                 /* 🔥 PAINEL ATIVO - RESPONSIVO */
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-8 italic font-black">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-8 font-semibold">
                     <div className="lg:col-span-2 space-y-4 lg:space-y-6">
                         {/* 🔥 SALDO PRINCIPAL */}
-                        <div className="bg-green-500/10 border border-green-500/20 rounded-2xl lg:rounded-[3rem] p-6 sm:p-8 lg:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xl">
+                        <div className="bg-green-500/10 border border-green-500/20 rounded-2xl lg:rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xl">
                             <div className="flex-1 min-w-0">
-                                <p className="text-[9px] lg:text-[10px] text-green-500 uppercase mb-2 italic font-black leading-none">
+                                <p className="text-xs lg:text-xs text-green-500 mb-2 font-semibold leading-none">
                                     Saldo Atual na Gaveta (Dinheiro)
                                 </p>
-                                <h3 className="text-3xl sm:text-4xl lg:text-6xl text-white tracking-tighter italic tabular-nums leading-none font-black break-all">
+                                <h3 className="text-3xl sm:text-4xl lg:text-6xl text-white tracking-tight tabular-nums leading-none font-semibold break-all">
                                     R$ {dayStats.totalExpected.toFixed(2)}
                                 </h3>
                             </div>
@@ -259,27 +259,27 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
                         </div>
 
                         {/* 🔥 GRID DE VALORES - SUPER RESPONSIVO */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4 uppercase text-[9px] lg:text-[10px] italic font-black leading-none">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4 text-xs lg:text-xs font-semibold leading-none">
                             <div className="bg-white/[0.03] p-3 lg:p-5 rounded-2xl lg:rounded-3xl border border-white/5">
-                                <span className="text-slate-500 block mb-1.5 lg:mb-2 font-black text-[8px] lg:text-[10px]">Troco</span>
+                                <span className="text-slate-500 block mb-1.5 lg:mb-2 font-semibold text-xs lg:text-xs">Troco</span>
                                 <span className="text-white text-sm lg:text-lg tabular-nums block break-all">
                                     R$ {Number(currentSession.initial_value).toFixed(2)}
                                 </span>
                             </div>
                             <div className="bg-green-500/5 p-3 lg:p-5 rounded-2xl lg:rounded-3xl border border-green-500/10">
-                                <span className="text-green-500 block mb-1.5 lg:mb-2 font-black text-[8px] lg:text-[10px]">Dinheiro</span>
+                                <span className="text-green-500 block mb-1.5 lg:mb-2 font-semibold text-xs lg:text-xs">Dinheiro</span>
                                 <span className="text-white text-sm lg:text-lg tabular-nums block break-all">
                                     + R$ {dayStats.moneySales.toFixed(2)}
                                 </span>
                             </div>
                             <div className="bg-blue-500/5 p-3 lg:p-5 rounded-2xl lg:rounded-3xl border border-blue-500/10">
-                                <span className="text-blue-500 block mb-1.5 lg:mb-2 font-black text-[8px] lg:text-[10px]">PIX</span>
+                                <span className="text-blue-500 block mb-1.5 lg:mb-2 font-semibold text-xs lg:text-xs">PIX</span>
                                 <span className="text-white text-sm lg:text-lg tabular-nums block break-all">
                                     R$ {dayStats.pixSales.toFixed(2)}
                                 </span>
                             </div>
                             <div className="bg-purple-500/5 p-3 lg:p-5 rounded-2xl lg:rounded-3xl border border-purple-500/10">
-                                <span className="text-purple-500 block mb-1.5 lg:mb-2 font-black text-[8px] lg:text-[10px] leading-tight">
+                                <span className="text-purple-500 block mb-1.5 lg:mb-2 font-semibold text-xs lg:text-xs leading-tight">
                                     Cartão / Combo
                                 </span>
                                 <span className="text-white text-sm lg:text-lg tabular-nums block break-all">
@@ -289,22 +289,22 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
                         </div>
 
                         {/* 🔥 ALERTA DE CONFERÊNCIA */}
-                        <div className="bg-amber-500/5 border border-amber-500/10 p-4 lg:p-6 rounded-2xl lg:rounded-3xl flex items-start gap-2 lg:gap-3 font-black italic">
+                        <div className="bg-amber-500/5 border border-amber-500/10 p-4 lg:p-6 rounded-2xl lg:rounded-3xl flex items-start gap-2 lg:gap-3 font-semibold">
                             <AlertCircle size={14} className="text-amber-500 flex-shrink-0 mt-0.5" />
-                            <span className="text-[9px] lg:text-[10px] text-amber-500 uppercase italic font-black leading-tight break-words">
+                            <span className="text-xs lg:text-xs text-amber-500 font-semibold leading-tight break-words">
                                 Conferência: O faturamento total registrado hoje é R$ {(dayStats.moneySales + dayStats.pixSales + dayStats.cardSales + dayStats.packageSales).toFixed(2)}.
                             </span>
                         </div>
                     </div>
 
                     {/* 🔥 PAINEL DE FECHAMENTO - RESPONSIVO */}
-                    <div className="bg-[#0f1115] border border-white/10 rounded-2xl lg:rounded-[3rem] p-6 sm:p-8 lg:p-10 space-y-6 lg:space-y-8 shadow-2xl font-black italic">
-                        <h4 className="text-red-500 uppercase text-[10px] lg:text-xs tracking-widest flex items-center gap-2 italic font-black leading-none">
+                    <div className="bg-zinc-950 border border-white/10 rounded-2xl lg:rounded-3xl p-6 sm:p-8 lg:p-10 space-y-6 lg:space-y-8 shadow-2xl font-semibold">
+                        <h4 className="text-red-500 text-xs lg:text-xs flex items-center gap-2 font-semibold leading-none">
                             <Lock size={14} className="flex-shrink-0" /> Encerrar Dia
                         </h4>
                         
-                        <div className="space-y-3 lg:space-y-4 font-black italic">
-                            <label className="text-[9px] lg:text-[10px] text-slate-500 uppercase pl-2 font-black italic leading-none block">
+                        <div className="space-y-3 lg:space-y-4 font-semibold">
+                            <label className="text-xs lg:text-xs text-slate-500 uppercase pl-2 font-semibold leading-none block">
                                 Total que FICARÁ na Gaveta
                             </label>
                             <div className="bg-black/40 border border-white/5 rounded-xl lg:rounded-2xl p-4 lg:p-6 flex items-center gap-3 lg:gap-4">
@@ -314,10 +314,10 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
                                     value={finalValue}
                                     onChange={(e) => setFinalValue(e.target.value)}
                                     placeholder="0.00"
-                                    className="bg-transparent text-white text-2xl lg:text-3xl outline-none w-full tabular-nums font-black italic min-h-[44px]"
+                                    className="bg-transparent text-white text-2xl lg:text-3xl outline-none w-full tabular-nums font-semibold min-h-[44px]"
                                 />
                             </div>
-                            <p className="text-[8px] lg:text-[9px] text-slate-500 uppercase tracking-tighter px-2 leading-tight break-words">
+                            <p className="text-xs lg:text-xs text-slate-500 uppercase tracking-tight px-2 leading-tight break-words">
                                 A diferença entre o esperado (R$ {dayStats.totalExpected.toFixed(2)}) e este valor será registrada como retirada.
                             </p>
                         </div>
@@ -325,7 +325,7 @@ const CashFlowModule: React.FC<CashFlowProps> = ({ barbershopId, appointments })
                         <button 
                             onClick={handleCloseBox} 
                             disabled={actionLoading} 
-                            className="w-full bg-red-600 text-white py-4 lg:py-6 rounded-xl lg:rounded-2xl uppercase text-[9px] lg:text-[10px] font-black tracking-[0.2em] shadow-xl hover:bg-red-500 transition-all min-h-[48px] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-red-600 text-white py-4 lg:py-6 rounded-xl lg:rounded-2xl text-xs lg:text-xs font-semibold shadow-xl hover:bg-red-500 transition-all min-h-[48px] flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {actionLoading ? <Loader2 className="animate-spin" size={18} /> : "Confirmar e Fechar Caixa"}
                         </button>

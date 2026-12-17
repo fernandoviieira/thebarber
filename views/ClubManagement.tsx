@@ -188,16 +188,16 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
     }
 
     return (
-        <div className="min-h-screen bg-[#0f1115] p-4 sm:p-6 lg:p-8">
+        <div>
 
             {/* ── HEADER ── */}
             <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl lg:text-4xl font-black text-white uppercase tracking-tighter italic flex items-center gap-3">
+                    <h1 className="text-3xl lg:text-4xl font-semibold text-white tracking-tight flex items-center gap-3">
                         <Ticket className="text-amber-500" size={32} />
                         Clube Barber
                     </h1>
-                    <p className="text-xs text-zinc-500 font-black uppercase tracking-[0.3em] mt-1">
+                    <p className="text-xs text-zinc-500 font-semibold uppercase tracking-wide mt-1">
                         Gestão de Recorrência e Fidelidade
                     </p>
                 </div>
@@ -210,7 +210,7 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                             setNewPlan({ name: '', description: '', price: '', limit: '' });
                             setIsPlanModalOpen(true);
                         }}
-                        className="bg-amber-500 hover:bg-amber-600 text-black px-6 py-3 rounded-full font-black uppercase text-xs tracking-widest transition-all shadow-[0_0_20px_rgba(245,158,11,0.2)] flex items-center justify-center gap-2 w-full sm:w-auto"
+                        className="bg-amber-500 hover:bg-amber-600 text-black px-6 py-3 rounded-full font-semibold text-xs transition-all flex items-center justify-center gap-2 w-full sm:w-auto"
                     >
                         <Plus size={18} /> Novo Plano
                     </button>
@@ -221,12 +221,12 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
 
                 {/* MRR */}
-                <div className="bg-zinc-900/50 border border-white/5 p-5 sm:p-6 rounded-[2rem] backdrop-blur-sm">
+                <div className="bg-zinc-900/50 border border-white/5 p-5 sm:p-6 rounded-2xl backdrop-blur-sm">
                     <div className="flex items-center gap-3 text-amber-500 mb-3">
                         <TrendingUp size={20} />
-                        <span className="text-xs font-black uppercase tracking-widest">Receita Mensal (MRR)</span>
+                        <span className="text-xs font-semibold">Receita Mensal (MRR)</span>
                     </div>
-                    <p className="text-3xl sm:text-4xl font-black text-white italic">
+                    <p className="text-3xl sm:text-4xl font-semibold text-white">
                         R$ {subscribers.reduce((acc, sub) => {
                             const planPrice = plans.find(p => p.name === sub.plan?.name)?.price || 0;
                             return acc + (sub.status === 'active' ? planPrice : 0);
@@ -235,23 +235,23 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                 </div>
 
                 {/* Assinantes */}
-                <div className="bg-zinc-900/50 border border-white/5 p-5 sm:p-6 rounded-[2rem] backdrop-blur-sm">
+                <div className="bg-zinc-900/50 border border-white/5 p-5 sm:p-6 rounded-2xl backdrop-blur-sm">
                     <div className="flex items-center gap-3 text-zinc-400 mb-3">
                         <Users size={20} />
-                        <span className="text-xs font-black uppercase tracking-widest">Assinantes Ativos</span>
+                        <span className="text-xs font-semibold">Assinantes Ativos</span>
                     </div>
-                    <p className="text-3xl sm:text-4xl font-black text-white italic">
+                    <p className="text-3xl sm:text-4xl font-semibold text-white">
                         {subscribers.filter(s => s.status === 'active').length}
                     </p>
                 </div>
 
                 {/* Usos no período */}
-                <div className="bg-zinc-900/50 border border-white/5 p-5 sm:p-6 rounded-[2rem] backdrop-blur-sm">
+                <div className="bg-zinc-900/50 border border-white/5 p-5 sm:p-6 rounded-2xl backdrop-blur-sm">
                     <div className="flex items-center gap-3 text-zinc-400 mb-3">
                         <Activity size={20} />
-                        <span className="text-xs font-black uppercase tracking-widest">Usos no Período</span>
+                        <span className="text-xs font-semibold">Usos no Período</span>
                     </div>
-                    <p className="text-3xl sm:text-4xl font-black text-white italic">
+                    <p className="text-3xl sm:text-4xl font-semibold text-white">
                         {subscribers.reduce((acc, sub) => acc + (sub.usage?.length ?? 0), 0)}
                     </p>
                 </div>
@@ -261,13 +261,13 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
             <div className="flex gap-2 mb-8 bg-black/20 p-1.5 rounded-2xl w-full sm:w-fit border border-white/5">
                 <button
                     onClick={() => setActiveTab('plans')}
-                    className={`flex-1 sm:flex-none px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'plans' ? 'bg-amber-500 text-black shadow-lg' : 'text-zinc-500 hover:text-white'}`}
+                    className={`flex-1 sm:flex-none px-8 py-3 rounded-xl text-xs font-semibold uppercase tracking-wide transition-all ${activeTab === 'plans' ? 'bg-amber-500 text-black shadow-lg' : 'text-zinc-500 hover:text-white'}`}
                 >
                     Planos
                 </button>
                 <button
                     onClick={() => setActiveTab('subscribers')}
-                    className={`flex-1 sm:flex-none px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'subscribers' ? 'bg-amber-500 text-black shadow-lg' : 'text-zinc-500 hover:text-white'}`}
+                    className={`flex-1 sm:flex-none px-8 py-3 rounded-xl text-xs font-semibold uppercase tracking-wide transition-all ${activeTab === 'subscribers' ? 'bg-amber-500 text-black shadow-lg' : 'text-zinc-500 hover:text-white'}`}
                 >
                     Membros
                 </button>
@@ -281,7 +281,7 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                     {plans.map(plan => (
                         <div
                             key={plan.id}
-                            className="bg-zinc-900/40 border border-white/5 p-7 sm:p-8 rounded-[2.5rem] relative group hover:border-amber-500/30 transition-all flex flex-col h-full"
+                            className="bg-zinc-900/40 border border-white/5 p-7 sm:p-8 rounded-3xl relative group hover:border-amber-500/30 transition-all flex flex-col h-full"
                         >
                             {/* Botões editar/excluir — sempre visíveis no mobile, hover no desktop */}
                             <div className="absolute top-6 right-6 flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
@@ -308,7 +308,7 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                                 </button>
                             </div>
 
-                            <h3 className="text-xl sm:text-2xl font-black text-white uppercase italic tracking-tighter mb-2 pr-20">
+                            <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight mb-2 pr-20">
                                 {plan.name}
                             </h3>
                             <p className="text-zinc-500 text-xs mb-6 line-clamp-2 uppercase font-medium leading-relaxed">
@@ -316,14 +316,14 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                             </p>
                             <div className="mt-auto">
                                 <div className="mb-5">
-                                    <span className="text-4xl sm:text-5xl font-black text-amber-500 italic">
+                                    <span className="text-4xl sm:text-5xl font-semibold text-amber-500">
                                         R$ {plan.price.toFixed(2)}
                                     </span>
                                     <span className="text-zinc-600 text-sm font-bold ml-2">/mês</span>
                                 </div>
                                 <div className="flex items-center gap-3 text-zinc-300">
                                     <CheckCircle2 size={17} className="text-amber-500 shrink-0" />
-                                    <span className="text-sm font-black uppercase italic tracking-wider">
+                                    <span className="text-sm font-semibold">
                                         {plan.limit_services} serviços mensais
                                     </span>
                                 </div>
@@ -335,7 +335,7 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                     {plans.length === 0 && !loading && (
                         <div className="col-span-full flex flex-col items-center justify-center py-20 text-zinc-600">
                             <Ticket size={48} className="mb-4 opacity-30" />
-                            <p className="text-sm font-black uppercase tracking-widest">Nenhum plano cadastrado</p>
+                            <p className="text-sm font-semibold">Nenhum plano cadastrado</p>
                         </div>
                     )}
                 </div>
@@ -345,12 +345,12 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                 /* ═══════════════════════════════
                    ABA MEMBROS
                 ═══════════════════════════════ */
-                <div className="bg-zinc-900/30 border border-white/5 rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden">
+                <div className="bg-zinc-900/30 border border-white/5 rounded-2xl sm:rounded-3xl overflow-hidden">
 
                     {/* ── MOBILE: cards empilhados ── */}
                     <div className="block sm:hidden divide-y divide-white/5">
                         {subscribers.length === 0 ? (
-                            <div className="p-12 text-center text-zinc-500 uppercase font-black text-xs tracking-widest">
+                            <div className="p-12 text-center text-zinc-500 uppercase font-semibold text-xs tracking-wide">
                                 Nenhum assinante encontrado
                             </div>
                         ) : (
@@ -368,11 +368,11 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                                     <div key={sub.id} className="p-5 flex flex-col gap-3">
                                         {/* Nome + Status */}
                                         <div className="flex items-start justify-between gap-2">
-                                            <p className="font-black uppercase italic text-base text-white leading-tight">
+                                            <p className="font-semibold text-base text-white leading-tight">
                                                 {sub.profiles?.full_name || 'Nome não encontrado'}
                                             </p>
                                             <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full shrink-0 ${sub.status === 'active' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
-                                                <span className="text-[10px] font-black uppercase tracking-tighter">
+                                                <span className="text-xs font-semibold tracking-tight">
                                                     {sub.status === 'active' ? 'Ativo' : 'Inativo'}
                                                 </span>
                                             </div>
@@ -389,7 +389,7 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                                                 {sub.plan?.name || '—'}
                                             </span>
                                             <span>
-                                                <span className={`text-base font-black italic ${usageColor}`}>{usageCount}</span>
+                                                <span className={`text-base font-semibold ${usageColor}`}>{usageCount}</span>
                                                 <span className="text-zinc-600 text-xs font-bold"> / {limit} usos</span>
                                             </span>
                                         </div>
@@ -423,19 +423,19 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                         <table className="w-full text-left text-white">
                             <thead className="bg-white/5">
                                 <tr>
-                                    <th className="p-5 lg:p-6 text-xs font-black uppercase tracking-widest text-zinc-500">Membro</th>
-                                    <th className="p-5 lg:p-6 text-xs font-black uppercase tracking-widest text-zinc-500">Telefone</th>
-                                    <th className="p-5 lg:p-6 text-xs font-black uppercase tracking-widest text-zinc-500">Plano</th>
-                                    <th className="p-5 lg:p-6 text-xs font-black uppercase tracking-widest text-zinc-500 text-center">Usos</th>
-                                    <th className="p-5 lg:p-6 text-xs font-black uppercase tracking-widest text-zinc-500">Último Uso</th>
-                                    <th className="p-5 lg:p-6 text-xs font-black uppercase tracking-widest text-zinc-500">Status</th>
-                                    <th className="p-5 lg:p-6 text-xs font-black uppercase tracking-widest text-zinc-500 text-right">Expira em</th>
+                                    <th className="p-5 lg:p-6 text-xs font-semibold uppercase tracking-wide text-zinc-500">Membro</th>
+                                    <th className="p-5 lg:p-6 text-xs font-semibold uppercase tracking-wide text-zinc-500">Telefone</th>
+                                    <th className="p-5 lg:p-6 text-xs font-semibold uppercase tracking-wide text-zinc-500">Plano</th>
+                                    <th className="p-5 lg:p-6 text-xs font-semibold uppercase tracking-wide text-zinc-500 text-center">Usos</th>
+                                    <th className="p-5 lg:p-6 text-xs font-semibold uppercase tracking-wide text-zinc-500">Último Uso</th>
+                                    <th className="p-5 lg:p-6 text-xs font-semibold uppercase tracking-wide text-zinc-500">Status</th>
+                                    <th className="p-5 lg:p-6 text-xs font-semibold uppercase tracking-wide text-zinc-500 text-right">Expira em</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-white/5">
                                 {subscribers.length === 0 ? (
                                     <tr>
-                                        <td colSpan={7} className="p-12 text-center text-zinc-500 uppercase font-black text-sm tracking-widest">
+                                        <td colSpan={7} className="p-12 text-center text-zinc-500 font-semibold text-sm">
                                             Nenhum assinante encontrado
                                         </td>
                                     </tr>
@@ -453,7 +453,7 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                                         return (
                                             <tr key={sub.id} className="hover:bg-white/5 transition-colors">
                                                 <td className="p-5 lg:p-6">
-                                                    <p className="font-black uppercase italic text-sm lg:text-base text-white">
+                                                    <p className="font-semibold text-sm lg:text-base text-white">
                                                         {sub.profiles?.full_name || 'Nome não encontrado'}
                                                     </p>
                                                 </td>
@@ -466,12 +466,12 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                                                     {sub.plan?.name || '—'}
                                                 </td>
                                                 <td className="p-5 lg:p-6 text-center">
-                                                    <span className={`text-base font-black italic ${usageColor}`}>
+                                                    <span className={`text-base font-semibold ${usageColor}`}>
                                                         {usageCount}
                                                     </span>
                                                     <span className="text-zinc-600 text-xs font-bold"> / {limit}</span>
                                                 </td>
-                                                <td className="p-5 lg:p-6 text-sm font-black text-zinc-400">
+                                                <td className="p-5 lg:p-6 text-sm font-semibold text-zinc-400">
                                                     {lastUsed
                                                         ? new Date(lastUsed).toLocaleDateString('pt-BR')
                                                         : <span className="text-zinc-600">—</span>
@@ -479,12 +479,12 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                                                 </td>
                                                 <td className="p-5 lg:p-6">
                                                     <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full w-fit ${sub.status === 'active' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
-                                                        <span className="text-xs font-black uppercase tracking-tighter">
+                                                        <span className="text-xs font-semibold tracking-tight">
                                                             {sub.status === 'active' ? 'Ativo' : 'Inativo'}
                                                         </span>
                                                     </div>
                                                 </td>
-                                                <td className="p-5 lg:p-6 text-right text-sm font-black text-zinc-400">
+                                                <td className="p-5 lg:p-6 text-right text-sm font-semibold text-zinc-400">
                                                     {sub.current_period_end
                                                         ? new Date(sub.current_period_end).toLocaleDateString('pt-BR')
                                                         : '--/--/----'
@@ -505,10 +505,10 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
             ═══════════════════════════════════════ */}
             {isPlanModalOpen && (
                 <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 z-[100]">
-                    <div className="bg-[#16181d] border border-white/10 rounded-t-[2.5rem] sm:rounded-[3rem] p-7 sm:p-8 w-full sm:max-w-md shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
+                    <div className="bg-zinc-900 border border-white/10 rounded-t-3xl sm:rounded-3xl p-7 sm:p-8 w-full sm:max-w-md shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
 
                         <div className="flex justify-between items-center mb-7">
-                            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase italic tracking-tighter">
+                            <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
                                 {editingPlan ? 'Editar Plano' : 'Novo Plano'}
                             </h2>
                             <button
@@ -521,50 +521,50 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
 
                         <form onSubmit={handleSavePlan} className="space-y-5">
                             <div className="space-y-2">
-                                <label className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-2 italic">
+                                <label className="text-xs font-semibold uppercase tracking-wide text-zinc-500 ml-2">
                                     Nome do Plano
                                 </label>
                                 <input
                                     required
                                     placeholder="EX: VIP GOLD"
-                                    className="w-full bg-black border border-white/5 rounded-2xl p-4 text-white text-sm outline-none focus:border-amber-500 transition-all font-bold placeholder:text-zinc-700"
+                                    className="w-full bg-zinc-950 border border-white/5 rounded-2xl p-4 text-white text-sm outline-none focus:border-amber-500 transition-all font-bold placeholder:text-zinc-700"
                                     value={newPlan.name}
                                     onChange={e => setNewPlan({ ...newPlan, name: e.target.value.toUpperCase() })}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-2 italic">
+                                <label className="text-xs font-semibold uppercase tracking-wide text-zinc-500 ml-2">
                                     Descrição
                                 </label>
                                 <textarea
                                     placeholder="O que o plano oferece?"
-                                    className="w-full bg-black border border-white/5 rounded-2xl p-4 text-white text-sm outline-none focus:border-amber-500 transition-all min-h-[90px] font-medium uppercase placeholder:text-zinc-700 resize-none"
+                                    className="w-full bg-zinc-950 border border-white/5 rounded-2xl p-4 text-white text-sm outline-none focus:border-amber-500 transition-all min-h-[90px] font-medium placeholder:text-zinc-700 resize-none"
                                     value={newPlan.description}
                                     onChange={e => setNewPlan({ ...newPlan, description: e.target.value })}
                                 />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <label className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-2 italic">
+                                    <label className="text-xs font-semibold uppercase tracking-wide text-zinc-500 ml-2">
                                         Preço (R$)
                                     </label>
                                     <input
                                         required
                                         type="number"
                                         step="0.01"
-                                        className="w-full bg-black border border-white/5 rounded-2xl p-4 text-white text-sm outline-none focus:border-amber-500 font-bold"
+                                        className="w-full bg-zinc-950 border border-white/5 rounded-2xl p-4 text-white text-sm outline-none focus:border-amber-500 font-bold"
                                         value={newPlan.price}
                                         onChange={e => setNewPlan({ ...newPlan, price: e.target.value })}
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-xs font-black uppercase tracking-widest text-zinc-500 ml-2 italic">
+                                    <label className="text-xs font-semibold uppercase tracking-wide text-zinc-500 ml-2">
                                         Serviços/mês
                                     </label>
                                     <input
                                         required
                                         type="number"
-                                        className="w-full bg-black border border-white/5 rounded-2xl p-4 text-white text-sm outline-none focus:border-amber-500 font-bold"
+                                        className="w-full bg-zinc-950 border border-white/5 rounded-2xl p-4 text-white text-sm outline-none focus:border-amber-500 font-bold"
                                         value={newPlan.limit}
                                         onChange={e => setNewPlan({ ...newPlan, limit: e.target.value })}
                                     />
@@ -573,7 +573,7 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full bg-amber-500 text-black py-4 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-amber-400 transition-colors flex items-center justify-center gap-2"
+                                className="w-full bg-amber-500 text-black py-4 rounded-2xl font-semibold text-sm hover:bg-amber-400 transition-colors flex items-center justify-center gap-2"
                             >
                                 {loading
                                     ? <Loader2 className="animate-spin" size={18} />

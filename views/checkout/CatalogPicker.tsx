@@ -25,7 +25,7 @@ const CatalogPicker: React.FC<CatalogPickerProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
 
   return (
-    <div className="space-y-4 text-white italic">
+    <div className="space-y-4 text-white">
       <div className="relative">
         <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
         <input
@@ -39,7 +39,7 @@ const CatalogPicker: React.FC<CatalogPickerProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Serviços */}
         <div className="space-y-2">
-          <h4 className="text-[9px] font-black uppercase tracking-widest pl-2 text-amber-500/50">
+          <h4 className="text-xs font-semibold pl-2 text-amber-500/50">
             Serviços
           </h4>
           <div className="space-y-1.5 max-h-[300px] overflow-y-auto custom-scrollbar">
@@ -61,21 +61,21 @@ const CatalogPicker: React.FC<CatalogPickerProps> = ({
                       }`}
                   >
                     <div>
-                      <p className="text-[10px] uppercase font-black italic">{s.name}</p>
+                      <p className="text-xs font-semibold">{s.name}</p>
                       {isSubscriberService && (
-                        <span className="text-[7px] font-black uppercase bg-purple-500/30 px-1 rounded mt-1 inline-block text-purple-300">
+                        <span className="text-xs font-semibold bg-purple-500/30 px-1 rounded mt-1 inline-block text-purple-300">
                           GRÁTIS - ASSINANTE ({activeSubscription.remaining} restantes)
                         </span>
                       )}
                       {isCombo && !isSubscriberService && (
-                        <span className="text-[7px] font-black uppercase bg-black/20 px-1 rounded mt-1 inline-block">
+                        <span className="text-xs font-semibold bg-black/20 px-1 rounded mt-1 inline-block">
                           {Number(activePkg.used_credits) === 0
                             ? "1º Uso do Combo"
                             : "Abatendo do Combo"}
                         </span>
                       )}
                     </div>
-                    <span className={`font-black italic text-[10px] ${isSubscriberService ? 'text-purple-400 line-through' : ''
+                    <span className={`font-semibold text-xs ${isSubscriberService ? 'text-purple-400 line-through' : ''
                       }`}>
                       {isSubscriberService ? 'R$ 0,00' : `R$ ${Number(price).toFixed(2)}`}
                     </span>
@@ -87,7 +87,7 @@ const CatalogPicker: React.FC<CatalogPickerProps> = ({
 
         {/* Produtos */}
         <div className="space-y-2">
-          <h4 className="text-[9px] font-black uppercase tracking-widest pl-2 text-blue-400/50">
+          <h4 className="text-xs font-semibold pl-2 text-blue-400/50">
             Produtos
           </h4>
           <div className="space-y-1.5 max-h-[300px] overflow-y-auto custom-scrollbar">
@@ -100,12 +100,12 @@ const CatalogPicker: React.FC<CatalogPickerProps> = ({
                   className="w-full flex justify-between p-4 bg-blue-500/5 border border-white/5 rounded-2xl hover:bg-blue-600 hover:text-white transition-all text-left"
                 >
                   <div className="flex-1">
-                    <p className="text-[14px] uppercase font-black italic">{p.name}</p>
-                    <p className="text-[10px] uppercase font-black italic">
+                    <p className="text-[14px] font-semibold">{p.name}</p>
+                    <p className="text-xs font-semibold">
                       Estoque: {p.current_stock}
                     </p>
                   </div>
-                  <span className="font-black italic text-[10px]">
+                  <span className="font-semibold text-xs">
                     R$ {Number(p.price_sell).toFixed(2)}
                   </span>
                 </button>

@@ -100,19 +100,19 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
   if (loading) return <div className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-amber-500" /></div>;
 
   return (
-    <div className="space-y-6 md:space-y-8 animate-in fade-in slide-in-from-right-4 duration-500 px-4 md:px-0">
+    <div className="space-y-6 md:space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
       <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-6 border-b border-white/5 pb-6 md:pb-8">
         <div className="space-y-2 md:space-y-3">
-          <h2 className="text-3xl md:text-5xl font-black text-white tracking-tighter uppercase italic leading-none">
+          <h2 className="text-3xl md:text-5xl font-semibold text-white tracking-tight leading-none">
             Almoxarifado <span className="text-amber-500">& Estoque</span>
           </h2>
-          <p className="text-[9px] md:text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] md:tracking-[0.3em]">
+          <p className="text-xs md:text-xs font-bold text-slate-500 uppercase tracking-wide md:tracking-wide">
             Gestão de insumos e produtos para revenda
           </p>
         </div>
         <button 
           onClick={() => setIsModalOpen(true)}
-          className="bg-amber-500 hover:bg-amber-400 text-black px-6 md:px-8 py-3 md:py-4 rounded-xl md:rounded-2xl font-black uppercase text-[10px] md:text-xs tracking-widest flex items-center justify-center gap-2 md:gap-3 transition-all active:scale-95 shadow-lg w-full md:w-auto"
+          className="bg-amber-500 hover:bg-amber-400 text-black px-6 md:px-8 py-3 md:py-4 rounded-xl md:rounded-2xl font-semibold text-xs md:text-xs flex items-center justify-center gap-2 md:gap-3 transition-all active:scale-95 shadow-lg w-full md:w-auto"
         >
           <Plus size={16} strokeWidth={4} className="md:w-[18px] md:h-[18px]" /> Novo Produto
         </button>
@@ -133,25 +133,25 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
         <div className="bg-slate-900/50 border border-white/5 rounded-xl md:rounded-2xl p-4 md:p-5 flex items-center justify-center gap-3 md:gap-4">
            <AlertTriangle className="text-amber-500" size={20} />
            <div className="text-left">
-              <p className="text-xl md:text-2xl font-black text-white leading-none">
+              <p className="text-xl md:text-2xl font-semibold text-white leading-none">
                 {products.filter(p => p.current_stock <= p.min_stock).length}
               </p>
-              <p className="text-[8px] md:text-[9px] font-black text-slate-500 uppercase tracking-widest">Abaixo do Mínimo</p>
+              <p className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide">Abaixo do Mínimo</p>
            </div>
         </div>
       </div>
 
       {/* TABELA DESKTOP */}
-      <div className="hidden md:block bg-slate-900/40 border border-white/5 rounded-[2.5rem] overflow-hidden backdrop-blur-md shadow-2xl">
+      <div className="hidden md:block bg-slate-900/40 border border-white/5 rounded-3xl overflow-hidden backdrop-blur-md shadow-2xl">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-white/5 border-b border-white/5">
-              <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Produto</th>
-              <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Categoria</th>
-              <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Estoque</th>
-              <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Venda</th>
-              <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Comissão</th>
-              <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Ações</th>
+              <th className="px-8 py-6 text-xs font-semibold text-slate-400 uppercase tracking-wide">Produto</th>
+              <th className="px-8 py-6 text-xs font-semibold text-slate-400 uppercase tracking-wide">Categoria</th>
+              <th className="px-8 py-6 text-xs font-semibold text-slate-400 uppercase tracking-wide">Estoque</th>
+              <th className="px-8 py-6 text-xs font-semibold text-slate-400 uppercase tracking-wide">Venda</th>
+              <th className="px-8 py-6 text-xs font-semibold text-slate-400 uppercase tracking-wide">Comissão</th>
+              <th className="px-8 py-6 text-xs font-semibold text-slate-400 uppercase tracking-wide text-right">Ações</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -166,19 +166,19 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   </div>
                 </td>
                 <td className="px-8 py-6">
-                  <span className="text-[10px] font-black bg-white/5 px-3 py-1 rounded-full uppercase text-slate-400 border border-white/5">
+                  <span className="text-xs font-semibold bg-white/5 px-3 py-1 rounded-full uppercase text-slate-400 border border-white/5">
                     {product.category || 'Geral'}
                   </span>
                 </td>
                 <td className="px-8 py-6">
                   <div className="flex items-center gap-3">
-                    <span className={`text-lg font-black tabular-nums ${product.current_stock <= product.min_stock ? 'text-red-500' : 'text-white'}`}>
+                    <span className={`text-lg font-semibold tabular-nums ${product.current_stock <= product.min_stock ? 'text-red-500' : 'text-white'}`}>
                       {product.current_stock}
                     </span>
                     {product.current_stock <= product.min_stock && <AlertTriangle size={14} className="text-red-500 animate-pulse" />}
                   </div>
                 </td>
-                <td className="px-8 py-6 text-amber-400 font-black italic tabular-nums">
+                <td className="px-8 py-6 text-amber-400 font-semibold tabular-nums">
                   R$ {Number(product.price_sell).toFixed(2)}
                 </td>
                 <td className="px-8 py-6">
@@ -211,7 +211,7 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-white font-bold text-base truncate">{product.name}</h3>
-                  <span className="text-[9px] font-black bg-white/5 px-2 py-1 rounded-full uppercase text-slate-400 border border-white/5 inline-block mt-1">
+                  <span className="text-xs font-semibold bg-white/5 px-2 py-1 rounded-full uppercase text-slate-400 border border-white/5 inline-block mt-1">
                     {product.category || 'Geral'}
                   </span>
                 </div>
@@ -229,22 +229,22 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
             {/* Informações do Card */}
             <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/5">
               <div>
-                <p className="text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Estoque</p>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Estoque</p>
                 <div className="flex items-center gap-2">
-                  <span className={`text-lg font-black tabular-nums ${product.current_stock <= product.min_stock ? 'text-red-500' : 'text-white'}`}>
+                  <span className={`text-lg font-semibold tabular-nums ${product.current_stock <= product.min_stock ? 'text-red-500' : 'text-white'}`}>
                     {product.current_stock}
                   </span>
                   {product.current_stock <= product.min_stock && <AlertTriangle size={12} className="text-red-500 animate-pulse" />}
                 </div>
               </div>
               <div>
-                <p className="text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Venda</p>
-                <p className="text-amber-400 font-black italic tabular-nums text-base">
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Venda</p>
+                <p className="text-amber-400 font-semibold tabular-nums text-base">
                   R$ {Number(product.price_sell).toFixed(2)}
                 </p>
               </div>
               <div>
-                <p className="text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Comissão</p>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Comissão</p>
                 <div className="flex items-center gap-1 text-slate-300 font-bold text-base">
                   <Percent size={10} className="text-amber-500" />
                   {product.commission_rate || 0}%
@@ -258,9 +258,9 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
       {/* MODAL NOVO/EDITAR PRODUTO */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
-          <div className="bg-[#121418] border border-white/10 w-full max-w-2xl rounded-3xl md:rounded-[3rem] p-6 md:p-10 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+          <div className="bg-zinc-900 border border-white/10 w-full max-w-2xl rounded-3xl md:rounded-3xl p-6 md:p-10 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-white/5 pb-4 md:pb-6 mb-6 md:mb-8">
-              <h3 className="text-2xl md:text-3xl font-black text-white uppercase italic tracking-tighter">
+              <h3 className="text-2xl md:text-3xl font-semibold text-white tracking-tight">
                 {editingId ? 'Editar' : 'Entrada de'} <span className="text-amber-500">Material</span>
               </h3>
               <button onClick={closeModal} className="text-slate-500 hover:text-white">
@@ -270,7 +270,7 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
             <form onSubmit={handleSaveProduct} className="space-y-5 md:space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                 <div className="space-y-2">
-                  <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">Nome do Item</label>
+                  <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">Nome do Item</label>
                   <input 
                     required 
                     value={newProduct.name} 
@@ -280,7 +280,7 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">Categoria</label>
+                  <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">Categoria</label>
                   <select 
                     value={newProduct.category} 
                     onChange={e => setNewProduct({...newProduct, category: e.target.value})} 
@@ -298,7 +298,7 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
               {/* LINHA DE ESTOQUE */}
               <div className="grid grid-cols-2 gap-4 md:gap-6">
                 <div className="space-y-2">
-                  <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">Qtd. Atual</label>
+                  <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">Qtd. Atual</label>
                   <input 
                     type="number" 
                     required 
@@ -308,7 +308,7 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">Estoque Mín.</label>
+                  <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">Estoque Mín.</label>
                   <input 
                     type="number" 
                     required 
@@ -322,7 +322,7 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
               {/* LINHA DE PREÇOS E COMISSÃO */}
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
                 <div className="space-y-2">
-                  <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">Custo (R$)</label>
+                  <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">Custo (R$)</label>
                   <input 
                     type="number" 
                     step="0.01" 
@@ -333,7 +333,7 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">Venda (R$)</label>
+                  <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">Venda (R$)</label>
                   <input 
                     type="number" 
                     step="0.01" 
@@ -344,7 +344,7 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   />
                 </div>
                 <div className="space-y-2 col-span-2 md:col-span-1">
-                  <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">Comissão (%)</label>
+                  <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">Comissão (%)</label>
                   <input 
                     type="number" 
                     required 
@@ -358,7 +358,7 @@ const InventoryModule = ({ barbershopId }: { barbershopId: string | null }) => {
 
               <button 
                 type="submit" 
-                className="w-full bg-amber-500 hover:bg-amber-400 text-black py-5 md:py-7 rounded-2xl md:rounded-[2rem] font-black uppercase text-xs md:text-sm tracking-[0.2em] md:tracking-[0.3em] transition-all shadow-xl active:scale-95"
+                className="w-full bg-amber-500 hover:bg-amber-400 text-black py-5 md:py-7 rounded-2xl md:rounded-2xl font-semibold text-xs md:text-sm md:tracking-wide transition-all shadow-xl active:scale-95"
               >
                 {editingId ? 'Salvar Alterações' : 'Salvar no Inventário'}
               </button>

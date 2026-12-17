@@ -33,14 +33,14 @@ const CartList: React.FC<CartListProps> = ({
           return (
             <div
               key={item.id}
-              className={`flex items-center justify-between p-4 bg-white/[0.02] rounded-2xl border font-bold italic
+              className={`flex items-center justify-between p-4 bg-white/[0.02] rounded-2xl border font-bold 
                 ${showSubscriberTag ? 'border-purple-500/30' : 'border-white/5'}`}
             >
               <div className="flex-1 mr-2 truncate">
-                <p className="text-[10px] font-black uppercase text-white truncate italic">
+                <p className="text-xs font-semibold text-white truncate">
                   {item.name}
                 </p>
-                <p className={`text-[9px] font-black ${showSubscriberTag ? 'text-purple-400' : (showComboTag ? 'text-green-500' : 'text-amber-500')
+                <p className={`text-xs font-semibold ${showSubscriberTag ? 'text-purple-400' : (showComboTag ? 'text-green-500' : 'text-amber-500')
                   }`}>
                   {showSubscriberTag
                     ? 'GRÁTIS - ASSINANTE'
@@ -58,7 +58,7 @@ const CartList: React.FC<CartListProps> = ({
                   >
                     <Minus size={12} />
                   </button>
-                  <span className="text-xs font-black text-white">{item.quantity}</span>
+                  <span className="text-xs font-semibold text-white">{item.quantity}</span>
                   <button
                     onClick={() => handleUpdateQuantity(item.originalId, 1)}
                     className="text-slate-500 hover:text-amber-500"
@@ -84,16 +84,16 @@ const CartList: React.FC<CartListProps> = ({
         <div className="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <Award size={16} className="text-purple-400" />
-            <span className="text-[9px] font-black text-purple-400 uppercase">
+            <span className="text-xs font-semibold text-purple-400">
               Assinante Ativo - {activeSubscription.planName}
             </span>
           </div>
-          <div className="flex justify-between text-[8px] text-slate-400">
+          <div className="flex justify-between text-xs text-slate-400">
             <span>Usos no mês: {activeSubscription.usedCount}</span>
             <span>Restantes: {activeSubscription.remaining}</span>
           </div>
           {activeSubscription.remaining === 0 && (
-            <p className="text-[8px] text-red-400 mt-2 text-center">
+            <p className="text-xs text-red-400 mt-2 text-center">
               ⚠️ Limite de usos atingido! Serviços serão cobrados normalmente.
             </p>
           )}

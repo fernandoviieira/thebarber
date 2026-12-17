@@ -26,7 +26,7 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
   onClose,
 }) => (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
-      <div className={compact ? "bg-gradient-to-br from-[#111827] to-[#0b1020] border border-white/15 w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center" : "bg-gradient-to-br from-[#111827] to-[#0b1020] border border-white/15 w-full max-w-sm rounded-[3rem] p-10 shadow-2xl text-center"}>
+      <div className={compact ? "bg-gradient-to-br from-zinc-900 to-zinc-950 border border-white/15 w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center" : "bg-gradient-to-br from-zinc-900 to-zinc-950 border border-white/15 w-full max-w-sm rounded-3xl p-10 shadow-2xl text-center"}>
         <div className={compact ? "flex justify-center mb-4" : "flex justify-center mb-6"}>
           <div className={`${compact ? 'p-4' : 'p-5'} rounded-full
             ${appointment.status === 'finalizado'
@@ -45,11 +45,11 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
           </div>
         </div>
 
-        <h4 className={compact ? "text-xl font-black text-white uppercase italic mb-1" : "text-2xl font-black text-white uppercase italic mb-2"}>{appointment.customerName}</h4>
-        <p className={compact ? "text-slate-200/70 text-[9px] font-black uppercase tracking-wider mb-2" : "text-slate-200/70 text-[10px] font-black uppercase tracking-[0.2em] mb-2"}>
+        <h4 className={compact ? "text-xl font-semibold text-white mb-1" : "text-2xl font-semibold text-white mb-2"}>{appointment.customerName}</h4>
+        <p className={compact ? "text-slate-200/70 text-xs font-semibold mb-2" : "text-slate-200/70 text-xs font-semibold mb-2"}>
           {appointment.service}
         </p>
-        <p className={compact ? "text-slate-200/70 text-[9px] mb-6" : "text-slate-200/70 text-[9px] mb-8"}>
+        <p className={compact ? "text-slate-200/70 text-xs mb-6" : "text-slate-200/70 text-xs mb-8"}>
           {appointment.time} - {minutesToTime(timeToMinutes(appointment.time) + durationMinutes)} ({durationMinutes}min)
         </p>
 
@@ -57,7 +57,7 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
           <div className={compact ? "bg-purple-500/15 border border-purple-400/25 py-3 px-4 rounded-2xl mb-4" : "bg-purple-500/15 border border-purple-400/25 py-4 px-4 rounded-2xl mb-6"}>
             <div className={compact ? "flex items-center gap-2" : "flex items-center gap-2 justify-center"}>
               <Crown size={compact ? 16 : 18} className="text-purple-400" />
-              <span className={compact ? "text-[9px] font-black text-purple-300 uppercase" : "text-[10px] font-black text-purple-300 uppercase"}>
+              <span className={compact ? "text-xs font-semibold text-purple-300" : "text-xs font-semibold text-purple-300"}>
                 Pagamento via Plano
               </span>
             </div>
@@ -71,8 +71,8 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
                 <ShieldCheck size={compact ? 16 : 20} className="text-white" />
               </div>
               <div className="text-left">
-                <p className={compact ? "text-white text-[11px] font-black uppercase italic leading-none" : "text-white text-[12px] font-black uppercase italic leading-none"}>Pagamento Confirmado</p>
-                <p className={compact ? "text-emerald-100/70 text-[8px] mt-1 font-mono uppercase tracking-wider" : "text-emerald-100/70 text-[9px] mt-1 font-mono uppercase tracking-wider"}>
+                <p className={compact ? "text-white text-xs font-semibold leading-none" : "text-white text-[12px] font-semibold leading-none"}>Pagamento Confirmado</p>
+                <p className={compact ? "text-emerald-100/70 text-xs mt-1 font-mono" : "text-emerald-100/70 text-xs mt-1 font-mono"}>
                   ID: {appointment.venda_id || 'N/A'}
                 </p>
               </div>
@@ -82,7 +82,7 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
           <>
             <button
               onClick={onFinalize}
-              className={compact ? "w-full bg-gradient-to-r from-green-400 to-green-500 hover:from-green-500 hover:to-green-600 text-black py-3 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 transition-all mb-3 active:scale-95" : "w-full bg-gradient-to-r from-green-400 to-green-500 hover:from-green-500 hover:to-green-600 text-black py-4 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 transition-all mb-4"}
+              className={compact ? "w-full bg-gradient-to-r from-green-400 to-green-500 hover:from-green-500 hover:to-green-600 text-black py-3 rounded-2xl font-semibold text-xs flex items-center justify-center gap-2 transition-all mb-3 active:scale-95" : "w-full bg-gradient-to-r from-green-400 to-green-500 hover:from-green-500 hover:to-green-600 text-black py-4 rounded-2xl font-semibold text-xs flex items-center justify-center gap-2 transition-all mb-4"}
             >
               <CheckCircle2 size={compact ? 14 : 16} /> Finalizar Atendimento
             </button>
@@ -92,7 +92,7 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
                 href={`https://wa.me/55${appointment.customerPhone.replace(/\D/g, '')}?text=Olá ${appointment.customerName}, confirmando seu horário na Barbearia para o dia ${format(parseISO(appointment.date), 'dd/MM')} às ${appointment.time}.`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={compact ? "w-full bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] py-3 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 transition-all border border-[#25D366]/35 mb-3 active:scale-95" : "w-full bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] py-4 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 transition-all border border-[#25D366]/35 mb-4"}
+                className={compact ? "w-full bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] py-3 rounded-2xl font-semibold text-xs flex items-center justify-center gap-2 transition-all border border-[#25D366]/35 mb-3 active:scale-95" : "w-full bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] py-4 rounded-2xl font-semibold text-xs flex items-center justify-center gap-2 transition-all border border-[#25D366]/35 mb-4"}
               >
                 <Phone size={14} /> Enviar Lembrete WhatsApp
               </a>
@@ -103,7 +103,7 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
         <div className={compact ? "grid grid-cols-2 gap-3" : "grid grid-cols-2 gap-4"}>
           <button
             onClick={onClose}
-            className={compact ? "bg-white/8 text-white py-3 rounded-2xl font-black uppercase text-[9px] hover:bg-white/12 transition-all active:scale-95 border border-white/12" : "bg-white/8 text-white py-4 rounded-2xl font-black uppercase text-[10px] hover:bg-white/12 transition-all border border-white/12"}
+            className={compact ? "bg-white/8 text-white py-3 rounded-2xl font-semibold text-xs hover:bg-white/12 transition-all active:scale-95 border border-white/12" : "bg-white/8 text-white py-4 rounded-2xl font-semibold text-xs hover:bg-white/12 transition-all border border-white/12"}
           >
             Fechar
           </button>
@@ -111,7 +111,7 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
           {appointment.status !== 'finalizado' && (
             <button
               onClick={onDelete}
-              className={compact ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white py-3 rounded-2xl font-black uppercase text-[9px] transition-all active:scale-95" : "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white py-4 rounded-2xl font-black uppercase text-[10px] transition-all"}
+              className={compact ? "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white py-3 rounded-2xl font-semibold text-xs transition-all active:scale-95" : "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white py-4 rounded-2xl font-semibold text-xs transition-all"}
             >
               Excluir
             </button>

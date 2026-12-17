@@ -997,6 +997,17 @@ export type Database = {
           time: string
         }[]
       }
+      get_shop_barbers: {
+        Args: { p_barbershop_id: string }
+        Returns: {
+          id: string
+          name: string
+          photo: string
+          rating: number
+          specialties: string[]
+          work_days: Json
+        }[]
+      }
       is_admin_of: {
         Args: { p_barbershop: string; p_user: string }
         Returns: boolean

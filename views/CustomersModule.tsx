@@ -214,19 +214,19 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
   const birthdayCustomers = customers.filter(c => isBirthdayToday(c.birth_date));
 
   return (
-    <div className="space-y-6 md:space-y-8 animate-in fade-in slide-in-from-right-4 duration-500 px-4 md:px-0">
+    <div className="space-y-6 md:space-y-8 animate-in fade-in slide-in-from-right-4 duration-500">
       <header className="flex flex-col md:flex-row md:justify-between md:items-end gap-6 border-b border-white/5 pb-6 md:pb-8">
         <div className="space-y-2 md:space-y-3">
-          <h2 className="text-3xl md:text-5xl font-black text-white italic uppercase leading-none tracking-tighter">
+          <h2 className="text-3xl md:text-5xl font-semibold text-white leading-none tracking-tight">
             Gestão de <span className="text-amber-500">Clientes</span>
           </h2>
-          <p className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] md:tracking-widest">
+          <p className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide md:tracking-wide">
             Fidelização e controle de pacotes mensais
           </p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="bg-amber-500 hover:bg-amber-400 text-black px-6 md:px-8 py-3 md:py-4 rounded-xl md:rounded-2xl font-black uppercase text-[10px] md:text-xs tracking-widest flex items-center justify-center gap-2 md:gap-3 transition-all shadow-lg active:scale-95 w-full md:w-auto"
+          className="bg-amber-500 hover:bg-amber-400 text-black px-6 md:px-8 py-3 md:py-4 rounded-xl md:rounded-2xl font-semibold text-xs md:text-xs flex items-center justify-center gap-2 md:gap-3 transition-all shadow-lg active:scale-95 w-full md:w-auto"
         >
           <Plus size={16} strokeWidth={4} className="md:w-[18px] md:h-[18px]" /> Novo Cliente
         </button>
@@ -237,7 +237,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
         <div className="bg-gradient-to-r from-pink-500/20 via-purple-500/20 to-amber-500/20 border border-pink-500/30 rounded-2xl md:rounded-3xl p-5 md:p-6 animate-pulse">
           <div className="flex items-center gap-3 mb-4">
             <Cake className="text-pink-500" size={24} />
-            <h3 className="text-lg md:text-xl font-black text-white uppercase italic">
+            <h3 className="text-lg md:text-xl font-semibold text-white">
               🎉 Aniversariantes do Dia!
             </h3>
           </div>
@@ -250,7 +250,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                 </div>
                 <button
                   onClick={() => sendBirthdayMessage(customer.name, customer.phone)}
-                  className="bg-green-500 hover:bg-green-400 active:bg-green-400 text-white px-4 py-2 rounded-xl font-black text-xs uppercase flex items-center gap-2 transition-all active:scale-95"
+                  className="bg-green-500 hover:bg-green-400 active:bg-green-400 text-white px-4 py-2 rounded-xl font-semibold text-xs flex items-center gap-2 transition-all active:scale-95"
                 >
                   <MessageCircle size={16} /> Enviar Parabéns
                 </button>
@@ -308,20 +308,20 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   {isBirthdayToday(c.birth_date) && (
                     <button
                       onClick={() => sendBirthdayMessage(c.name, c.phone)}
-                      className="bg-pink-500/10 text-pink-500 hover:bg-pink-500 hover:text-white active:bg-pink-500 active:text-white px-2 py-0.5 rounded-full text-[7px] md:text-[8px] font-black uppercase border border-pink-500/20 transition-all flex items-center gap-1 whitespace-nowrap animate-bounce"
+                      className="bg-pink-500/10 text-pink-500 hover:bg-pink-500 hover:text-white active:bg-pink-500 active:text-white px-2 py-0.5 rounded-full text-xs md:text-xs font-semibold border border-pink-500/20 transition-all flex items-center gap-1 whitespace-nowrap animate-bounce"
                       title="Enviar mensagem de aniversário"
                     >
                       <Cake size={8} className="md:w-[9px] md:h-[9px]" /> Aniversário
                     </button>
                   )}
                   {c.customer_packages?.some((p: any) => p.used_credits < p.total_credits) ? (
-                    <div className="bg-green-500/10 text-green-500 px-2 py-0.5 rounded-full text-[7px] md:text-[8px] font-black uppercase border border-green-500/20 whitespace-nowrap">
+                    <div className="bg-green-500/10 text-green-500 px-2 py-0.5 rounded-full text-xs md:text-xs font-semibold border border-green-500/20 whitespace-nowrap">
                       Pacote Ativo
                     </div>
                   ) : (
                     <button
                       onClick={() => { setTargetCustomer(c); setIsAddPackageModalOpen(true); }}
-                      className="bg-amber-500/10 text-amber-500 hover:bg-amber-500 hover:text-black active:bg-amber-500 active:text-black px-2 py-0.5 rounded-full text-[7px] md:text-[8px] font-black uppercase border border-amber-500/20 transition-all flex items-center gap-1 whitespace-nowrap"
+                      className="bg-amber-500/10 text-amber-500 hover:bg-amber-500 hover:text-black active:bg-amber-500 active:text-black px-2 py-0.5 rounded-full text-xs md:text-xs font-semibold border border-amber-500/20 transition-all flex items-center gap-1 whitespace-nowrap"
                     >
                       <PackagePlus size={8} className="md:w-[9px] md:h-[9px]" /> Novo Pacote
                     </button>
@@ -330,17 +330,17 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
               </div>
 
               <div className="flex-1">
-                <h4 className="text-base md:text-lg font-black text-white uppercase italic tracking-tighter mb-1 break-words">
+                <h4 className="text-base md:text-lg font-semibold text-white tracking-tight mb-1 break-words">
                   {c.name}
                 </h4>
                 <div className="mb-3 md:mb-4 space-y-0.5">
-                  <p className="text-slate-500 text-[10px] md:text-[11px] font-bold flex items-center gap-1.5">
+                  <p className="text-slate-500 text-xs md:text-xs font-bold flex items-center gap-1.5">
                     <Phone size={10} className="text-amber-500 shrink-0 md:w-[11px] md:h-[11px]" />
                     <span className="break-all">{c.phone}</span>
                   </p>
 
                   {c.birth_date && (
-                    <p className="text-amber-500/80 text-[9px] font-black uppercase italic flex items-center gap-1.5">
+                    <p className="text-amber-500/80 text-xs font-semibold flex items-center gap-1.5">
                       <span className={isBirthdayToday(c.birth_date) ? "animate-bounce" : ""}>🎂</span>
                       <span>Aniversário: {new Date(c.birth_date + 'T00:00:00').toLocaleDateString('pt-BR')}</span>
                     </p>
@@ -351,7 +351,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   {c.customer_packages?.map((pkg: any) => (
                     <div key={pkg.id} className="bg-black/30 rounded-xl md:rounded-2xl p-3 md:p-3.5 border border-white/5 space-y-2 md:space-y-2.5 shadow-inner">
                       <div className="flex justify-between items-center gap-2">
-                        <p className="text-[8px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest truncate flex-1">
+                        <p className="text-xs md:text-xs font-semibold text-slate-400 uppercase tracking-wide truncate flex-1">
                           {pkg.package_name}
                         </p>
                         <div className="flex gap-1.5 shrink-0">
@@ -376,13 +376,13 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                             key={i}
                             className={`h-2 md:h-2.5 flex-1 min-w-[16px] md:min-w-[18px] rounded-full ${i < pkg.used_credits
                               ? 'bg-slate-800'
-                              : 'bg-gradient-to-r from-amber-400 to-amber-600 shadow-[0_0_10px_rgba(245,158,11,0.2)]'
+                              : 'bg-gradient-to-r from-amber-400 to-amber-600'
                               }`}
                           />
                         ))}
                       </div>
                       <div className="flex justify-between items-center px-0.5">
-                        <span className="text-[7px] md:text-[8px] font-black text-amber-500/50 uppercase italic">
+                        <span className="text-xs md:text-xs font-semibold text-amber-500/50">
                           Restam {pkg.total_credits - pkg.used_credits}
                         </span>
                       </div>
@@ -392,11 +392,11 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                             type="number"
                             value={tempCredits}
                             onChange={(e) => setTempCredits(Number(e.target.value))}
-                            className="bg-transparent text-amber-500 font-black text-[10px] w-10 outline-none px-1.5"
+                            className="bg-transparent text-amber-500 font-semibold text-xs w-10 outline-none px-1.5"
                           />
                           <button
                             onClick={() => handleUpdateCredits(pkg.id)}
-                            className="bg-amber-500 hover:bg-amber-400 active:bg-amber-400 text-black px-2.5 py-0.5 rounded-lg text-[7px] font-black uppercase transition-all active:scale-95"
+                            className="bg-amber-500 hover:bg-amber-400 active:bg-amber-400 text-black px-2.5 py-0.5 rounded-lg text-xs font-semibold transition-all active:scale-95"
                           >
                             Salvar
                           </button>
@@ -414,9 +414,9 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
       {/* MODAL PARA EDITAR CLIENTE */}
       {isEditModalOpen && editingCustomer && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
-          <div className="bg-[#121418] border border-white/10 w-full max-w-xl rounded-3xl md:rounded-[3rem] p-6 md:p-10 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+          <div className="bg-zinc-900 border border-white/10 w-full max-w-xl rounded-3xl md:rounded-3xl p-6 md:p-10 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-white/5 pb-4 md:pb-6 mb-6 md:mb-8">
-              <h3 className="text-2xl md:text-3xl font-black text-white uppercase italic tracking-tighter">
+              <h3 className="text-2xl md:text-3xl font-semibold text-white tracking-tight">
                 Editar <span className="text-blue-500">Cliente</span>
               </h3>
               <button
@@ -432,7 +432,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
             <form onSubmit={handleUpdateCustomer} className="space-y-5 md:space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black text-slate-500 uppercase ml-2">Nome Completo</label>
+                  <label className="text-xs font-semibold text-slate-500 uppercase ml-2">Nome Completo</label>
                   <input
                     required
                     placeholder="Ex: João Silva"
@@ -442,7 +442,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black text-slate-500 uppercase ml-2">WhatsApp</label>
+                  <label className="text-xs font-semibold text-slate-500 uppercase ml-2">WhatsApp</label>
                   <input
                     required
                     type="tel"
@@ -454,7 +454,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   />
                 </div>
                 <div className="space-y-1 md:col-span-2">
-                  <label className="text-[9px] font-black text-blue-500 uppercase ml-2 italic">Data de Aniversário (Opcional)</label>
+                  <label className="text-xs font-semibold text-blue-500 ml-2">Data de Aniversário (Opcional)</label>
                   <input
                     type="date"
                     value={editingCustomer.birth_date || ''}
@@ -465,7 +465,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
               </div>
               <button
                 type="submit"
-                className="w-full bg-blue-500 hover:bg-blue-400 active:bg-blue-400 text-white py-5 md:py-6 rounded-2xl md:rounded-[2rem] font-black uppercase text-[10px] md:text-xs tracking-[0.2em] md:tracking-widest transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2"
+                className="w-full bg-blue-500 hover:bg-blue-400 active:bg-blue-400 text-white py-5 md:py-6 rounded-2xl md:rounded-2xl font-semibold text-xs md:text-xs md:tracking-wide transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2"
               >
                 <Save size={18} className="md:w-5 md:h-5" /> Salvar Alterações
               </button>
@@ -477,9 +477,9 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
       {/* MODAL PARA ADICIONAR PACOTE A CLIENTE EXISTENTE */}
       {isAddPackageModalOpen && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
-          <div className="bg-[#121418] border border-white/10 w-full max-w-lg rounded-3xl md:rounded-[3rem] p-6 md:p-10 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+          <div className="bg-zinc-900 border border-white/10 w-full max-w-lg rounded-3xl md:rounded-3xl p-6 md:p-10 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-white/5 pb-4 md:pb-6 mb-6 md:mb-8">
-              <h3 className="text-2xl md:text-3xl font-black text-white uppercase italic tracking-tighter">
+              <h3 className="text-2xl md:text-3xl font-semibold text-white tracking-tight">
                 Vender <span className="text-amber-500">Pacote</span>
               </h3>
               <button
@@ -489,12 +489,12 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                 <X size={24} className="md:w-8 md:h-8" />
               </button>
             </div>
-            <p className="text-[10px] md:text-xs font-bold text-slate-500 mb-5 md:mb-6 uppercase tracking-widest text-center">
+            <p className="text-xs md:text-xs font-bold text-slate-500 mb-5 md:mb-6 uppercase tracking-wide text-center">
               Cliente: <span className="text-white">{targetCustomer?.name}</span>
             </p>
             <form onSubmit={handleAddPackage} className="space-y-5 md:space-y-6">
               <div className="space-y-2">
-                <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">
+                <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">
                   Nome do Pacote
                 </label>
                 <input
@@ -507,7 +507,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
               </div>
               <div className="grid grid-cols-2 gap-4 md:gap-6">
                 <div className="space-y-2">
-                  <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">
+                  <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">
                     Quantidade
                   </label>
                   <input
@@ -518,7 +518,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-4">
+                  <label className="text-xs md:text-xs font-semibold text-slate-500 uppercase tracking-wide ml-4">
                     Valor (R$)
                   </label>
                   <input
@@ -531,7 +531,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
               </div>
               <button
                 type="submit"
-                className="w-full bg-amber-500 hover:bg-amber-400 active:bg-amber-400 text-black py-5 md:py-7 rounded-2xl md:rounded-[2rem] font-black uppercase text-xs md:text-sm tracking-[0.2em] md:tracking-widest transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2 md:gap-3"
+                className="w-full bg-amber-500 hover:bg-amber-400 active:bg-amber-400 text-black py-5 md:py-7 rounded-2xl md:rounded-2xl font-semibold text-xs md:text-sm md:tracking-wide transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2 md:gap-3"
               >
                 <CheckCircle2 size={18} className="md:w-5 md:h-5" /> Ativar Pacote
               </button>
@@ -543,9 +543,9 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
       {/* MODAL NOVO CLIENTE */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
-          <div className="bg-[#121418] border border-white/10 w-full max-w-xl rounded-3xl md:rounded-[3rem] p-6 md:p-10 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+          <div className="bg-zinc-900 border border-white/10 w-full max-w-xl rounded-3xl md:rounded-3xl p-6 md:p-10 shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b border-white/5 pb-4 md:pb-6 mb-6 md:mb-8">
-              <h3 className="text-2xl md:text-3xl font-black text-white uppercase italic tracking-tighter">
+              <h3 className="text-2xl md:text-3xl font-semibold text-white tracking-tight">
                 Novo <span className="text-amber-500">Cliente</span>
               </h3>
               <button
@@ -558,7 +558,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
             <form onSubmit={handleCreateCustomer} className="space-y-5 md:space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black text-slate-500 uppercase ml-2">Nome Completo</label>
+                  <label className="text-xs font-semibold text-slate-500 uppercase ml-2">Nome Completo</label>
                   <input
                     required
                     placeholder="Ex: João Silva"
@@ -568,7 +568,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[9px] font-black text-slate-500 uppercase ml-2">WhatsApp</label>
+                  <label className="text-xs font-semibold text-slate-500 uppercase ml-2">WhatsApp</label>
                   <input
                     required
                     type="tel" 
@@ -580,7 +580,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                   />
                 </div>
                 <div className="space-y-1 md:col-span-2">
-                  <label className="text-[9px] font-black text-amber-500 uppercase ml-2 italic">Data de Aniversário (Opcional)</label>
+                  <label className="text-xs font-semibold text-amber-500 ml-2">Data de Aniversário (Opcional)</label>
                   <input
                     type="date"
                     value={newCustomer.birth_date}
@@ -590,7 +590,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
                 </div>
               </div>
               <div className="flex items-center gap-4 bg-white/5 p-5 md:p-6 rounded-2xl md:rounded-3xl">
-                <label className="text-xs md:text-sm font-black text-white uppercase italic flex-1">
+                <label className="text-xs md:text-sm font-semibold text-white flex-1">
                   Adicionar pacote agora?
                 </label>
                 <input
@@ -628,7 +628,7 @@ const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {
               )}
               <button
                 type="submit"
-                className="w-full bg-amber-500 hover:bg-amber-400 active:bg-amber-400 text-black py-5 md:py-6 rounded-2xl md:rounded-[2rem] font-black uppercase text-[10px] md:text-xs tracking-[0.2em] md:tracking-widest transition-all shadow-xl active:scale-95"
+                className="w-full bg-amber-500 hover:bg-amber-400 active:bg-amber-400 text-black py-5 md:py-6 rounded-2xl md:rounded-2xl font-semibold text-xs md:text-xs md:tracking-wide transition-all shadow-xl active:scale-95"
               >
                 Cadastrar Cliente
               </button>
