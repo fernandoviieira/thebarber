@@ -3,22 +3,17 @@ import '../index.css';
 import { supabase } from '@/lib/supabase';
 import {
   Plus,
-  X,
   User,
   Clock,
   Loader2,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
-  CheckCircle2,
   ShieldCheck,
   Calendar as CalendarIcon,
-  AlertCircle,
-  Phone,
-  Search,
   XCircle,
   Navigation,
-  Crown // ✅ NOVO: Ícone para assinantes
+  Crown
 } from 'lucide-react';
 import {
   addDays,
@@ -26,57 +21,21 @@ import {
   format,
   addWeeks,
   subWeeks,
-  subDays,
-  parseISO
+  subDays
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-
-type ViewMode = 'day' | 'week';
-
-type Barber = {
-  id?: string;
-  name: string;
-};
-
-type Customer = {
-  id?: string;
-  name: string;
-  phone: string;
-};
-
-type Service = {
-  id: string;
-  name: string;
-  price: number | string;
-  duration: number | string;
-};
-
-type AppointmentStatus = 'confirmado' | 'finalizado' | 'cancelado' | string;
-
-type Appointment = {
-  id: string;
-  customerName: string;
-  barber: string;
-  time: string;
-  service: string;
-  price?: number;
-  date: string;
-  duration?: number | string;
-  status?: AppointmentStatus;
-  created_by_admin?: boolean;
-  venda_id?: string | null;
-  customerPhone?: string;
-  // ✅ NOVO: Campo para identificar se foi pago com plano
-  payment_method?: string;
-};
-
-// ✅ NOVO: Interface para assinante
-interface SubscriberInfo {
-  id: string;
-  customer_id: string;
-  plan_name: string;
-  remaining_services: number;
-}
+import {
+  findNextFreeTime,
+  isIntervalFree,
+  minutesToTime,
+  normalizeName as normalize,
+  parseDurationMinutes,
+  timeToMinutes,
+  type BusyInterval,
+} from '@/lib/schedule';
+import type { Appointment, Barber, BookingDraft, Service, SubscriberInfo, ViewMode } from './calendar/types';
+import AppointmentDetailsModal from './calendar/AppointmentDetailsModal';
+import NewAppointmentModal from './calendar/NewAppointmentModal';
 
 interface CalendarProps {
   barbers: Barber[];
@@ -84,24 +43,11 @@ interface CalendarProps {
   services: Service[];
   barbershopId: string;
   selectedDate?: Date;
-  onSave: (newAppointment: any) => Promise<void>;
+  onSave: (newAppointment: any) => Promise<any>;
   onDelete: (appointmentId: string) => Promise<void>;
   onUpdate: (appointmentId: string, updates: any) => Promise<void>;
   onFinalize: (appointment: any) => void;
 }
-
-const normalize = (v?: string) => (v || '').trim().toLowerCase();
-
-const timeToMinutes = (timeStr: string): number => {
-  const [h, m] = timeStr.split(':').map(Number);
-  return h * 60 + m;
-};
-
-const minutesToTime = (minutes: number): string => {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
-};
 
 const useCurrentTime = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -129,11 +75,10 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<ViewMode>('day');
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
   const [selectedApp, setSelectedApp] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(false);
   const [draggingAppId, setDraggingAppId] = useState<string | null>(null);
-  const [showSuggestions, setShowSuggestions] = useState(false);
 
   const [selectedBarberForWeek, setSelectedBarberForWeek] = useState<string>('');
   const [selectedBarberForDay, setSelectedBarberForDay] = useState<string>('');
@@ -141,8 +86,6 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
   const [openingTime, setOpeningTime] = useState('08:00');
   const [closingTime, setClosingTime] = useState('20:00');
 
-  const [allCustomers, setAllCustomers] = useState<Customer[]>([]);
-  const [filteredCustomers, setFilteredCustomers] = useState<Customer[]>([]);
 
   // ✅ NOVO: Estado para armazenar mapa de assinantes (phone -> subscriber info)
   const [subscribersMap, setSubscribersMap] = useState<Map<string, SubscriberInfo>>(new Map());
@@ -151,24 +94,7 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
   const currentTimeLineRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const [newBooking, setNewBooking] = useState({
-    customerName: '',
-    customerPhone: '',
-    barber_id: '',
-    barber: '',
-    time: '',
-    service: '',
-    price: 0,
-    date: '',
-    duration: 30
-  });
-
   const [isMobile, setIsMobile] = useState(false);
-  const [customTimeInput, setCustomTimeInput] = useState('');
-  const [timeValidationMessage, setTimeValidationMessage] = useState('');
-
-  const customerInputRef = useRef<HTMLInputElement>(null);
-  const suggestionsRef = useRef<HTMLDivElement>(null);
 
   const SLOT_HEIGHT_DESKTOP = 64;
   const SLOT_HEIGHT_MOBILE = 76;
@@ -294,41 +220,6 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
     }
   }, [barbers, selectedBarberForWeek, selectedBarberForDay]);
 
-  useEffect(() => {
-    const fetchAllCustomers = async () => {
-      const { data } = await supabase
-        .from('customers')
-        .select('*')
-        .eq('barbershop_id', barbershopId)
-        .order('name');
-      if (data) setAllCustomers(data);
-    };
-    if (barbershopId) fetchAllCustomers();
-  }, [barbershopId]);
-
-  useEffect(() => {
-    if (newBooking.customerName.length >= 2) {
-      const filtered = allCustomers.filter(c =>
-        c.name.toLowerCase().includes(newBooking.customerName.toLowerCase())
-      );
-      setFilteredCustomers(filtered);
-    } else setFilteredCustomers([]);
-  }, [newBooking.customerName, allCustomers]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        suggestionsRef.current &&
-        !suggestionsRef.current.contains(event.target as Node) &&
-        customerInputRef.current &&
-        !customerInputRef.current.contains(event.target as Node)
-      ) setShowSuggestions(false);
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   const timeSlots = useMemo(() => {
     const slots: string[] = [];
     const [startHour] = openingTime.split(':').map(Number);
@@ -379,26 +270,13 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
   const getServiceDuration = useCallback((appointment: Appointment | null): number => {
     if (!appointment) return 30;
 
-    if (appointment.duration != null && appointment.duration !== '') {
-      const d = typeof appointment.duration === 'string'
-        ? parseInt(appointment.duration.replace(/\D/g, ''), 10)
-        : Number(appointment.duration);
-      return Number.isFinite(d) && d > 0 ? d : 30;
-    }
-
+    if (appointment.duration != null && appointment.duration !== '') return parseDurationMinutes(appointment.duration);
     const serviceFromTable = services.find(s => normalize(s.name) === normalize(appointment.service));
-    const raw = serviceFromTable?.duration;
-    const parsed = raw == null
-      ? 30
-      : typeof raw === 'string'
-        ? parseInt(raw.replace(/\D/g, ''), 10)
-        : Number(raw);
-
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 30;
+    return parseDurationMinutes(serviceFromTable?.duration);
   }, [services]);
 
   const occupiedIntervals = useMemo(() => {
-    const map = new Map<string, Array<{ start: number; end: number; appointmentId: string }>>();
+    const map = new Map<string, BusyInterval[]>();
     for (const app of appointments) {
       if (!app || app.status === 'cancelado') continue;
       const key = `${app.date}|${normalize(app.barber)}`;
@@ -427,38 +305,16 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
     startTime: string,
     durationMinutes: number,
     ignoreAppointmentId?: string
-  ): boolean => {
-    const key = `${date}|${normalize(barberName)}`;
-    const intervals = occupiedIntervals.get(key);
-
-    if (!intervals || intervals.length === 0) return true;
-
-    const newStart = timeToMinutes(startTime);
-    const newEnd = newStart + durationMinutes;
-
-    return !intervals.some(interval => {
-      if (ignoreAppointmentId && interval.appointmentId === ignoreAppointmentId) return false;
-
-      const hasOverlap = newStart < interval.end && newEnd > interval.start;
-      return hasOverlap;
-    });
-  }, [occupiedIntervals]);
+  ): boolean => isIntervalFree(occupiedIntervals.get(`${date}|${normalize(barberName)}`), startTime, durationMinutes, ignoreAppointmentId),
+  [occupiedIntervals]);
 
   const findNextAvailableTime = useCallback((
     date: string,
     barberName: string,
     startTime: string,
     duration: number
-  ): string | null => {
-    const startMinutes = timeToMinutes(startTime);
-    const endOfDay = timeToMinutes(closingTime);
-
-    for (let minutes = startMinutes; minutes + duration <= endOfDay; minutes += 5) {
-      const testTime = minutesToTime(minutes);
-      if (isIntervalAvailable(date, barberName, testTime, duration)) return testTime;
-    }
-    return null;
-  }, [closingTime, isIntervalAvailable]);
+  ): string | null => findNextFreeTime(occupiedIntervals.get(`${date}|${normalize(barberName)}`), startTime, duration, closingTime),
+  [occupiedIntervals, closingTime]);
 
   const appointmentsByGridSlot = useMemo(() => {
     const map = new Map<string, Appointment>();
@@ -546,100 +402,6 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
     }
   };
 
-  const handleServiceChange = (serviceName: string) => {
-    const selectedService = services.find(s => s.name === serviceName);
-    if (!selectedService) return;
-
-    const rawDuration =
-      typeof selectedService.duration === 'string'
-        ? parseInt(selectedService.duration.replace(/\D/g, ''), 10)
-        : Number(selectedService.duration);
-
-    const duration = Number.isFinite(rawDuration) && rawDuration > 0 ? rawDuration : 30;
-
-    setNewBooking(prev => ({
-      ...prev,
-      service: selectedService.name,
-      price: Number(selectedService.price) || 0,
-      duration
-    }));
-
-    if (customTimeInput) validateCustomTime(customTimeInput, duration);
-  };
-
-  const validateCustomTime = useCallback((time: string, duration?: number) => {
-    if (!time || !newBooking.date || !newBooking.barber) {
-      setTimeValidationMessage('');
-      return;
-    }
-
-    const durationToUse = duration || newBooking.duration;
-    const available = isIntervalAvailable(newBooking.date, newBooking.barber, time, durationToUse);
-
-    if (available) {
-      setTimeValidationMessage('✅ Horário disponível!');
-      setNewBooking(prev => ({ ...prev, time }));
-    } else {
-      const nextAvailable = findNextAvailableTime(newBooking.date, newBooking.barber, time, durationToUse);
-      if (nextAvailable) setTimeValidationMessage(`⚠️ Ocupado. Próximo livre: ${nextAvailable}`);
-      else setTimeValidationMessage('❌ Sem horários disponíveis após este horário hoje.');
-    }
-  }, [newBooking.date, newBooking.barber, newBooking.duration, isIntervalAvailable, findNextAvailableTime]);
-
-  const handleCustomTimeChange = (time: string) => {
-    setCustomTimeInput(time);
-    validateCustomTime(time);
-  };
-
-  const handleUseSuggestedTime = () => {
-    const match = timeValidationMessage.match(/(\d{2}:\d{2})/);
-    if (!match) return;
-    const suggestedTime = match[1];
-    setCustomTimeInput(suggestedTime);
-    setNewBooking(prev => ({ ...prev, time: suggestedTime }));
-    setTimeValidationMessage('✅ Horário disponível!');
-  };
-
-  const handleFinalizeEncaixe = async () => {
-    if (!newBooking.customerName || !newBooking.service) return alert('⚠️ Preencha todos os campos obrigatórios!');
-    if (!newBooking.time) return alert('⚠️ Selecione um horário válido!');
-
-    const available = isIntervalAvailable(newBooking.date, newBooking.barber, newBooking.time, newBooking.duration);
-    if (!available) return alert('⚠️ Este horário já está ocupado ou há conflito de agenda.');
-
-    setLoading(true);
-    try {
-      const payload = {
-        ...newBooking,
-        barbershop_id: barbershopId,
-        status: 'confirmado',
-        customerPhone: newBooking.customerPhone || 'Balcão',
-        created_by_admin: true
-      };
-      await onSave(payload);
-
-      setIsModalOpen(false);
-      setNewBooking({
-        customerName: '',
-        customerPhone: '',
-        barber: '',
-        time: '',
-        service: '',
-        price: 0,
-        date: '',
-        duration: 30
-      });
-      setCustomTimeInput('');
-      setTimeValidationMessage('');
-      setShowSuggestions(false);
-    } catch (error) {
-      console.error('❌ Erro ao salvar:', error);
-      alert('❌ Erro ao salvar agendamento.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleFinalizeAppointment = () => {
     if (!selectedApp) return;
     onFinalize({ ...selectedApp });
@@ -647,29 +409,21 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
   };
 
   const handleSlotClick = (slot: string, date: string, barber: string, isOccupied: boolean) => {
-    const selectedBarberObj = barbers.find(b => b.name === barber);
+    const barber_id = barbers.find(b => b.name === barber)?.id;
     if (isOccupied) {
       const nextTime = findNextAvailableTime(date, barber, slot, 30);
       if (nextTime) {
-        if (window.confirm(`⚠️ ${slot} está ocupado.\n\n✅ Próximo horário disponível: ${nextTime}\n\nDeseja agendar para este horário?`)) {
-          setCustomTimeInput(nextTime);
-          setNewBooking(prev => ({ ...prev, time: nextTime, date, barber, barber_id: selectedBarberObj?.id }));
-          setTimeValidationMessage('✅ Horário disponível!');
-          setIsModalOpen(true);
+        if (window.confirm(`⚠️ ${slot} está ocupado.
+
+✅ Próximo horário disponível: ${nextTime}
+
+Deseja agendar para este horário?`)) {
+          setBookingDraft({ date, barber, barber_id, time: nextTime, preValidated: true });
         }
       } else alert('❌ Não há mais horários disponíveis hoje para este barbeiro.');
       return;
     }
-
-    setCustomTimeInput(slot);
-    setNewBooking(prev => ({ ...prev, time: slot, date, barber, barber_id: selectedBarberObj?.id }));
-    setTimeValidationMessage('');
-    setIsModalOpen(true);
-  };
-
-  const handleSelectCustomer = (customer: Customer) => {
-    setNewBooking(prev => ({ ...prev, customerName: customer.name, customerPhone: customer.phone }));
-    setShowSuggestions(false);
+    setBookingDraft({ date, barber, barber_id, time: slot, preValidated: false });
   };
 
   if (!barbers || barbers.length === 0) return null;
@@ -892,288 +646,28 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
         )}
 
         {selectedApp && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
-            <div className="bg-gradient-to-br from-[#111827] to-[#0b1020] border border-white/15 w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center">
-              <div className="flex justify-center mb-4">
-                <div className={`p-4 rounded-full 
-                  ${selectedApp.status === 'finalizado'
-                    ? 'bg-emerald-500/15 text-emerald-300'
-                    : isPaidWithPlan(selectedApp)
-                      ? 'bg-purple-500/15 text-purple-300'
-                      : 'bg-amber-500/15 text-amber-300'
-                  }`}>
-                  {selectedApp.status === 'finalizado' ? (
-                    <ShieldCheck size={32} />
-                  ) : isPaidWithPlan(selectedApp) ? (
-                    <Crown size={32} /> // ✅ Ícone de coroa para assinantes
-                  ) : (
-                    <User size={32} />
-                  )}
-                </div>
-              </div>
-
-              <h4 className="text-xl font-black text-white uppercase italic mb-1">{selectedApp.customerName}</h4>
-              <p className="text-slate-200/70 text-[9px] font-black uppercase tracking-wider mb-2">
-                {selectedApp.service}
-              </p>
-              <p className="text-slate-200/70 text-[9px] mb-6">
-                {selectedApp.time} - {minutesToTime(timeToMinutes(selectedApp.time) + getServiceDuration(selectedApp))} ({getServiceDuration(selectedApp)}min)
-              </p>
-
-              {/* ✅ NOVO: Badge de plano no modal de detalhes */}
-              {isPaidWithPlan(selectedApp) && (
-                <div className="bg-purple-500/15 border border-purple-400/25 py-3 px-4 rounded-2xl mb-4">
-                  <div className="flex items-center gap-2">
-                    <Crown size={16} className="text-purple-400" />
-                    <span className="text-[9px] font-black text-purple-300 uppercase">
-                      Pagamento via Plano
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {selectedApp.status === 'finalizado' ? (
-                <div className="bg-emerald-500/15 border border-emerald-400/25 py-4 px-4 rounded-2xl mb-6">
-                  <div className="flex items-center gap-2">
-                    <div className="bg-white/15 p-2 rounded-full">
-                      <ShieldCheck size={16} className="text-white" />
-                    </div>
-                    <div className="text-left">
-                      <p className="text-white text-[11px] font-black uppercase italic leading-none">Pagamento Confirmado</p>
-                      <p className="text-emerald-100/70 text-[8px] mt-1 font-mono uppercase tracking-wider">
-                        ID: {selectedApp.venda_id || 'N/A'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <button
-                    onClick={handleFinalizeAppointment}
-                    className="w-full bg-gradient-to-r from-green-400 to-green-500 hover:from-green-500 hover:to-green-600 text-black py-3 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 transition-all mb-3 active:scale-95"
-                  >
-                    <CheckCircle2 size={14} /> Finalizar Atendimento
-                  </button>
-
-                  {selectedApp.customerPhone && selectedApp.customerPhone !== 'Balcão' && (
-                    <a
-                      href={`https://wa.me/55${selectedApp.customerPhone.replace(/\D/g, '')}?text=Olá ${selectedApp.customerName}, confirmando seu horário na Barbearia para o dia ${format(parseISO(selectedApp.date), 'dd/MM')} às ${selectedApp.time}.`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] py-3 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 transition-all border border-[#25D366]/35 mb-3 active:scale-95"
-                    >
-                      <Phone size={14} /> Enviar Lembrete WhatsApp
-                    </a>
-                  )}
-                </>
-              )}
-
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => setSelectedApp(null)}
-                  className="bg-white/8 text-white py-3 rounded-2xl font-black uppercase text-[9px] hover:bg-white/12 transition-all active:scale-95 border border-white/12"
-                >
-                  Fechar
-                </button>
-
-                {selectedApp.status !== 'finalizado' && (
-                  <button
-                    onClick={() => handleDelete(selectedApp.id)}
-                    className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white py-3 rounded-2xl font-black uppercase text-[9px] transition-all active:scale-95"
-                  >
-                    Excluir
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
+          <AppointmentDetailsModal
+            appointment={selectedApp}
+            compact={true}
+            paidWithPlan={isPaidWithPlan(selectedApp)}
+            durationMinutes={getServiceDuration(selectedApp)}
+            onFinalize={handleFinalizeAppointment}
+            onDelete={() => handleDelete(selectedApp.id)}
+            onClose={() => setSelectedApp(null)}
+          />
         )}
 
-        {isModalOpen && (
-          <div className="fixed inset-0 bg-black/75 backdrop-blur-md z-[100] flex items-center justify-center p-4">
-            <div className="bg-gradient-to-br from-[#111827] to-[#0b1020] border border-white/15 w-full max-w-md rounded-3xl p-6 shadow-2xl font-black italic max-h-[90vh] overflow-y-auto custom-scrollbar">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-black text-white italic uppercase">
-                  Novo <span className="text-amber-300">Agendamento</span>
-                </h3>
-                <button
-                  onClick={() => {
-                    setIsModalOpen(false);
-                    setCustomTimeInput('');
-                    setTimeValidationMessage('');
-                    setShowSuggestions(false);
-                  }}
-                  className="text-slate-300/60 hover:text-white transition-colors hover:rotate-90 transition-transform"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="space-y-4 leading-none">
-                <div className="space-y-2 relative">
-                  <label className="text-amber-300 text-[10px] uppercase ml-2 flex justify-between items-center">
-                    <span>Cliente</span>
-                    {newBooking.customerPhone && newBooking.customerPhone !== 'Balcão' && (
-                      <a
-                        href={`https://wa.me/55${newBooking.customerPhone.replace(/\D/g, '')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-green-400 flex items-center gap-1 hover:text-green-300 transition-colors lowercase font-bold text-[9px]"
-                      >
-                        <Phone size={10} /> chamar no whatsapp
-                      </a>
-                    )}
-                  </label>
-
-                  <div className="relative">
-                    <input
-                      ref={customerInputRef}
-                      className="w-full bg-white/5 border border-white/15 rounded-2xl p-4 text-white font-bold italic outline-none focus:border-amber-300/60 transition-all pr-10 shadow-inner"
-                      placeholder="Nome do cliente..."
-                      value={newBooking.customerName}
-                      onFocus={() => setShowSuggestions(true)}
-                      onChange={e => {
-                        setNewBooking({ ...newBooking, customerName: e.target.value, customerPhone: '' });
-                        setShowSuggestions(true);
-                      }}
-                    />
-                    <Search size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300/60" />
-
-                    {showSuggestions && filteredCustomers.length > 0 && (
-                      <div
-                        ref={suggestionsRef}
-                        className="absolute z-[120] w-full bg-[#0b1020]/95 backdrop-blur-xl border border-white/15 rounded-2xl mt-2 max-h-52 overflow-y-auto shadow-2xl custom-scrollbar"
-                      >
-                        {filteredCustomers.map(customer => (
-                          <button
-                            key={customer.id}
-                            type="button"
-                            onClick={() => handleSelectCustomer(customer)}
-                            className="w-full text-left p-4 hover:bg-amber-400/10 border-b border-white/10 last:border-0 transition-colors group"
-                          >
-                            <div className="flex justify-between items-center">
-                              <span className="text-white font-black uppercase text-xs italic group-hover:text-amber-300 transition-colors">
-                                {customer.name}
-                              </span>
-                              <span className="text-slate-200/70 font-mono text-[10px]">
-                                {customer.phone}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {showSuggestions && newBooking.customerName.length >= 2 && filteredCustomers.length === 0 && (
-                      <div
-                        ref={suggestionsRef}
-                        className="absolute z-[120] w-full bg-[#0b1020]/95 backdrop-blur-xl border border-white/15 rounded-2xl mt-2 p-4 shadow-2xl"
-                      >
-                        <p className="text-slate-200/60 text-[10px] uppercase font-black italic">
-                          Nenhum cliente cadastrado com este nome
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-amber-300 text-[9px] uppercase ml-2">Serviço</label>
-                  <select
-                    className="w-full bg-white/5 border border-white/15 rounded-2xl p-3 text-white text-sm font-bold italic outline-none focus:border-amber-300/60 transition-all appearance-none shadow-inner"
-                    value={newBooking.service}
-                    onChange={e => handleServiceChange(e.target.value)}
-                  >
-                    <option value="" disabled className="text-slate-400">Selecione</option>
-                    {services.map(s => (
-                      <option key={s.id} value={s.name} className="bg-[#0b1020] text-white">
-                        {s.name} - R$ {Number(s.price).toFixed(2)} ({s.duration}min)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-amber-300 text-[9px] uppercase ml-2">Duração (min)</label>
-                  <div className="flex items-center gap-3 bg-white/5 border border-white/15 rounded-2xl p-3 focus-within:border-amber-300/60 transition-all shadow-inner">
-                    <Clock size={16} className="text-amber-300" />
-                    <input
-                      type="number"
-                      step={5}
-                      min={5}
-                      className="bg-transparent w-full text-white text-sm font-bold italic outline-none"
-                      value={newBooking.duration}
-                      onChange={e => {
-                        const newDuration = parseInt(e.target.value, 10) || 30;
-                        setNewBooking({ ...newBooking, duration: newDuration });
-                        if (customTimeInput) validateCustomTime(customTimeInput, newDuration);
-                      }}
-                    />
-                  </div>
-                  {newBooking.time && (
-                    <p className="text-[8px] text-slate-200/60 ml-2">
-                      Término: {minutesToTime(timeToMinutes(newBooking.time) + newBooking.duration)}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-amber-300 text-[9px] uppercase ml-2 flex items-center gap-1">
-                    <Clock size={10} />
-                    Horário Personalizado
-                  </label>
-                  <input
-                    type="time"
-                    step="60"
-                    className="w-full bg-white/5 border border-white/15 rounded-2xl p-3 text-white text-sm font-bold italic outline-none focus:border-amber-300/60 transition-all shadow-inner"
-                    value={customTimeInput}
-                    onChange={e => handleCustomTimeChange(e.target.value)}
-                  />
-
-                  {timeValidationMessage && (
-                    <div className={`flex items-start gap-2 p-3 rounded-xl text-[9px] backdrop-blur-sm border ${timeValidationMessage.startsWith('✅')
-                      ? 'bg-green-500/10 text-green-300 border-green-400/25'
-                      : timeValidationMessage.startsWith('⚠️')
-                        ? 'bg-amber-500/10 text-amber-200 border-amber-400/25'
-                        : 'bg-red-500/10 text-red-200 border-red-400/25'
-                      }`}>
-                      <AlertCircle size={12} className="mt-0.5 flex-shrink-0" />
-                      <div className="flex-1">
-                        <p className="font-bold">{timeValidationMessage}</p>
-                        {timeValidationMessage.startsWith('⚠️') && (
-                          <button
-                            onClick={handleUseSuggestedTime}
-                            className="mt-2 px-3 py-1 bg-gradient-to-r from-amber-300 to-amber-400 text-black rounded-lg text-[8px] font-black uppercase hover:brightness-110 transition-all active:scale-95"
-                          >
-                            Usar este horário
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  <p className="text-[8px] text-slate-200/60 ml-2">
-                    💡 Digite qualquer horário. O sistema verificará disponibilidade em tempo real.
-                  </p>
-                </div>
-
-                <button
-                  onClick={handleFinalizeEncaixe}
-                  disabled={loading || !newBooking.customerName || !newBooking.service || !newBooking.time || !timeValidationMessage.startsWith('✅')}
-                  className="w-full bg-gradient-to-r from-amber-300 to-amber-400 text-black py-4 rounded-2xl font-black uppercase text-xs italic hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
-                >
-                  {loading ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <Loader2 size={16} className="animate-spin" />
-                      Salvando...
-                    </span>
-                  ) : (
-                    'Confirmar Encaixe'
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
+        {bookingDraft && (
+          <NewAppointmentModal
+            compact={true}
+            draft={bookingDraft}
+            barbershopId={barbershopId}
+            services={services}
+            isAvailable={isIntervalAvailable}
+            findNextFree={findNextAvailableTime}
+            onSave={onSave}
+            onClose={() => setBookingDraft(null)}
+          />
         )}
       </div>
     );
@@ -1439,287 +933,28 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
       )}
 
       {selectedApp && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-center justify-center p-4">
-          <div className="bg-gradient-to-br from-[#111827] to-[#0b1020] border border-white/15 w-full max-w-sm rounded-[3rem] p-10 shadow-2xl text-center">
-            <div className="flex justify-center mb-6">
-              <div className={`p-5 rounded-full 
-                ${selectedApp.status === 'finalizado'
-                  ? 'bg-emerald-500/15 text-emerald-300'
-                  : isPaidWithPlan(selectedApp)
-                    ? 'bg-purple-500/15 text-purple-300'
-                    : 'bg-amber-500/15 text-amber-300'
-                }`}>
-                {selectedApp.status === 'finalizado' ? (
-                  <ShieldCheck size={40} />
-                ) : isPaidWithPlan(selectedApp) ? (
-                  <Crown size={40} />
-                ) : (
-                  <User size={40} />
-                )}
-              </div>
-            </div>
-
-            <h4 className="text-2xl font-black text-white uppercase italic mb-2">{selectedApp.customerName}</h4>
-            <p className="text-slate-200/70 text-[10px] font-black uppercase tracking-[0.2em] mb-2">
-              {selectedApp.service}
-            </p>
-            <p className="text-slate-200/70 text-[9px] mb-8">
-              {selectedApp.time} - {minutesToTime(timeToMinutes(selectedApp.time) + getServiceDuration(selectedApp))} ({getServiceDuration(selectedApp)}min)
-            </p>
-
-            {isPaidWithPlan(selectedApp) && (
-              <div className="bg-purple-500/15 border border-purple-400/25 py-4 px-4 rounded-2xl mb-6">
-                <div className="flex items-center gap-2 justify-center">
-                  <Crown size={18} className="text-purple-400" />
-                  <span className="text-[10px] font-black text-purple-300 uppercase">
-                    Pagamento via Plano
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {selectedApp.status === 'finalizado' ? (
-              <div className="bg-emerald-500/15 border border-emerald-400/25 py-5 px-6 rounded-2xl mb-8">
-                <div className="flex items-center gap-3">
-                  <div className="bg-white/15 p-2 rounded-full">
-                    <ShieldCheck size={20} className="text-white" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-white text-[12px] font-black uppercase italic leading-none">Pagamento Confirmado</p>
-                    <p className="text-emerald-100/70 text-[9px] mt-1 font-mono uppercase tracking-wider">
-                      ID: {selectedApp.venda_id || 'N/A'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <>
-                <button
-                  onClick={handleFinalizeAppointment}
-                  className="w-full bg-gradient-to-r from-green-400 to-green-500 hover:from-green-500 hover:to-green-600 text-black py-4 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 transition-all mb-4"
-                >
-                  <CheckCircle2 size={16} /> Finalizar Atendimento
-                </button>
-
-                {selectedApp.customerPhone && selectedApp.customerPhone !== 'Balcão' && (
-                  <a
-                    href={`https://wa.me/55${selectedApp.customerPhone.replace(/\D/g, '')}?text=Olá ${selectedApp.customerName}, confirmando seu horário na Barbearia para o dia ${format(parseISO(selectedApp.date), 'dd/MM')} às ${selectedApp.time}.`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#25D366] py-4 rounded-2xl font-black uppercase text-[10px] flex items-center justify-center gap-2 transition-all border border-[#25D366]/35 mb-4"
-                  >
-                    <Phone size={14} /> Enviar Lembrete WhatsApp
-                  </a>
-                )}
-              </>
-            )}
-
-            <div className="grid grid-cols-2 gap-4">
-              <button
-                onClick={() => setSelectedApp(null)}
-                className="bg-white/8 text-white py-4 rounded-2xl font-black uppercase text-[10px] hover:bg-white/12 transition-all border border-white/12"
-              >
-                Fechar
-              </button>
-
-              {selectedApp.status !== 'finalizado' && (
-                <button
-                  onClick={() => handleDelete(selectedApp.id)}
-                  className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white py-4 rounded-2xl font-black uppercase text-[10px] transition-all"
-                >
-                  Excluir
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        <AppointmentDetailsModal
+          appointment={selectedApp}
+          compact={false}
+          paidWithPlan={isPaidWithPlan(selectedApp)}
+          durationMinutes={getServiceDuration(selectedApp)}
+          onFinalize={handleFinalizeAppointment}
+          onDelete={() => handleDelete(selectedApp.id)}
+          onClose={() => setSelectedApp(null)}
+        />
       )}
 
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-md z-[100] flex items-center justify-center p-4">
-          <div className="bg-gradient-to-br from-[#111827] to-[#0b1020] border border-white/15 w-full max-w-md rounded-[3rem] p-10 shadow-2xl font-black italic max-h-[90vh] overflow-y-auto custom-scrollbar">
-            <div className="flex justify-between items-center mb-8">
-              <h3 className="text-2xl font-black text-white italic uppercase">
-                Novo <span className="text-amber-300">Agendamento</span>
-              </h3>
-              <button
-                onClick={() => {
-                  setIsModalOpen(false);
-                  setCustomTimeInput('');
-                  setTimeValidationMessage('');
-                  setShowSuggestions(false);
-                }}
-                className="text-slate-200/60 hover:text-white transition-all hover:rotate-90"
-              >
-                <X />
-              </button>
-            </div>
-
-            <div className="space-y-6 leading-none">
-              <div className="space-y-2 relative">
-                <label className="text-amber-300 text-[10px] uppercase ml-2 flex justify-between items-center">
-                  <span>Cliente</span>
-                  {newBooking.customerPhone && newBooking.customerPhone !== 'Balcão' && (
-                    <a
-                      href={`https://wa.me/55${newBooking.customerPhone.replace(/\D/g, '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-green-400 flex items-center gap-1 hover:text-green-300 transition-colors lowercase font-bold text-[9px]"
-                    >
-                      <Phone size={10} /> chamar no whatsapp
-                    </a>
-                  )}
-                </label>
-
-                <div className="relative">
-                  <input
-                    ref={customerInputRef}
-                    className="w-full bg-white/5 border border-white/15 rounded-2xl p-4 text-white font-bold italic outline-none focus:border-amber-300/60 transition-all pr-10 shadow-inner"
-                    placeholder="Ex: João Silva"
-                    value={newBooking.customerName}
-                    onFocus={() => setShowSuggestions(true)}
-                    onChange={e => {
-                      setNewBooking({ ...newBooking, customerName: e.target.value, customerPhone: '' });
-                      setShowSuggestions(true);
-                    }}
-                  />
-                  <Search size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-200/60" />
-
-                  {showSuggestions && filteredCustomers.length > 0 && (
-                    <div
-                      ref={suggestionsRef}
-                      className="absolute z-[120] w-full bg-[#0b1020]/95 backdrop-blur-xl border border-white/15 rounded-2xl mt-2 max-h-64 overflow-y-auto shadow-2xl custom-scrollbar"
-                    >
-                      {filteredCustomers.map(customer => (
-                        <button
-                          key={customer.id}
-                          type="button"
-                          onClick={() => handleSelectCustomer(customer)}
-                          className="w-full text-left p-4 hover:bg-amber-400/10 border-b border-white/10 last:border-0 transition-colors group"
-                        >
-                          <div className="flex justify-between items-center">
-                            <span className="text-white font-black uppercase text-sm italic group-hover:text-amber-300 transition-colors">
-                              {customer.name}
-                            </span>
-                            <span className="text-slate-200/70 font-mono text-[11px]">
-                              {customer.phone}
-                            </span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {showSuggestions && newBooking.customerName.length >= 2 && filteredCustomers.length === 0 && (
-                    <div
-                      ref={suggestionsRef}
-                      className="absolute z-[120] w-full bg-[#0b1020]/95 backdrop-blur-xl border border-white/15 rounded-2xl mt-2 p-4 shadow-2xl"
-                    >
-                      <p className="text-slate-200/60 text-[11px] uppercase font-black italic">
-                        Nenhum cliente cadastrado com este nome
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-amber-300 text-[10px] uppercase ml-2">Serviço</label>
-                <select
-                  className="w-full bg-white/5 border border-white/15 rounded-2xl p-4 text-white font-bold italic outline-none focus:border-amber-300/60 transition-all appearance-none shadow-inner"
-                  value={newBooking.service}
-                  onChange={e => handleServiceChange(e.target.value)}
-                >
-                  <option value="" disabled className="text-slate-400">Selecione um serviço</option>
-                  {services.map(s => (
-                    <option key={s.id} value={s.name} className="bg-[#0b1020] text-white">
-                      {s.name} - R$ {Number(s.price).toFixed(2)} ({s.duration}min)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-amber-300 text-[10px] uppercase ml-2">Duração (minutos)</label>
-                <div className="flex items-center gap-4 bg-white/5 border border-white/15 rounded-2xl p-4 focus-within:border-amber-300/60 transition-all shadow-inner">
-                  <Clock size={20} className="text-amber-300" />
-                  <input
-                    type="number"
-                    step={5}
-                    min={5}
-                    className="bg-transparent w-full text-white font-bold italic outline-none"
-                    value={newBooking.duration}
-                    onChange={e => {
-                      const newDuration = parseInt(e.target.value, 10) || 30;
-                      setNewBooking({ ...newBooking, duration: newDuration });
-                      if (customTimeInput) validateCustomTime(customTimeInput, newDuration);
-                    }}
-                  />
-                </div>
-                {newBooking.time && (
-                  <p className="text-[9px] text-slate-200/60 ml-2">
-                    Término previsto: {minutesToTime(timeToMinutes(newBooking.time) + newBooking.duration)}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-amber-300 text-[10px] uppercase ml-2 flex items-center gap-2">
-                  <Clock size={12} />
-                  Horário Personalizado
-                </label>
-                <input
-                  type="time"
-                  step="60"
-                  className="w-full bg-white/5 border border-white/15 rounded-2xl p-4 text-white font-bold italic outline-none focus:border-amber-300/60 transition-all shadow-inner"
-                  value={customTimeInput}
-                  onChange={e => handleCustomTimeChange(e.target.value)}
-                />
-
-                {timeValidationMessage && (
-                  <div className={`flex items-start gap-3 p-4 rounded-xl text-[10px] backdrop-blur-sm border ${timeValidationMessage.startsWith('✅')
-                    ? 'bg-green-500/10 text-green-300 border-green-400/25'
-                    : timeValidationMessage.startsWith('⚠️')
-                      ? 'bg-amber-500/10 text-amber-200 border-amber-400/25'
-                      : 'bg-red-500/10 text-red-200 border-red-400/25'
-                    }`}>
-                    <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
-                    <div className="flex-1">
-                      <p className="font-bold">{timeValidationMessage}</p>
-                      {timeValidationMessage.startsWith('⚠️') && (
-                        <button
-                          onClick={handleUseSuggestedTime}
-                          className="mt-2 px-4 py-2 bg-gradient-to-r from-amber-300 to-amber-400 text-black rounded-xl text-[9px] font-black uppercase hover:brightness-110 transition-all shadow-lg"
-                        >
-                          Usar este horário
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                <p className="text-[9px] text-slate-200/60 ml-2">
-                  💡 Digite qualquer horário. O sistema verificará disponibilidade automaticamente.
-                </p>
-              </div>
-
-              <button
-                onClick={handleFinalizeEncaixe}
-                disabled={loading || !newBooking.customerName || !newBooking.service || !newBooking.time || !timeValidationMessage.startsWith('✅')}
-                className="w-full bg-gradient-to-r from-amber-300 to-amber-400 text-black py-5 rounded-2xl font-black uppercase text-xs italic hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-amber-500/20"
-              >
-                {loading ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <Loader2 size={16} className="animate-spin" />
-                    Salvando...
-                  </span>
-                ) : (
-                  'Confirmar Encaixe'
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+      {bookingDraft && (
+        <NewAppointmentModal
+          compact={false}
+          draft={bookingDraft}
+          barbershopId={barbershopId}
+          services={services}
+          isAvailable={isIntervalAvailable}
+          findNextFree={findNextAvailableTime}
+          onSave={onSave}
+          onClose={() => setBookingDraft(null)}
+        />
       )}
     </div>
   );
