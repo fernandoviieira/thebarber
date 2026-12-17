@@ -1,8 +1,23 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Clock, Star, MapPin, ChevronRight, Award, Scissors,
-  Loader2, Ticket, CheckCircle2, X, Crown, Zap, Shield,
-  Gem, Sparkles, Gift, Diamond, Lock, Unlock, Users
+  Clock,
+  Star,
+  MapPin,
+  ChevronRight,
+  Award,
+  Scissors,
+  Loader2,
+  CheckCircle2,
+  X,
+  Crown,
+  Zap,
+  Shield,
+  Gem,
+  Sparkles,
+  Gift,
+  Diamond,
+  Lock,
+  Users
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -366,13 +381,6 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
       setIsSubscriber(false);
     }
   };
-
-  // Função para verificar novamente a assinatura (pode ser chamada após ações)
-  const refreshSubscription = useCallback(async () => {
-    if (barbershopId) {
-      await checkUserSubscription(barbershopId);
-    }
-  }, [barbershopId]);
 
   // Bloqueia scroll quando modal aberto
   useEffect(() => {

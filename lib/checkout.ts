@@ -3,7 +3,6 @@
 // (lido depois por lib/commissions.ts — mantenha os dois formatos em sincronia).
 
 export type PaymentMethod = 'dinheiro' | 'pix' | 'debito' | 'credito' | 'pacote';
-export const PAYMENT_METHODS: PaymentMethod[] = ['dinheiro', 'pix', 'debito', 'credito', 'pacote'];
 export type SplitValues = Record<PaymentMethod, number>;
 export const emptySplit = (): SplitValues => ({ dinheiro: 0, pix: 0, debito: 0, credito: 0, pacote: 0 });
 

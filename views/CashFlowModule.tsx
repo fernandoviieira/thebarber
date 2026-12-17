@@ -1,8 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
-    Wallet, Play, Lock, Unlock, Calculator, CheckCircle2,
-    AlertCircle, Loader2, History, Banknote, TrendingUp, ArrowRight, MinusCircle
+  Wallet,
+  Lock,
+  Unlock,
+  Calculator,
+  AlertCircle,
+  Loader2,
+  History,
+  TrendingUp
 } from 'lucide-react';
 
 interface CashFlowProps {

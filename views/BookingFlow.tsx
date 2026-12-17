@@ -1,15 +1,18 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Service, Barber } from '../types';
 import {
-  Check, ArrowLeft, Calendar as CalendarIcon, Clock,
-  CheckCircle2, User, Phone, Scissors, Loader2, AlertTriangle, Crown
+  Check,
+  CheckCircle2,
+  Scissors,
+  Loader2,
+  AlertTriangle,
+  Crown
 } from 'lucide-react';
 import { useBooking } from './BookingContext';
 import { supabase } from '@/lib/supabase';
 
 interface BookingFlowProps {
   onComplete: () => void;
-  onCancel: () => void;
 }
 
 type ServiceCategory =
@@ -92,7 +95,7 @@ interface BusySlot {
   duration: number;
 }
 
-const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
+const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
   const {
     addAppointment,
     fetchAppointments,
@@ -103,14 +106,22 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
   // Horários ocupados da barbearia (RPC get_busy_slots: sem nomes/telefones de outros clientes)
   const [busySlots, setBusySlots] = useState<BusySlot[]>([]);
 
-  const loadBusySlots = useCallback(async (barbershopId: string) => {
+  const loadBusySlots = useCallback(async (barbershopId: string): Promise<BusySlot[] | null> => {
     const { data, error } = await supabase.rpc('get_busy_slots', { p_barbershop_id: barbershopId });
     if (error) {
       console.error('❌ Erro ao carregar horários ocupados:', error);
-      return;
+      return null;
     }
-    setBusySlots((data as BusySlot[]) || []);
+    const slots = (data as BusySlot[]) || [];
+    setBusySlots(slots);
+    return slots;
   }, []);
+
+  // Aviso exibido quando o horário escolhido foi ocupado por outra pessoa
+  const [slotNotice, setSlotNotice] = useState<string | null>(null);
+  const [checkingSlot, setCheckingSlot] = useState(false);
+  // Enquanto o próprio agendamento está sendo gravado, a atualização da lista não deve acusar conflito
+  const submittingRef = useRef(false);
 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -310,11 +321,11 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
     if (currentBarbershopId && selectedDate) loadBusySlots(currentBarbershopId);
   }, [currentBarbershopId, selectedDate, loadBusySlots]);
 
-  const isRangeOccupied = (date: string, startTime: string, barberName: string, duration: number) => {
+  const isRangeOccupied = (date: string, startTime: string, barberName: string, duration: number, slots: BusySlot[] = busySlots) => {
     const startMin = timeToMinutes(startTime);
     const endMin = startMin + duration;
 
-    return busySlots.some(app => {
+    return slots.some(app => {
       if (app.date !== date || app.barber !== barberName) return false;
 
       const appStart = timeToMinutes(app.time);
@@ -324,6 +335,48 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
       const hasCollision = (startMin < appEnd && endMin > appStart);
       return hasCollision;
     });
+  };
+
+  // Nas etapas de horário e de dados, mantém a lista de ocupados atualizada
+  // (a cada 15s e ao voltar para a aba), já que outro cliente pode reservar no meio tempo
+  useEffect(() => {
+    if (!currentBarbershopId || (step !== 3 && step !== 4)) return;
+    const refresh = () => { if (!submittingRef.current) loadBusySlots(currentBarbershopId); };
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    const timer = setInterval(refresh, 15000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [currentBarbershopId, step, loadBusySlots]);
+
+  // Se o horário escolhido acabou de ser ocupado, desmarca e avisa (voltando da etapa de dados, se preciso)
+  useEffect(() => {
+    if (submittingRef.current || (step !== 3 && step !== 4)) return;
+    if (!selectedTime || !selectedDate || !selectedBarber) return;
+    if (!isRangeOccupied(selectedDate, selectedTime, selectedBarber.name, totalDuration)) return;
+    setSlotNotice(`O horário ${selectedTime} acabou de ser reservado por outra pessoa. Escolha outro horário.`);
+    setSelectedTime('');
+    if (step === 4) setStep(3);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [busySlots]);
+
+  // Confere o horário com dados frescos antes de ir para a etapa de dados
+  const goToDetailsStep = async () => {
+    if (!currentBarbershopId || !selectedBarber || !selectedTime) return;
+    setCheckingSlot(true);
+    const fresh = await loadBusySlots(currentBarbershopId);
+    setCheckingSlot(false);
+    if (fresh && isRangeOccupied(selectedDate, selectedTime, selectedBarber.name, totalDuration, fresh)) {
+      setSlotNotice(`O horário ${selectedTime} acabou de ser reservado por outra pessoa. Escolha outro horário.`);
+      setSelectedTime('');
+      return;
+    }
+    setSlotNotice(null);
+    setStep(4);
   };
 
   const isSlotReserving = (barberId: string, date: string, time: string) => {
@@ -366,6 +419,7 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
       payment_method: isSubscriber && subscriberInfo?.willUseSubscription ? 'plano' : undefined
     };
 
+    submittingRef.current = true;
     const result = await addAppointment(newBooking as any);
 
     if (result.success) {
@@ -391,11 +445,13 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
       } finally {
         setSendingWhatsApp(false);
         setStep(5);
+        submittingRef.current = false;
       }
     } else {
+      submittingRef.current = false;
       console.error("❌ Erro ao salvar agendamento:", result.error);
-      alert(result.error || 'Erro ao criar agendamento. Tente novamente.');
       await loadBusySlots(currentBarbershopId);
+      setSlotNotice(result.error || 'Erro ao criar agendamento. Tente novamente.');
       setSelectedTime('');
       setStep(3);
     }
@@ -696,6 +752,13 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
       <div className="space-y-6 animate-in slide-in-from-right duration-300">
         <h3 className="text-xl md:text-2xl font-black text-amber-500 text-center uppercase italic tracking-tighter">Escolha o Horário</h3>
 
+        {slotNotice && (
+          <div role="alert" className="flex items-start gap-3 bg-red-500/10 border border-red-500/40 text-red-300 rounded-2xl p-4 text-xs font-bold">
+            <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" />
+            <span>{slotNotice}</span>
+          </div>
+        )}
+
         {/* Grid de Datas */}
         <div className="flex gap-2 md:gap-3 overflow-x-auto pb-4 scrollbar-hide -mx-4 px-4">
           {Array.from({ length: 30 }, (_, i) => {
@@ -710,7 +773,7 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
               <button
                 key={i}
                 disabled={!isWorkingDay}
-                onClick={() => { setSelectedDate(value); setSelectedTime(''); }}
+                onClick={() => { setSelectedDate(value); setSelectedTime(''); setSlotNotice(null); }}
                 className={`flex-shrink-0 w-16 md:w-20 py-4 md:py-5 rounded-2xl border transition-all flex flex-col items-center justify-center ${selectedDate === value
                   ? 'bg-amber-500 text-black border-amber-500 shadow-lg'
                   : isWorkingDay
@@ -754,7 +817,7 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
                 <button
                   key={i}
                   disabled={isOccupied || isPastTime || isReserving}
-                  onClick={() => setSelectedTime(timeStr)}
+                  onClick={() => { setSelectedTime(timeStr); setSlotNotice(null); }}
                   className={`py-3 rounded-xl border transition-all text-[11px] font-black italic 
                   ${selectedTime === timeStr
                       ? 'bg-amber-500 text-black border-amber-500 scale-105 shadow-lg shadow-amber-500/20'
@@ -776,11 +839,11 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete, onCancel }) => {
         <div className="flex gap-4">
           <button onClick={() => setStep(2)} className="flex-1 bg-zinc-800 font-black py-4 rounded-2xl text-white uppercase italic text-xs">Voltar</button>
           <button
-            disabled={!selectedDate || !selectedTime}
-            onClick={() => setStep(4)}
+            disabled={!selectedDate || !selectedTime || checkingSlot}
+            onClick={goToDetailsStep}
             className="flex-1 bg-amber-500 text-black font-black py-4 rounded-2xl uppercase italic text-xs disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Próximo
+            {checkingSlot ? 'Verificando...' : 'Próximo'}
           </button>
         </div>
       </div>

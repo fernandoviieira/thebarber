@@ -1,12 +1,18 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import { 
-  MinusCircle, Trash2, Tag, 
-  ArrowDownCircle, XCircle, Loader2, Plus,
-  Banknote, QrCode, CreditCard, HelpCircle
+import {
+  MinusCircle,
+  Trash2,
+  ArrowDownCircle,
+  Loader2,
+  Plus,
+  Banknote,
+  QrCode,
+  CreditCard,
+  HelpCircle
 } from 'lucide-react';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+
 
 interface Expense {
   id: string;

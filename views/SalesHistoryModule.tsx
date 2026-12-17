@@ -1,8 +1,20 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
-  History, Trash2, Banknote, QrCode, Search, Hash,
-  CreditCard as CardIcon, Filter, User, TrendingUp, Package, Scissors, Clock, Calendar, XCircle, Layers, ChevronDown, ChevronUp, DollarSign
+  History,
+  Trash2,
+  Banknote,
+  QrCode,
+  Search,
+  CreditCard as CardIcon,
+  TrendingUp,
+  Package,
+  Scissors,
+  XCircle,
+  Layers,
+  ChevronDown,
+  ChevronUp,
+  DollarSign
 } from 'lucide-react';
 import { format, startOfDay, subDays, isSameDay, isAfter } from 'date-fns';
 import DatePicker from 'react-datepicker';

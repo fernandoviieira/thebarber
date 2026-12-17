@@ -9,21 +9,17 @@ import {
   Loader2,
   Trash2,
   CheckCircle2,
-  Bell,
   Filter,
   Search,
   X,
   TrendingUp,
   AlertCircle,
-  CalendarDays,
-  XCircle,
-  AlertTriangle
+  CalendarDays
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+
 
 interface MyAppointmentsProps {
   onBack: () => void;
-  customerName: string;
   customerPhone: string;
   userId: string;
   isAdmin: boolean;
@@ -36,7 +32,6 @@ type DateFilterType = 'todos' | 'hoje' | 'semana' | 'mes' | 'proximos' | 'passad
 
 const MyAppointments: React.FC<MyAppointmentsProps> = ({
   onBack,
-  customerName,
   customerPhone,
   userId,
   isAdmin,

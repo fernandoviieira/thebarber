@@ -138,11 +138,6 @@ const ProfileRoute: React.FC = () => {
   );
 };
 
-const ResetPasswordRoute: React.FC = () => {
-  const navigate = useNavigate();
-  return <ResetPassword onBack={() => navigate('/', { replace: true })} />;
-};
-
 /** URLs antigas (/admin/..., /billing, /settings...) e retornos do Stripe. */
 const LegacyRedirect: React.FC<{ to: (slug: string) => string }> = ({ to }) => {
   const { loading, session, profile } = useAuth();
@@ -253,8 +248,7 @@ const ShopIndex: React.FC = () => {
 const BookingRoute: React.FC = () => {
   const { slug } = useShop();
   const navigate = useNavigate();
-  const back = () => navigate(shopPath.home(slug));
-  return <BookingFlow onComplete={back} onCancel={back} />;
+  return <BookingFlow onComplete={() => navigate(shopPath.home(slug))} />;
 };
 
 const ShopProfileRoute: React.FC = () => {
@@ -275,12 +269,11 @@ const ShopProfileRoute: React.FC = () => {
 
 const AppointmentsRoute: React.FC = () => {
   const { slug, barbershopId } = useShop();
-  const { session, isAdmin, userName } = useAuth();
+  const { session, isAdmin } = useAuth();
   const navigate = useNavigate();
   return (
     <MyAppointments
       onBack={() => navigate(shopPath.profile(slug))}
-      customerName={userName}
       customerPhone={session?.user?.phone || ''}
       userId={session?.user?.id || ''}
       isAdmin={isAdmin}
@@ -329,7 +322,7 @@ const AppRoutes: React.FC = () => (
     <Route path="/login" element={<LoginRoute />} />
     <Route path="/registrar" element={<RegistrarRoute />} />
     <Route path="/profile" element={<ProfileRoute />} />
-    <Route path="/reset-password" element={<ResetPasswordRoute />} />
+    <Route path="/reset-password" element={<ResetPassword />} />
 
     {/* compatibilidade: rotas antigas e URLs de retorno do Stripe */}
     <Route path="/admin/*" element={<LegacyRedirect to={(s) => shopPath.admin(s)} />} />

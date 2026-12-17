@@ -19,8 +19,6 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
     const [selectedBarberId, setSelectedBarberId] = useState<string | 'all'>('all');
     const [barbershopName, setBarbershopName] = useState('');
     const [printMode, setPrintMode] = useState<'simple' | 'complete' | null>(null);
-    const [servicesCache, setServicesCache] = useState<any[]>([]);
-    const [inventoryCache, setInventoryCache] = useState<any[]>([]);
 
     useEffect(() => {
         if (barbershopId && startDate && endDate) fetchCommissions();
@@ -42,8 +40,6 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
             const { data: inventoryData } = await supabase
                 .from('inventory').select('*').eq('barbershop_id', barbershopId).limit(200);
 
-            setServicesCache(servicesData || []);
-            setInventoryCache(inventoryData || []);
 
             const { data: barbersData } = await supabase
                 .from('barbers').select('*').eq('barbershop_id', barbershopId).limit(100);

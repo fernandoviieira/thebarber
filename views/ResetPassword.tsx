@@ -1,12 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import { ArrowLeft, Mail, Lock, CheckCircle, AlertCircle, Home, Eye, EyeOff, AlertTriangle, LogOut } from 'lucide-react';
+import { Mail, Lock, CheckCircle, AlertCircle, Home, Eye, EyeOff, AlertTriangle, LogOut } from 'lucide-react';
 
-interface ResetPasswordProps {
-  onBack: () => void;
-}
-
-const ResetPassword: React.FC<ResetPasswordProps> = ({ onBack }) => {
+const ResetPassword: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);

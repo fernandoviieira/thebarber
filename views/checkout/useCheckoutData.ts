@@ -64,7 +64,7 @@ export function useCheckoutData(barbershopId: string, inventory: any[], customer
       if (subError) throw subError;
 
       if (data) {
-        const { data: usageData, error: usageError } = await supabase
+        const { data: usageData } = await supabase
           .from('club_usage_history')
           .select('id, used_at')
           .eq('subscription_id', data.id)
@@ -303,7 +303,7 @@ export function useCheckoutData(barbershopId: string, inventory: any[], customer
           table: 'club_subscriptions',
           filter: `barbershop_id=eq.${barbershopId}`
         },
-        (payload) => {
+        () => {
           if (selectedCustomer?.id) {
             checkIfSubscriber(selectedCustomer.id);
           }
@@ -332,7 +332,7 @@ export function useCheckoutData(barbershopId: string, inventory: any[], customer
           table: 'customer_packages',
           filter: `customer_id=eq.${selectedCustomer.id}`
         },
-        (payload) => {
+        () => {
           reloadSelectedCustomer();
         }
       )

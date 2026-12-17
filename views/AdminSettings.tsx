@@ -1,10 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
-  Plus, Trash2, Clock, X, UserPlus,
-  DollarSign, Tag, Briefcase, Edit3,
-  Power, AlertTriangle, Save, Loader2,
-  ChevronDown, Menu
+  Plus,
+  Trash2,
+  Clock,
+  X,
+  UserPlus,
+  DollarSign,
+  Tag,
+  Briefcase,
+  Edit3,
+  Power,
+  AlertTriangle,
+  Save,
+  Loader2,
+  ChevronDown
 } from 'lucide-react';
 
 interface AdminSettingsProps {
@@ -439,7 +449,7 @@ const TabBtn = ({ active, label, onClick }: any) => (
   </button>
 );
 
-const HeaderSection = ({ title, subtitle, actionLabel, onAction, icon, isMobile }: any) => (
+const HeaderSection = ({ title, subtitle, actionLabel, onAction, icon }: any) => (
   <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-4 mb-6 md:mb-10">
     <div className="space-y-1">
       <h2 className="text-2xl md:text-4xl font-black text-white italic uppercase tracking-tighter">{title}</h2>
@@ -461,7 +471,7 @@ const TimeInput = ({ label, value, onChange, isMobile }: any) => (
   </div>
 );
 
-const FeeInput = ({ label, value, onChange, isMobile }: any) => (
+const FeeInput = ({ label, value, onChange }: any) => (
   <div className="space-y-2">
     <label className="text-[7px] md:text-[8px] font-black text-zinc-600 uppercase tracking-widest ml-2">{label}</label>
     <div className="bg-black border border-zinc-800 rounded-xl md:rounded-2xl p-2 md:p-3 flex items-center gap-2">

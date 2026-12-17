@@ -42,15 +42,11 @@ interface BookingContextType {
   updateStatus: (id: string, updates: any) => Promise<{ success: boolean; error?: string }>;
   deleteAppointment: (id: string) => Promise<{ success: boolean; error?: string }>;
   fetchAppointments: (barbershopId?: string) => Promise<void>;
-  checkSlotAvailability: (barberId: string, date: string, time: string) => Promise<boolean>;
   sendCancellationNotification: (appointment: Appointment) =>Promise<{ success: boolean; error?: string }>;
   reservingSlots: Set<string>;
   loading: boolean;
-  // ✅ NOVAS FUNÇÕES PARA ASSINANTES
+  /** assinatura ativa do clube para um telefone (cache em memória + banco) */
   checkCustomerSubscription: (customerPhone: string) => Promise<ActiveSubscription | null>;
-  recordSubscriptionUsage: (subscriptionId: string, appointmentId: string) => Promise<{ success: boolean; error?: string }>;
-  getSubscribersMap: () => Promise<Map<string, ActiveSubscription>>;
-  activeSubscriptions: Map<string, ActiveSubscription>;
 }
 
 const formatAppointment = (app: any): Appointment => ({
@@ -83,7 +79,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [reservingSlots, setReservingSlots] = useState<Set<string>>(new Set());
-  // ✅ NOVO: Estado para armazenar mapa de assinantes ativos (phone -> subscription)
+  // Cache de assinantes ativos da barbearia (telefone -> assinatura), usado por checkCustomerSubscription
   const [activeSubscriptions, setActiveSubscriptions] = useState<Map<string, ActiveSubscription>>(new Map());
 
   const mountedRef = useRef(true);
@@ -212,56 +208,6 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [activeSubscriptions]);
 
-  // ✅ NOVO: Registrar uso de assinatura
-  const recordSubscriptionUsage = useCallback(async (
-    subscriptionId: string,
-    appointmentId: string
-  ): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const { error } = await supabase
-        .from('club_usage_history')
-        .insert([{
-          subscription_id: subscriptionId,
-          appointment_id: appointmentId,
-          used_at: new Date().toISOString()
-        }]);
-
-      if (error) throw error;
-
-      // Atualiza o mapa de assinantes (reduz remaining_services)
-      setActiveSubscriptions(prev => {
-        const updated = new Map<string, ActiveSubscription>(prev);
-        for (let [phone, sub] of updated.entries()) {
-          if (sub.id === subscriptionId) {
-            updated.set(phone, {
-              ...sub,
-              used_services: sub.used_services + 1,
-              remaining_services: Math.max(0, sub.remaining_services - 1)
-            });
-            break;
-          }
-        }
-        return updated;
-      });
-
-      return { success: true };
-    } catch (err: any) {
-      console.error('❌ Erro ao registrar uso da assinatura:', err);
-      return {
-        success: false,
-        error: err.message || 'Erro ao registrar uso da assinatura'
-      };
-    }
-  }, []);
-
-  // ✅ NOVO: Buscar mapa completo de assinantes
-  const getSubscribersMap = useCallback(async (): Promise<Map<string, ActiveSubscription>> => {
-    if (currentBarbershopIdRef.current) {
-      await fetchActiveSubscriptions(currentBarbershopIdRef.current);
-    }
-    return activeSubscriptions;
-  }, [activeSubscriptions, fetchActiveSubscriptions]);
-
   const fetchAppointments = useCallback(async (barbershopId?: string) => {
     try {
       setLoading(true);
@@ -310,33 +256,6 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
       }
     }
   }, [fetchActiveSubscriptions]);
-
-  const checkSlotAvailability = useCallback(async (
-    barberId: string,
-    date: string,
-    time: string
-  ): Promise<boolean> => {
-    try {
-      const { data, error } = await supabase
-        .from('appointments')
-        .select('id')
-        .eq('barber_id', barberId)
-        .eq('date', date)
-        .eq('time', time)
-        .in('status', ['pendente', 'confirmado'])
-        .maybeSingle();
-
-      if (error && error.code !== 'PGRST116') {
-        console.error('❌ Erro ao verificar disponibilidade:', error);
-        return false;
-      }
-
-      return !data;
-    } catch (err) {
-      console.error('❌ Erro ao verificar slot:', err);
-      return false;
-    }
-  }, []);
 
   const sendCancellationNotification = useCallback(async (
     appointment: Appointment
@@ -510,7 +429,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
               schema: 'public',
               table: 'club_usage_history'
             },
-            (payload) => {
+            () => {
               // Quando um novo uso é registrado, atualiza o mapa
               fetchActiveSubscriptions(barbershopId);
             }
@@ -678,15 +597,10 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         updateStatus,
         deleteAppointment,
         fetchAppointments,
-        checkSlotAvailability,
         sendCancellationNotification,
         reservingSlots,
         loading,
-        // ✅ NOVAS FUNÇÕES EXPORTADAS
         checkCustomerSubscription,
-        recordSubscriptionUsage,
-        getSubscribersMap,
-        activeSubscriptions
       }}
     >
       {children}

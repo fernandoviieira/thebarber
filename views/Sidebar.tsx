@@ -13,9 +13,7 @@ import {
   ShieldCheck,
   Lock,
   X,
-  Ticket,
   Scissors,
-  Sparkles,
   Crown,
   ChevronRight,
   Star,
@@ -53,7 +51,6 @@ const SidebarItem = ({
   disabled = false,
   badge,
   highlight = false,
-  compact = false,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -62,7 +59,6 @@ const SidebarItem = ({
   disabled?: boolean;
   badge?: string;
   highlight?: boolean;
-  compact?: boolean;
 }) => (
   <button
     onClick={onClick}
@@ -436,7 +432,6 @@ const Sidebar: React.FC<SidebarProps> = ({
             active={activeTab === 'config'}
             onClick={() => onTabChange('config')}
             disabled={isBlocked}
-            compact
           />
         </nav>
 

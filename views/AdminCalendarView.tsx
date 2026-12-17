@@ -778,7 +778,6 @@ Deseja agendar para este horário?`)) {
 
           {timeSlots.map((slot, slotIndex) => {
             const isFullHourSlot = isFullHour(slot);
-            const targetDateDay = format(currentDate, 'yyyy-MM-dd');
             const { slotIndex: currentSlotIndex, minutesIntoSlot: currentMinutesIntoSlot } = getCurrentTimePosition();
             const isCurrentSlot = isToday && slotIndex === currentSlotIndex;
 

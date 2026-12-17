@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
-    Users,
-    Plus,
-    CheckCircle2,
-    TrendingUp,
-    Ticket,
-    X,
-    UserPlus,
-    Trash2,
-    Edit3,
-    Loader2,
-    Activity
+  Users,
+  Plus,
+  CheckCircle2,
+  TrendingUp,
+  Ticket,
+  X,
+  Trash2,
+  Edit3,
+  Loader2,
+  Activity
 } from 'lucide-react';
 
 // ─────────────────────────────────────────
@@ -63,12 +62,10 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
     const [activeTab, setActiveTab] = useState<'plans' | 'subscribers'>('plans');
     const [plans, setPlans] = useState<Plan[]>([]);
     const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
-    const [customers, setCustomers] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
     const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
     const [newPlan, setNewPlan] = useState({ name: '', description: '', price: '', limit: '' });
-    const [newSub, setNewSub] = useState({ customerId: '', planId: '' });
 
     useEffect(() => {
         if (barbershopId) fetchData();
@@ -113,13 +110,6 @@ export default function ClubManagement({ barbershopId }: { barbershopId: string 
             } else {
                 setSubscribers(subsData as any);
             }
-
-            const { data: custData } = await supabase
-                .from('customers')
-                .select('id, name, phone')
-                .eq('barbershop_id', barbershopId)
-                .order('name');
-            if (custData) setCustomers(custData);
 
         } catch (error) {
             console.error('Erro geral:', error);

@@ -1,8 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import {
-  Users, Plus, Search, Phone, CreditCard,
-  History, Calendar, Loader2, X, CheckCircle2, Trash2, Edit3, Save, PackagePlus, UserMinus, MessageCircle, Cake
+  Users,
+  Plus,
+  Search,
+  Phone,
+  Loader2,
+  X,
+  CheckCircle2,
+  Trash2,
+  Edit3,
+  Save,
+  PackagePlus,
+  UserMinus,
+  MessageCircle,
+  Cake
 } from 'lucide-react';
 
 const CustomersModule = ({ barbershopId }: { barbershopId: string | null }) => {

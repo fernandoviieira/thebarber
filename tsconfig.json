@@ -25,7 +25,9 @@
       ]
     },
     "allowImportingTsExtensions": true,
-    "noEmit": true
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
   },
   "include": [
     "**/*.ts",
@@ -34,8 +36,6 @@
   "exclude": [
     "node_modules",
     "dist",
-    "android",
-    "ios",
     "supabase/functions"
   ]
 }
