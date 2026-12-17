@@ -6,7 +6,6 @@ export default {
     './index.html',
     './App.tsx',
     './index.tsx',
-    './constants.tsx',
     './views/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',
   ],

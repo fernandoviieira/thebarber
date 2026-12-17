@@ -29,10 +29,12 @@ pg_ctl -D "$DATA" -o "-p $PORT" -l "$WORK/pg.log" -w start >/dev/null 2>&1
 for f in "$ROOT"/supabase/migrations/*.sql; do
   echo "== migration $(basename "$f")"
   # supabase_vault só existe na plataforma Supabase
-  sed 's/^CREATE EXTENSION IF NOT EXISTS "supabase_vault".*/-- vault omitido no teste local/' "$f" \
-    | "${PSQL[@]}" -d test --single-transaction 2>&1 | grep -v "transaction in progress" || true
-  # falha se a migration não aplicou (psql com ON_ERROR_STOP retorna != 0)
-  [ "${PIPESTATUS[1]}" -eq 0 ] || { echo "Falha ao aplicar $(basename "$f")"; exit 1; }
+  status=0
+  out=$(sed 's/^CREATE EXTENSION IF NOT EXISTS "supabase_vault".*/-- vault omitido no teste local/' "$f" \
+    | "${PSQL[@]}" -d test --single-transaction 2>&1) || status=$?
+  printf '%s\n' "$out" | grep -v "transaction in progress" || true
+  # psql com ON_ERROR_STOP retorna != 0 se a migration falhou
+  [ "$status" -eq 0 ] || { echo "Falha ao aplicar $(basename "$f")"; exit 1; }
 done
 
 echo "== testes de RLS (compare cada resultado com o 'esperado' do título)"

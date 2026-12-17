@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { SERVICES as DEFAULT_SERVICES, BARBERS as DEFAULT_BARBERS } from '../constants';
 import {
   Clock, Star, MapPin, ChevronRight, Award, Scissors,
   Loader2, Ticket, CheckCircle2, X, Crown, Zap, Shield,

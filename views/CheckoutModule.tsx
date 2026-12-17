@@ -390,37 +390,6 @@ const CheckoutModule: React.FC<CheckoutProps> = ({
     }
   }, [valorTotalAbsoluto, hasComboInCart, hasSubscriberService, isMisto, isInitialized, paymentMethod]);
 
-  const checkSubscriptionByPhone = useCallback(async (phone: string) => {
-    if (!phone || phone === 'Balcão' || !barbershopId) return;
-    setCheckingSubscriber(true);
-
-    try {
-      const cleanPhone = phone.replace(/\D/g, '');
-
-      const { data, error } = await supabase
-        .from('club_subscriptions')
-        .select(`
-        id,
-        status,
-        plan:plan_id ( id, name, limit_services ),
-        profile:customer_id ( phone ) 
-      `)
-        .eq('status', 'active')
-        .eq('barbershop_id', barbershopId)
-        .filter('profile.phone', 'ilike', `%${cleanPhone}%`)
-        .maybeSingle();
-
-      if (data) {
-        setIsSubscriber(true);
-        setActiveSubscription({ /* ... dados da sub ... */ });
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setCheckingSubscriber(false);
-    }
-  }, [barbershopId]);
-
   const { netValue, taxasCartao } = useMemo(() => {
     let liquidoTotal = 0;
     let totalTaxas = 0;

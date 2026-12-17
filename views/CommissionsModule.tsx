@@ -7,6 +7,7 @@ import {
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { ptBR } from 'date-fns/locale';
+import { buildCommissionReport } from '../lib/commissions';
 
 const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) => {
     const [loading, setLoading] = useState(true);
@@ -62,93 +63,13 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                 .lte('date', endIso);
 
             if (barbersData && salesData) {
-                setReportData(barbersData.map(barber => {
-                    const mySales = salesData.filter(sale =>
-                        sale.barber_id === barber.id ||
-                        (!sale.barber_id && sale.barber === barber.name)
-                    );
-
-                    const myAdvances = advancesData?.filter(adv => adv.barber_id === barber.id) || [];
-                    const totalAdvancesPeriod = myAdvances.reduce((acc, curr) => acc + Number(curr.amount), 0);
-
-                    const salesWithDetailedItems = mySales.map(sale => {
-                        const rawServiceStr = sale.service || 'Serviço';
-                        const parts = rawServiceStr.split(' + ').map((p: string) => p.trim());
-
-                        let detailedItems = parts.map((part: string) => {
-                            let itemPrice = 0;
-                            const isGorjeta = part.toLowerCase().includes('gorjeta');
-                            const isProduct = part.toLowerCase().includes('(produto)');
-
-                            if (isGorjeta) {
-                                const match = part.match(/\d+\.?\d*/);
-                                itemPrice = match ? parseFloat(match[0]) : 0;
-                                return { name: part, price: itemPrice, commission: itemPrice, isProduct: false, isGorjeta: true };
-                            } else if (isProduct) {
-                                const productName = part.replace(/\(Produto\)\s+/i, '').trim();
-                                const foundProduct = inventoryData?.find((p: any) => p.name.trim() === productName);
-                                itemPrice = foundProduct ? Number(foundProduct.price_sell) : 0;
-                                const productRate = foundProduct ? Number(foundProduct.commission_rate) : 0;
-                                return { name: part, price: itemPrice, commission: itemPrice * (productRate / 100), isProduct: true, isGorjeta: false };
-                            } else {
-                                const cleanServiceName = part.split(' x')[0].trim();
-                                const qtyMatch = part.match(/x(\d+)/);
-                                const quantity = qtyMatch ? parseInt(qtyMatch[1]) : 1;
-                                const foundService = servicesData?.find((s: any) =>
-                                    s.name.trim().toLowerCase() === cleanServiceName.toLowerCase()
-                                );
-                                const unitPrice = foundService ? Number(foundService.price) : 0;
-                                itemPrice = unitPrice * quantity;
-                                return {
-                                    name: part,
-                                    price: itemPrice,
-                                    commission: itemPrice * (barber.commission_rate / 100),
-                                    isProduct: false,
-                                    isGorjeta: false
-                                };
-                            }
-                        });
-
-                        const comissaoPelaSomaDosItens = detailedItems.reduce(
-                            (acc: number, item: any) => acc + item.commission, 0
-                        );
-
-                        const comissaoPeloValorPago = Number(sale.price) * (barber.commission_rate / 100);
-
-                        const totalVendaComissao = sale.service.includes('(Produto)')
-                            ? comissaoPelaSomaDosItens  
-                            : comissaoPeloValorPago;     
-                        const hasDiscount =
-                            sale.original_price &&
-                            Number(sale.original_price) > Number(sale.price);
-
-                        if (hasDiscount && !sale.service.includes('(Produto)') && comissaoPelaSomaDosItens > 0) {
-                            const ratio = totalVendaComissao / comissaoPelaSomaDosItens;
-                            detailedItems = detailedItems.map((item: any) => ({
-                                ...item,
-                                commission: item.isGorjeta ? item.commission : item.commission * ratio
-                            }));
-                        }
-
-                        return {
-                            ...sale,
-                            detailedItems,
-                            comissaoTotalVenda: totalVendaComissao
-                        };
-                    });
-
-                    return {
-                        ...barber,
-                        atendimentos: salesWithDetailedItems.length,
-                        totalBruto: salesWithDetailedItems.reduce((acc: number, curr: any) => acc + Number(curr.price), 0),
-                        currentRate: barber.commission_rate || 0,
-                        expenses: totalAdvancesPeriod,
-                        advancesList: myAdvances,
-                        totalComissaoCalculada: salesWithDetailedItems.reduce((acc: number, sale: any) => acc + sale.comissaoTotalVenda, 0),
-                        totalGorjetas: salesWithDetailedItems.reduce((acc: number, sale: any) => acc + (Number(sale.tip_amount) || 0), 0),
-                        detalhes: salesWithDetailedItems
-                    };
-                }));
+                setReportData(buildCommissionReport(
+                    barbersData,
+                    salesData,
+                    advancesData || [],
+                    servicesData || [],
+                    inventoryData || []
+                ));
             }
         } catch (e) {
             console.error("❌ Erro ao buscar comissões:", e);

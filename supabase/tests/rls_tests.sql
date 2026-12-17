@@ -92,3 +92,5 @@ select subscription_status, (trial_ends_at - now())::interval(0) as trial from b
 \echo '23. novo dono vira admin da propria loja (esperado UPDATE ok) e da Loja A (esperado ERRO)'
 begin; :novo update profiles set barbershop_id='d1000000-0000-0000-0000-000000000000' where id='d0000000-0000-0000-0000-000000000001'; commit;
 begin; :novo update profiles set barbershop_id='a1000000-0000-0000-0000-000000000000' where id='d0000000-0000-0000-0000-000000000001'; commit;
+\echo '24. cria barbearia com slug reservado "admin" (esperado ERRO de constraint)'
+begin; :novo insert into barbershops (name, slug, owner_id) values ('X','admin','d0000000-0000-0000-0000-000000000001'); commit;

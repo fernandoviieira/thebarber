@@ -87,7 +87,9 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
   const [activeSubscriptions, setActiveSubscriptions] = useState<Map<string, ActiveSubscription>>(new Map());
 
   const mountedRef = useRef(true);
-  const channelRef = useRef<RealtimeChannel | null>(null);
+  const channelsRef = useRef<RealtimeChannel[]>([]);
+  const authUserIdRef = useRef<string | null | undefined>(undefined);
+  const setupGenRef = useRef(0);
   const currentBarbershopIdRef = useRef<string | undefined>(undefined);
 
   // ✅ NOVO: Buscar todos os assinantes ativos da barbearia
@@ -367,10 +369,20 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     mountedRef.current = true;
 
-    const setupRealtime = async () => {
+    const teardownChannels = () => {
+      channelsRef.current.forEach(ch => supabase.removeChannel(ch));
+      channelsRef.current = [];
+    };
+
+    // Roda no carregamento e sempre que o usuário logado muda (login/logout dentro do SPA).
+    const setupRealtime = async (user: { id: string } | null) => {
+      const gen = ++setupGenRef.current;
+      const isStale = () => gen !== setupGenRef.current || !mountedRef.current;
+      teardownChannels();
       try {
-        const { data: { user } } = await supabase.auth.getUser();
         if (!user) {
+          setAppointments([]);
+          setLoading(false);
           return;
         }
 
@@ -380,8 +392,10 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
           .eq('id', user.id)
           .maybeSingle();
 
+        if (isStale()) return;
         if (profileError) {
           console.error('❌ Erro ao buscar perfil:', profileError);
+          setLoading(false);
           return;
         }
 
@@ -394,11 +408,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         }
 
         await fetchAppointments(barbershopId);
-
-        if (channelRef.current) {
-          await supabase.removeChannel(channelRef.current);
-          channelRef.current = null;
-        }
+        if (isStale()) return;
 
         const channelConfig: any = {
           event: '*',
@@ -471,7 +481,6 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
             }
           });
 
-        channelRef.current = channel;
 
         // ✅ NOVO: Canal para atualizações de assinaturas
         const subsChannel = supabase
@@ -508,20 +517,28 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
           )
           .subscribe();
 
+        channelsRef.current = [channel, subsChannel, usageChannel];
       } catch (err) {
         console.error('❌ Erro ao configurar realtime:', err);
         setLoading(false);
       }
     };
 
-    setupRealtime();
+    // INITIAL_SESSION é emitido logo na inscrição, então isso cobre também o primeiro carregamento.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const userId = session?.user?.id ?? null;
+      if (userId === authUserIdRef.current) return; // refresh de token etc.
+      authUserIdRef.current = userId;
+      // fora do callback para não travar o lock interno do supabase-js
+      setTimeout(() => setupRealtime(session?.user ?? null), 0);
+    });
 
     return () => {
       mountedRef.current = false;
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
-        channelRef.current = null;
-      }
+      setupGenRef.current++;
+      authUserIdRef.current = undefined;
+      subscription.unsubscribe();
+      teardownChannels();
     };
   }, [fetchAppointments, fetchActiveSubscriptions]);
 

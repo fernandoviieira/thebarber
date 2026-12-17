@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { isReservedRoute } from '../lib/routes';
 import { supabase } from '@/lib/supabase';
 import { Store, Globe, CheckCircle, Loader2, Phone } from 'lucide-react';
 
@@ -20,6 +21,7 @@ const CreateBarbershop: React.FC = () => {
 
   async function handleCreate() {
     if (!name || !slug) return alert("Nome e URL são obrigatórios.");
+    if (isReservedRoute(slug)) return alert("Esta URL é reservada pelo sistema. Escolha outro nome.");
     setIsSubmitting(true);
 
     try {

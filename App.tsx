@@ -22,8 +22,8 @@ import ResetPassword from './views/ResetPassword';
 import LandingPage from './views/LandingPage';
 import Sidebar from './views/Sidebar';
 import Login from './views/Login';
-import { MOCK_USER } from './constants';
 import { supabase } from '@/lib/supabase';
+import { isReservedRoute } from '@/lib/routes';
 import { Calendar, Settings, Plus, ShieldCheck, LogOut, LayoutDashboard } from 'lucide-react';
 
 type ViewState = 'landing' | 'client' | 'admin' | 'booking' | 'profile' | 'my_appointments' | 'settings' | 'create_barbershop' | 'subscription_plans' | 'reset_password';
@@ -116,8 +116,7 @@ const AppContent: React.FC = () => {
     if (isResetPasswordRoute.current) return;
 
     const pathSlug = window.location.pathname.split('/')[1];
-    const reservedRoutes = ['admin', 'login', 'profile', 'settings', 'create_barbershop', 'my_appointments', 'registrar', 'reset-password', 'clube', ''];
-    if (isAdmin && barbershopSlug && pathSlug && !reservedRoutes.includes(pathSlug)) {
+    if (isAdmin && barbershopSlug && pathSlug && !isReservedRoute(pathSlug)) {
       if (pathSlug !== barbershopSlug) {
         localStorage.setItem('last_visited_slug', pathSlug);
         setTimeout(() => {
@@ -132,9 +131,8 @@ const AppContent: React.FC = () => {
 
     const handleLocationChange = () => {
       const pathSlug = window.location.pathname.split('/')[1];
-      const reservedRoutes = ['admin', 'login', 'profile', 'settings', 'create_barbershop', 'my_appointments', 'registrar', 'reset-password', ''];
 
-      if (isAdmin && barbershopSlug && pathSlug && !reservedRoutes.includes(pathSlug)) {
+      if (isAdmin && barbershopSlug && pathSlug && !isReservedRoute(pathSlug)) {
         if (pathSlug !== barbershopSlug && previousSlug.current !== pathSlug) {
           previousSlug.current = pathSlug;
           setTimeout(() => {
@@ -162,7 +160,6 @@ const AppContent: React.FC = () => {
     if (isResetPasswordRoute.current) return;
 
     const path = window.location.pathname.split('/')[1];
-    const reservedRoutes = ['admin', 'login', 'profile', 'settings', 'create_barbershop', 'my_appointments', 'registrar', 'reset-password', ''];
 
     const isValidSlug = (s: string) => /^[a-z0-9-_]{1,80}$/i.test(s);
 
@@ -180,7 +177,7 @@ const AppContent: React.FC = () => {
       } else if (session && view === 'landing') {
         setView('profile');
       }
-    } else if (!reservedRoutes.includes(path)) {
+    } else if (!isReservedRoute(path)) {
       // Só atualiza o slug se ele for realmente diferente do atual
       if (urlSlug !== path) {
         localStorage.setItem('last_visited_slug', path);
@@ -190,19 +187,12 @@ const AppContent: React.FC = () => {
       setView('create_barbershop');
     }
 
-    // 2. MANIFEST PWA - VERSÃO FINAL OTIMIZADA
+    // 2. MANIFEST PWA da barbearia (api/manifest/[slug].ts, mesmo domínio)
     if (urlSlug) {
-      const manifestLink = document.getElementById('manifest-link') as HTMLLinkElement;
-      if (manifestLink) {
-        const baseApi = "https://api.contafacilpro.com.br";
-
-        // Adicionamos ?v= + timestamp para forçar o Chrome a baixar de novo
-        const newManifestHref = `${baseApi}/api/manifest/${urlSlug}?v=${Date.now()}`;
-
-        if (manifestLink.href !== newManifestHref) {
-          manifestLink.setAttribute('crossorigin', 'use-credentials');
-          manifestLink.href = newManifestHref;
-        }
+      const manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+      const href = `/api/manifest/${encodeURIComponent(urlSlug)}`;
+      if (manifestLink && manifestLink.getAttribute('href') !== href) {
+        manifestLink.setAttribute('href', href);
       }
     }
     // 3. OUVINTE DE AUTH (SUPABASE)
@@ -251,7 +241,6 @@ const AppContent: React.FC = () => {
       if (error) throw error;
 
       const normalizedCurrentPath = (currentPath || '').trim().toLowerCase();
-      const reservedRoutes = ['admin', 'login', 'profile', 'settings', 'create_barbershop', 'my_appointments', 'registrar', 'reset-password', ''];
       const isRegistrarRoute = normalizedCurrentPath === 'registrar';
 
 
@@ -277,7 +266,7 @@ const AppContent: React.FC = () => {
             new Date(barbershopData.expires_at) > now;
           setIsBlocked(!isTrialActive && !isSubscriptionActive);
 
-          if (normalizedCurrentPath && !reservedRoutes.includes(normalizedCurrentPath) && normalizedCurrentPath !== barbershopData.slug) {
+          if (normalizedCurrentPath && !isReservedRoute(normalizedCurrentPath) && normalizedCurrentPath !== barbershopData.slug) {
             window.history.pushState({}, '', `/${barbershopData.slug}`);
             setUrlSlug(barbershopData.slug);
 
@@ -291,7 +280,7 @@ const AppContent: React.FC = () => {
             return;
           }
 
-          if (!normalizedCurrentPath || reservedRoutes.includes(normalizedCurrentPath)) {
+          if (!normalizedCurrentPath || isReservedRoute(normalizedCurrentPath)) {
             setUrlSlug(barbershopData.slug);
           }
         }
@@ -306,7 +295,7 @@ const AppContent: React.FC = () => {
 
           profile.role = 'admin';
         }
-        else if (normalizedCurrentPath && !reservedRoutes.includes(normalizedCurrentPath)) {
+        else if (normalizedCurrentPath && !isReservedRoute(normalizedCurrentPath)) {
           const { data: bData } = await supabase
             .from('barbershops')
             .select('id, name, slug, subscription_status, trial_ends_at, expires_at, current_plan')
@@ -398,7 +387,7 @@ const AppContent: React.FC = () => {
       } else {
         setIsAdmin(false);
         if (allowRedirect && !hasRedirected.current) {
-          if (urlSlug || (normalizedCurrentPath !== '' && !reservedRoutes.includes(normalizedCurrentPath))) {
+          if (urlSlug || (normalizedCurrentPath !== '' && !isReservedRoute(normalizedCurrentPath))) {
             setView('client');
           } else {
             setView('profile');

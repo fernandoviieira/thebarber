@@ -58,6 +58,11 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
     setLastUpdate(Date.now());
   }, [appointments]);
 
+  // O vínculo cliente→barbearia pode ser gravado logo após o login; garante dados frescos ao abrir a tela.
+  useEffect(() => {
+    if (barbershopId) fetchAppointments(barbershopId);
+  }, [barbershopId, fetchAppointments]);
+
   const isDateInRange = (appointmentDate: string) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
