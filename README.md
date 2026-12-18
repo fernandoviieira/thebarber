@@ -134,3 +134,19 @@ select created_at, release, url, message from client_errors order by created_at 
   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
   `invoice.payment_succeeded`, `customer.subscription.updated` e
   `customer.subscription.deleted`.
+
+## App Android (Play Store)
+
+O app Android é uma TWA (Trusted Web Activity) em [`android/`](android/): abre o site em tela cheia, então toda mudança publicada na Vercel já chega no app sem nova versão na loja.
+
+- Pacote: `com.barberspro.app`. O domínio é provado por [`public/.well-known/assetlinks.json`](public/.well-known/assetlinks.json); sem ele o app mostra a barra do navegador.
+- A chave de upload e as senhas ficam **fora do repositório** (`signing.env` + `.jks`). Perder a chave impede publicar atualizações.
+- Gerar uma versão (JDK 17 e Android SDK):
+
+  ```bash
+  JAVA_HOME=... ANDROID_HOME=... SIGNING_ENV=.../signing.env ./android/build-release.sh
+  ```
+
+  Antes de cada envio, aumente `versionCode`/`versionName` em `android/app/build.gradle`.
+- Com a assinatura de apps do Google Play ativada, a Play Console mostra a impressão digital SHA-256 da **chave de assinatura do app**. Ela precisa ser adicionada também ao `assetlinks.json`, ao lado da chave de upload.
+- Trocar o domínio exige atualizar `hostName` em `android/app/build.gradle` e publicar uma nova versão.

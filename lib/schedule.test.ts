@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brasiliaNow, canClientCancel, findNextFreeTime, isIntervalFree, minutesToTime, minutesUntil, parseDurationMinutes, timeToMinutes } from './schedule';
+import { brasiliaNow, canClientCancel, findNextFreeTime, isIntervalFree, minutesToTime, minutesUntil, parseDurationMinutes, timeToMinutes, toLocalISODate } from './schedule';
 
 const busy = [
   { start: timeToMinutes('10:00'), end: timeToMinutes('10:30'), appointmentId: 'a' },
@@ -57,5 +57,10 @@ describe('cancelamento com antecedência', () => {
   it('brasiliaNow usa o fuso de Brasília', () => {
     // 2026-12-18 01:15 UTC = 2026-12-17 22:15 em Brasília (UTC-3)
     expect(brasiliaNow(new Date('2026-12-18T01:15:00Z'))).toEqual({ date: '2026-12-17', time: '22:15' });
+  });
+  it('toLocalISODate usa o dia do calendário local, não UTC', () => {
+    // 23:30 local continua sendo o mesmo dia, em qualquer fuso
+    expect(toLocalISODate(new Date(2026, 11, 17, 23, 30))).toBe('2026-12-17');
+    expect(toLocalISODate(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 });

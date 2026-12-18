@@ -175,7 +175,7 @@ const Login: React.FC = () => {
             <span className="h-9 w-9 rounded-lg bg-amber-500 text-zinc-950 flex items-center justify-center">
               <Scissors size={18} />
             </span>
-            <span className="font-semibold text-white truncate">{currentBarbershop ? currentBarbershop.name : 'BarberPro'}</span>
+            <span className="font-semibold text-white truncate">{currentBarbershop ? currentBarbershop.name : 'BarbersPro'}</span>
           </div>
 
           <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>

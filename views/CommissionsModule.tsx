@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
+import { brasiliaNow, toLocalISODate } from '@/lib/schedule';
 import {
     Users, ChevronDown, ChevronUp, Wallet, Save,
     Loader2, Percent, Calendar as CalendarIcon, MinusCircle, Printer, Filter, Scissors, Package, TrendingUp, X, FileText
@@ -28,8 +29,8 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
     const fetchCommissions = async () => {
         setLoading(true);
         try {
-            const startIso = startDate?.toISOString().split('T')[0];
-            const endIso = endDate?.toISOString().split('T')[0];
+            const startIso = (startDate ? toLocalISODate(startDate) : undefined);
+            const endIso = (endDate ? toLocalISODate(endDate) : undefined);
 
             const { data: shopData } = await supabase
                 .from('barbershops').select('name').eq('id', barbershopId).single();
@@ -257,7 +258,7 @@ const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) =>
                                                             onClick={() => {
                                                                 const d = (document.getElementById(`desc-${barber.id}`) as HTMLInputElement).value;
                                                                 const v = (document.getElementById(`val-${barber.id}`) as HTMLInputElement).value;
-                                                                if (d && v) handleAddAdvance(barber.id, d, Number(v), new Date().toISOString().split('T')[0]);
+                                                                if (d && v) handleAddAdvance(barber.id, d, Number(v), brasiliaNow().date);
                                                             }}
                                                             className="bg-red-500 text-white font-semibold text-xs rounded-lg p-2 hover:bg-red-600 transition-colors"
                                                         >

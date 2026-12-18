@@ -40,24 +40,23 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Barbers Pro',
-        short_name: 'Barbers',
-        description: 'Gestão Inteligente com IA Sarah',
-        theme_color: '#f59e0b',
-        background_color: '#0f1115',
+        id: '/',
+        name: 'BarbersPro',
+        short_name: 'BarbersPro',
+        description: 'Agenda online, caixa, comissões e clientes da sua barbearia.',
+        lang: 'pt-BR',
+        dir: 'ltr',
+        categories: ['business', 'productivity'],
+        theme_color: '#09090b',
+        background_color: '#09090b',
         display: 'standalone',
+        orientation: 'portrait',
         start_url: '/',
+        scope: '/',
         icons: [
-          {
-            src: 'icon-192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'icon-512.png',
-            sizes: '512x512',
-            type: 'image/png'
-          }
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }
     })

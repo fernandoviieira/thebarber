@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
+import { brasiliaNow } from '@/lib/schedule';
 import {
   MinusCircle,
   Trash2,
@@ -77,7 +78,7 @@ const ExpensesModule: React.FC<ExpensesModuleProps> = ({ barbershopId }) => {
       amount: Number(amount),
       category,
       payment_method: paymentMethod,
-      date: new Date().toISOString().split('T')[0]
+      date: brasiliaNow().date
     }]);
 
     if (!error) {

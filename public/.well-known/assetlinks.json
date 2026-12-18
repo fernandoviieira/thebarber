@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.barberspro.app",
+      "sha256_cert_fingerprints": [
+        "20:08:95:C2:18:AC:0A:C3:8B:01:3A:98:43:9B:93:A5:4A:64:59:7E:58:A6:B1:E6:66:08:44:4A:D4:84:B1:67"
+      ]
+    }
+  }
+]

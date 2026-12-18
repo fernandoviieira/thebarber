@@ -58,6 +58,13 @@ export const findNextFreeTime = (
   return null;
 };
 
+/**
+ * Data YYYY-MM-DD pelo calendário local do aparelho (não UTC).
+ * toISOString() converte para UTC: depois das 21h em Brasília já seria o dia seguinte.
+ */
+export const toLocalISODate = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 /** Data (YYYY-MM-DD) e hora (HH:MM) atuais em Brasília, independente do fuso do aparelho */
 export const brasiliaNow = (now: Date = new Date()): { date: string; time: string } => {
   const date = new Intl.DateTimeFormat('en-CA', {

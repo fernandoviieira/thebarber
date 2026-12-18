@@ -1,0 +1,13 @@
+# Gerados pelo Gradle / máquina local
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+# Nunca versionar chave de assinatura nem pacotes gerados
+*.jks
+*.keystore
+*.apk
+*.aab
+*.idsig
