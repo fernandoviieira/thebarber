@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 
 /**
  * Peças do design system BarberPro (tema escuro, acento âmbar).
- * Tipografia: Inter; títulos em caixa normal; rótulos pequenos podem usar <Overline>.
+ * Tipografia: Barlow no texto; h1/h2 em Barlow Condensed caixa alta (index.css), h3 em Barlow Condensed; rótulos pequenos podem usar <Overline>.
  */
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');

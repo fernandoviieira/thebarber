@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { isReservedRoute } from '../lib/routes';
+import { isReservedRoute } from '@/lib/routes';
 import { supabase } from '@/lib/supabase';
 import { Store, Globe, CheckCircle, Loader2, Phone } from 'lucide-react';
 import { notify } from '@/lib/dialog';

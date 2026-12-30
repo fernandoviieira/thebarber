@@ -8,7 +8,7 @@ import {
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import { ptBR } from 'date-fns/locale';
-import { buildCommissionReport } from '../lib/commissions';
+import { buildCommissionReport } from '@/lib/commissions';
 import { notify, confirmDialog } from '@/lib/dialog';
 
 const CommissionsModule = ({ barbershopId }: { barbershopId: string | null }) => {

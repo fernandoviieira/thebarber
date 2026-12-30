@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '@/lib/supabase';
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import type { Tables, TablesUpdate } from '../lib/database.types';
-import { toLocalISODate } from '../lib/schedule';
+import type { Tables, TablesUpdate } from '@/lib/database.types';
+import { toLocalISODate } from '@/lib/schedule';
 
 export interface Appointment {
   id: string;

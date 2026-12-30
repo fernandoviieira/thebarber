@@ -19,12 +19,12 @@ import {
   type PriceContext,
   type SplitValues,
 } from '@/lib/checkout';
-import { useCheckoutData } from './checkout/useCheckoutData';
-import CustomerTipPanel from './checkout/CustomerTipPanel';
-import BarberPicker from './checkout/BarberPicker';
-import CatalogPicker from './checkout/CatalogPicker';
-import CartList from './checkout/CartList';
-import PaymentPanel from './checkout/PaymentPanel';
+import { useCheckoutData } from './useCheckoutData';
+import CustomerTipPanel from './CustomerTipPanel';
+import BarberPicker from './BarberPicker';
+import CatalogPicker from './CatalogPicker';
+import CartList from './CartList';
+import PaymentPanel from './PaymentPanel';
 import { notify, confirmDialog } from '@/lib/dialog';
 
 interface CheckoutProps {

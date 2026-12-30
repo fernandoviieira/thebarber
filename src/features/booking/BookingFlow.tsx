@@ -11,7 +11,7 @@ import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/lib/database.types';
 import { parseDurationMinutes } from '@/lib/schedule';
 import { APPOINTMENT_WHATSAPP_ENABLED } from '@/lib/features';
-import WaitlistPrompt from './booking/WaitlistPrompt';
+import WaitlistPrompt from './WaitlistPrompt';
 import { notify } from '@/lib/dialog';
 
 type WorkDay = { active: boolean; start: string; end: string };

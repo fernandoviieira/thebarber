@@ -31,12 +31,19 @@ pública de agendamento (`/<slug>`) e um painel de gestão.
 ## Arquitetura
 
 ```
-App.tsx                        rotas (React Router): /, /login, /registrar, /:slug, /:slug/agendar,
-                               /:slug/perfil, /:slug/agendamentos, /:slug/admin/:tab
-lib/auth.tsx                   sessão + perfil (papel, barbearia) via contexto
-views/, components/            telas
-lib/                           client Supabase tipado, tipos do banco, regras puras (+ testes),
-                               diálogos do app (dialog.tsx) e registro de erros (errorReporter.ts)
+src/main.tsx                   ponto de entrada (monta o App, registra erros)
+src/App.tsx                    rotas (React Router): /, /login, /registrar, /:slug, /:slug/agendar,
+                               /:slug/perfil, /:slug/agendamentos, /:slug/admin/:tab, /plataforma
+src/features/                  telas, agrupadas por área:
+  auth/                        login e redefinição de senha
+  account/                     perfil do usuário e criação da barbearia
+  booking/                     área do cliente: início, agendamento, meus horários, lista de espera
+  admin/                       painel da barbearia (agenda em calendar/, caixa em checkout/)
+  marketing/                   página inicial e páginas legais (privacidade, termos)
+  platform/                    painel privado da plataforma
+src/components/                peças compartilhadas (ui, Header, Turnstile, ErrorBoundary...)
+src/lib/                       client Supabase tipado, sessão (auth.tsx), tipos do banco, regras puras
+                               (+ testes), diálogos (dialog.tsx) e registro de erros (errorReporter.ts)
 api/manifest/[slug].ts         Vercel Edge Function: manifest PWA por barbearia
 supabase/functions/            Edge Functions: checkout, portal, clube, webhook, WhatsApp,
                                lembretes/lista de espera (send-reminders, via pg_cron), IA
@@ -102,7 +109,7 @@ Toda mudança de schema é uma migration nova em `supabase/migrations/`:
 # 1. crie supabase/migrations/<timestamp>_<descricao>.sql
 npm run test:db                   # 2. valide do zero
 supabase db push                  # 3. aplique no projeto linkado
-supabase gen types typescript --linked --schema public > lib/database.types.ts
+supabase gen types typescript --linked --schema public > src/lib/database.types.ts
 ```
 
 Não altere o schema pelo Dashboard: o repositório deixaria de refletir o banco.

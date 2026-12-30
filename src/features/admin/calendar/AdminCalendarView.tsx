@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
-import '../index.css';
 import { supabase } from '@/lib/supabase';
 import {
   Plus,
@@ -33,9 +32,9 @@ import {
   timeToMinutes,
   type BusyInterval,
 } from '@/lib/schedule';
-import type { Appointment, Barber, BookingDraft, Service, SubscriberInfo, ViewMode } from './calendar/types';
-import AppointmentDetailsModal from './calendar/AppointmentDetailsModal';
-import NewAppointmentModal from './calendar/NewAppointmentModal';
+import type { Appointment, Barber, BookingDraft, Service, SubscriberInfo, ViewMode } from './types';
+import AppointmentDetailsModal from './AppointmentDetailsModal';
+import NewAppointmentModal from './NewAppointmentModal';
 import { notify, confirmDialog } from '@/lib/dialog';
 
 interface CalendarProps {

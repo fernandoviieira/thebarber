@@ -2,7 +2,7 @@
 // As decisões de navegação ficam nas rotas (App.tsx); aqui só se carrega o estado.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { supabase } from './supabase';
 
 export interface ShopInfo {
   name: string;

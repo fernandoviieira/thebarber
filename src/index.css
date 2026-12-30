@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Base do design system BarberPro: Inter, fundo zinc-950, texto zinc-100 */
+/* Base do design system BarberPro: Barlow (texto) e Barlow Condensed (títulos), fundo zinc-950, texto zinc-100 */
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -11,7 +11,17 @@
   body {
     @apply bg-zinc-950 text-zinc-100 font-sans antialiased;
     margin: 0;
-    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  /* títulos com cara de letreiro: estreitos e em caixa alta */
+  h1,
+  h2 {
+    @apply font-display uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  h3 {
+    @apply font-display;
   }
 
   /* foco visível e consistente para teclado */

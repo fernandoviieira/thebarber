@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useBooking } from './BookingContext';
+import { useBooking } from '@/features/booking/BookingContext';
 import { supabase } from '@/lib/supabase';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
