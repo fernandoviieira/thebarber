@@ -7,7 +7,10 @@ import {
   Zap,
   ChevronRight,
   PlayCircle,
-  Star,
+  QrCode,
+  Smartphone,
+  BellRing,
+  Crown,
   Scissors,
   CheckCircle2,
   BarChart3,
@@ -17,6 +20,7 @@ import {
   BadgeCheck,
   X,
 } from "lucide-react";
+import { LEGAL } from "@/lib/legal";
 
 interface LandingPageProps {
   onLogin: () => void;
@@ -31,9 +35,9 @@ type Feature = {
   bullets: string[];
 };
 
-type Testimonial = {
-  name: string;
-  shop: string;
+type Highlight = {
+  icon: React.ReactNode;
+  title: string;
   text: string;
 };
 
@@ -48,60 +52,62 @@ const LandingPage: React.FC<LandingPageProps> = ({
     () => [
       {
         icon: <Calendar size={28} />,
-        title: "Agenda que reduz faltas",
+        title: "Agenda online 24h",
         description:
-          "Confirmações e lembretes para blindar seus horários — na prática, até 47% menos faltas.",
+          "O cliente escolhe serviço, barbeiro e horário pelo link da sua barbearia, a qualquer hora.",
         bullets: [
-          "Agendamento online 24h",
-          "Confirmação e lembretes automáticos",
-          "Bloqueios, encaixes e controle de agenda",
+          "Lembrete automático no WhatsApp antes do horário",
+          "Lista de espera: o cliente pede aviso se abrir um horário",
+          "Encaixes lançados por você direto na agenda",
         ],
       },
       {
         icon: <TrendingUp size={28} />,
-        title: "Financeiro sem achismo",
+        title: "Caixa e comissões",
         description:
-          "Veja lucro, comissões e faturamento em tempo real. Fechamento do dia rápido e sem discussão.",
+          "Cada atendimento lançado entra no caixa e na comissão do barbeiro. No fim do dia, a conta já está feita.",
         bullets: [
-          "Comissões por barbeiro",
-          "Relatórios por período, serviço e profissional",
-          "Fluxo de caixa simples e direto",
+          "Comissão calculada por barbeiro",
+          "Fluxo de caixa, despesas e estoque",
+          "Faturamento e lucro por período",
         ],
       },
       {
         icon: <Users size={28} />,
-        title: "Recorrência (Clube VIP)",
+        title: "Clube de assinatura",
         description:
-          "Crie planos de assinatura para aumentar ticket e trazer previsibilidade de caixa.",
+          "Crie planos mensais para seus clientes e tenha uma receita que se repete todo mês.",
         bullets: [
-          "Planos mensais (VIP)",
-          "Benefícios e regras por plano",
-          "Visão clara de clientes recorrentes",
+          "Preço e limite de serviços por plano",
+          "Pagamento do cliente pelo cartão, todo mês",
+          "Lista de assinantes ativos",
         ],
       },
     ],
     []
   );
 
-  const testimonials: Testimonial[] = useMemo(
+  const highlights: Highlight[] = useMemo(
     () => [
       {
-        name: "Ricardo “Bigode” Santos",
-        shop: "Barbearia Old School",
-        text:
-          "Eu vivia refém do WhatsApp. Hoje a agenda fica organizada, diminuiu falta e eu voltei a focar no atendimento.",
+        icon: <Smartphone size={18} />,
+        title: "App com a sua logo",
+        text: "O cliente instala o app da sua barbearia no celular, com a sua logo no ícone, e agenda por ali.",
       },
       {
-        name: "Felipe Garrido",
-        shop: "Elite Cut Unidade 01",
-        text:
-          "A parte de comissões e relatórios ajudou demais. Dá pra enxergar o resultado do dia sem planilha.",
+        icon: <QrCode size={18} />,
+        title: "QR Code para o balcão",
+        text: "Baixe um cartaz pronto com o QR Code da sua barbearia. O cliente aponta a câmera e já cai na sua agenda.",
       },
       {
-        name: "Amanda Rocha",
-        shop: "Studio Fade & Brow",
-        text:
-          "O agendamento online mudou a percepção de profissionalismo. O cliente entra e já sente que a barbearia é ‘de verdade’.",
+        icon: <BellRing size={18} />,
+        title: "Lembrete no WhatsApp",
+        text: "Antes do horário, o cliente recebe um lembrete automático. Você escolhe com quantas horas de antecedência.",
+      },
+      {
+        icon: <Crown size={18} />,
+        title: "Clube de assinatura",
+        text: "Venda planos mensais para os clientes fiéis e acompanhe quem está ativo.",
       },
     ],
     []
@@ -132,16 +138,16 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </a>
 
           <div className="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wide text-zinc-400">
-            <a className="hover:text-white transition-colors" href="/">
+            <a className="hover:text-white transition-colors" href="#recursos">
               Recursos
             </a>
-            <a className="hover:text-white transition-colors" href="/">
-              Resultados
+            <a className="hover:text-white transition-colors" href="#provas">
+              No app
             </a>
-            <a className="hover:text-white transition-colors" href="/">
+            <a className="hover:text-white transition-colors" href="#preco">
               Preço
             </a>
-            <a className="hover:text-white transition-colors" href="/">
+            <a className="hover:text-white transition-colors" href="#faq">
               FAQ
             </a>
           </div>
@@ -177,7 +183,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-6xl mx-auto text-center relative z-10">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-8 animate-pulse">
               <Zap size={12} className="text-amber-400" />
-              Gestão de Elite para Barbearias
+              Agenda online e gestão para barbearias
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-7xl font-semibold tracking-tight leading-[0.95] mb-6">
@@ -189,11 +195,9 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </h1>
 
             <p className="text-zinc-300/90 text-base md:text-xl max-w-3xl mx-auto mb-10 font-medium leading-relaxed">
-              O BarbersPro organiza sua agenda, reduz faltas em{" "}
-              <span className="text-amber-400 font-semibold">47%</span>, controla
-              comissões e mostra seu lucro do dia — por{" "}
-              <span className="text-amber-400 font-semibold">R$ 89/mês</span> no
-              plano inicial.
+              O cliente agenda pelo link da sua barbearia e recebe lembrete no WhatsApp.
+              Você fecha o dia com a comissão de cada barbeiro calculada. Teste{" "}
+              <span className="text-amber-400 font-semibold">20 dias grátis</span>, sem cartão.
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center gap-4">
@@ -214,23 +218,22 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 aria-label="Ver demonstração"
               >
                 <PlayCircle size={18} />
-                Ver demonstração{" "}
-                <span className="text-amber-400">• R$ 89/mês</span>
+                Ver demonstração
               </button>
             </div>
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
               <span className="inline-flex items-center gap-2">
-                <Users size={14} className="text-amber-500" />
-                1.200+ clientes ativos
+                <Timer size={14} className="text-amber-500" />
+                20 dias grátis, sem cartão
               </span>
               <span className="inline-flex items-center gap-2">
-                <CheckCircle2 size={14} className="text-amber-500" />
-                47% menos faltas
+                <MessageCircle size={14} className="text-amber-500" />
+                Lembrete no WhatsApp
               </span>
               <span className="inline-flex items-center gap-2">
                 <CreditCard size={14} className="text-amber-500" />
-                Plano inicial: R$ 89/mês
+                A partir de R$ 69,90/mês
               </span>
             </div>
 
@@ -247,34 +250,34 @@ const LandingPage: React.FC<LandingPageProps> = ({
               <div className="absolute -top-24 -right-24 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl" />
 
               <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mb-3">
-                Menos faltas. <span className="text-amber-500">Mais caixa.</span>
+                Menos mensagem. <span className="text-amber-500">Mais controle.</span>
               </h2>
 
               <p className="text-zinc-400 leading-relaxed mb-6">
-                O que mata o faturamento não é só “falta de cliente”. É agenda bagunçada,
-                buraco por no-show e falta de visão do dinheiro. Aqui você resolve isso de ponta a ponta.
+                Responder "tem horário hoje?" o dia inteiro, anotar no caderno e fazer a conta da comissão
+                na calculadora. O BarbersPro junta agenda, caixa e comissões num lugar só.
               </p>
 
               <div className="grid grid-cols-2 gap-4">
                 <StatCard
                   icon={<CheckCircle2 size={18} />}
-                  label="No-show"
-                  value="47% menos faltas"
+                  label="Teste grátis"
+                  value="20 dias, sem cartão"
                 />
                 <StatCard
-                  icon={<Users size={18} />}
-                  label="Base ativa"
-                  value="1.200+ clientes"
+                  icon={<MessageCircle size={18} />}
+                  label="Lembrete"
+                  value="WhatsApp automático"
                 />
                 <StatCard
                   icon={<CreditCard size={18} />}
-                  label="Plano inicial"
-                  value="R$ 89/mês"
+                  label="Mensal"
+                  value="R$ 89,90"
                 />
                 <StatCard
                   icon={<Timer size={18} />}
-                  label="Operação"
-                  value="Rotina mais leve"
+                  label="Anual"
+                  value="R$ 69,90 por mês"
                 />
               </div>
 
@@ -286,13 +289,13 @@ const LandingPage: React.FC<LandingPageProps> = ({
               </button>
 
               <p className="mt-3 text-xs text-zinc-500">
-                Plano inicial por R$ 89/mês. (Ajuste benefícios do plano conforme sua oferta.)
+                Você testa tudo por 20 dias e só escolhe o plano depois.
               </p>
             </div>
 
             <div className="lg:col-span-7 grid md:grid-cols-2 gap-6">
-              {testimonials.map((t) => (
-                <TestimonialCard key={t.name} {...t} />
+              {highlights.map((h) => (
+                <HighlightCard key={h.title} {...h} />
               ))}
             </div>
           </div>
@@ -341,21 +344,22 @@ const LandingPage: React.FC<LandingPageProps> = ({
               <div className="mt-8 rounded-2xl border border-white/5 bg-zinc-950/60 p-6">
                 <div className="flex items-center gap-2 text-amber-500 font-semibold text-xs">
                   <ShieldCheck size={16} />
-                  Controle & Segurança
+                  Seus dados protegidos
                 </div>
                 <p className="mt-3 text-zinc-400 text-sm leading-relaxed">
-                  Controle de acesso por perfil e visão de operação para dono/gerente/barbeiro — sem bagunça de permissões.
+                  Só você vê o caixa, as comissões e os dados dos clientes da sua barbearia. O cliente vê só os próprios horários.
                 </p>
               </div>
 
               <div className="mt-4 rounded-2xl border border-white/5 bg-zinc-950/60 p-6">
                 <div className="flex items-center gap-2 text-amber-500 font-semibold text-xs">
                   <BadgeCheck size={16} />
-                  Prova real
+                  Ajuda para começar
                 </div>
                 <p className="mt-3 text-zinc-400 text-sm leading-relaxed">
-                  Barbearias usando o BarbersPro reportam <span className="text-amber-400 font-semibold">47% menos faltas</span> e já somam
-                  <span className="text-amber-400 font-semibold"> 1.200+ clientes ativos</span>.
+                  Precisa de ajuda para cadastrar serviços e barbeiros? Escreva para{" "}
+                  <a href={`mailto:${LEGAL.contactEmail}`} className="text-amber-400 hover:text-amber-300">{LEGAL.contactEmail}</a>{" "}
+                  que configuramos com você.
                 </p>
               </div>
             </div>
@@ -369,12 +373,12 @@ const LandingPage: React.FC<LandingPageProps> = ({
               <StepCard
                 step="02"
                 title="Ative agendamento online 24h"
-                desc="Cliente agenda sozinho — menos mensagens, mais tempo para atender."
+                desc="Mande o link ou deixe o QR Code no balcão. O cliente agenda sozinho e você atende sem parar para responder mensagem."
               />
               <StepCard
                 step="03"
-                title="Reduza faltas com confirmações"
-                desc="Lembretes e confirmação para proteger seus horários (47% menos faltas)."
+                title="Lembrete automático no WhatsApp"
+                desc="Antes do horário, o cliente recebe um lembrete. Você escolhe com quantas horas de antecedência."
               />
               <StepCard
                 step="04"
@@ -390,10 +394,10 @@ const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-10">
               <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
-                Comece no <span className="text-amber-500">Plano Inicial</span>
+                Planos <span className="text-amber-500">BarbersPro</span>
               </h2>
               <p className="mt-4 text-zinc-400">
-                Valor direto, sem enrolação — feito para se pagar com poucos agendamentos.
+                Todos os planos têm os mesmos recursos. Teste 20 dias grátis antes de escolher.
               </p>
             </div>
 
@@ -402,11 +406,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="absolute -top-16 -right-16 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl" />
 
                 <div className="text-xs font-semibold text-amber-400">
-                  Plano inicial
+                  Mensal
                 </div>
 
                 <div className="mt-3 flex items-end gap-2">
-                  <div className="text-5xl font-semibold tracking-tight">R$ 89</div>
+                  <div className="text-5xl font-semibold tracking-tight">R$ 89,90</div>
                   <div className="text-zinc-400 font-semibold text-sm mb-1">
                     /mês
                   </div>
@@ -419,11 +423,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   </li>
                   <li className="flex gap-2">
                     <CheckCircle2 size={18} className="text-amber-500 mt-0.5" />
-                    <span>Rotina com 47% menos faltas</span>
+                    <span>Lembrete automático no WhatsApp</span>
                   </li>
                   <li className="flex gap-2">
                     <CheckCircle2 size={18} className="text-amber-500 mt-0.5" />
-                    <span>Comissões + relatórios + visão do lucro</span>
+                    <span>Caixa, comissões, estoque e clube de assinatura</span>
                   </li>
                 </ul>
 
@@ -435,39 +439,38 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 </button>
 
                 <p className="mt-3 text-xs text-zinc-500">
-                  Dica: se você tiver mais planos, duplique esse card e compare lado a lado.
+                  20 dias grátis, sem cartão. Cancele quando quiser.
                 </p>
               </div>
 
               <div className="rounded-3xl border border-white/5 bg-zinc-900/40 p-8">
                 <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                  Por que converte
+                  Pague menos por mês
                 </div>
 
                 <h3 className="mt-3 text-2xl font-semibold tracking-tight">
-                  Menos buracos, mais retorno
+                  Semestral e anual
                 </h3>
 
                 <p className="mt-3 text-zinc-400 leading-relaxed">
-                  O BarbersPro tira a agenda do improviso e coloca você no controle.
-                  Resultado direto: agenda mais cheia, menos perda por falta e mais previsibilidade.
+                  Os mesmos recursos do mensal, com pagamento a cada 6 ou 12 meses.
                 </p>
 
                 <div className="mt-6 grid gap-3">
                   <MiniProof
                     icon={<CheckCircle2 size={18} />}
-                    title="47% menos faltas"
-                    desc="Protege seus horários mais valiosos e reduz buracos no dia."
+                    title="Semestral: R$ 79,90 por mês"
+                    desc="R$ 479,40 a cada 6 meses."
                   />
                   <MiniProof
                     icon={<Users size={18} />}
-                    title="1.200+ clientes ativos"
-                    desc="Tração real com barbearias rodando no dia a dia."
+                    title="Anual: R$ 69,90 por mês"
+                    desc="R$ 838,80 por ano."
                   />
                   <MiniProof
                     icon={<BarChart3 size={18} />}
-                    title="Dinheiro claro"
-                    desc="Relatórios e visão do lucro para decisões rápidas."
+                    title="Mensal: R$ 89,90"
+                    desc="Cobrado todo mês no cartão."
                   />
                 </div>
               </div>
@@ -488,8 +491,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </h2>
 
             <p className="text-black/85 font-bold text-base md:text-lg mb-8 md:mb-10 max-w-2xl mx-auto">
-              Agenda profissional + menos faltas + dinheiro claro — por{" "}
-              <span className="font-semibold">R$ 89/mês</span> no plano inicial.
+              Agenda online, lembrete no WhatsApp, caixa e comissões. Teste 20 dias grátis e escolha o plano depois.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -514,15 +516,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
             <div className="mt-8 flex flex-wrap justify-center gap-4 text-xs font-semibold text-black/70">
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 size={14} />
-                47% menos faltas
+                20 dias grátis
               </span>
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 size={14} />
-                1.200+ ativos
+                Sem cartão para testar
               </span>
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 size={14} />
-                R$ 89/mês
+                A partir de R$ 69,90/mês
               </span>
             </div>
           </div>
@@ -543,7 +545,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             <div className="grid gap-3">
               <FAQItem
                 q="Qual é o valor para começar?"
-                a="O plano inicial custa R$ 89/mês. Você já começa com o essencial para organizar agenda, reduzir faltas e controlar a operação."
+                a="Você testa 20 dias grátis, sem cartão. Depois escolhe entre o Mensal (R$ 89,90), o Semestral (R$ 479,40 a cada 6 meses) ou o Anual (R$ 838,80 por ano). Todos têm os mesmos recursos."
               />
               <FAQItem
                 q="Isso substitui o WhatsApp?"
@@ -551,15 +553,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
               />
               <FAQItem
                 q="Consigo controlar comissões por barbeiro?"
-                a="Sim. Você define regras e acompanha valores por período, reduzindo erro e ruído no fechamento."
+                a="Sim. Você define a porcentagem de cada barbeiro e o app calcula a comissão de cada atendimento lançado no caixa."
               />
               <FAQItem
                 q="Funciona com mais de um barbeiro?"
-                a="Sim. A ideia é exatamente organizar operação com equipe, horários e visão de resultados."
+                a="Sim. Cada barbeiro tem os próprios dias e horários de trabalho, e o cliente escolhe com quem quer cortar."
               />
               <FAQItem
-                q="O que significa 47% menos faltas?"
-                a="É o resultado observado com confirmações e lembretes, reduzindo no-show e protegendo horários nobres."
+                q="Como o cliente chega até a minha agenda?"
+                a="Pelo link da sua barbearia, que você manda no WhatsApp ou no Instagram, ou pelo QR Code que o app gera para você imprimir e deixar no balcão."
               />
             </div>
           </div>
@@ -577,7 +579,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </span>
         </div>
         <p className="text-xs text-zinc-600 font-semibold uppercase tracking-wide">
-          © 2026 BARBERSPRO TECH — SOFTWARE DE GESTÃO PROFISSIONAL
+          © 2026 BarbersPro · Agenda e gestão para barbearias
         </p>
         <nav className="mt-4 flex items-center justify-center gap-5 text-xs text-zinc-500">
           <a href="/privacidade" className="hover:text-zinc-300 transition-colors">Política de Privacidade</a>
@@ -688,31 +690,14 @@ const FeatureCard: React.FC<Feature> = ({ icon, title, description, bullets }) =
   );
 }
 
-const TestimonialCard: React.FC<Testimonial> = ({ name, shop, text }) => {
+const HighlightCard: React.FC<Highlight> = ({ icon, title, text }) => {
   return (
     <div className="p-8 rounded-2xl bg-zinc-900 border border-zinc-800 relative shadow-2xl">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex gap-1">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star key={i} size={14} className="text-amber-500 fill-amber-500" />
-          ))}
-        </div>
-        <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500 inline-flex items-center gap-2">
-          <Scissors size={14} className="text-amber-500" />
-          Cliente
-        </span>
+      <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 inline-flex items-center justify-center mb-5">
+        {icon}
       </div>
-
-      <p className="text-zinc-200 mb-6 font-medium leading-relaxed">
-        “{text}”
-      </p>
-
-      <div>
-        <h4 className="font-semibold text-sm">{name}</h4>
-        <p className="text-amber-500 text-xs font-semibold mt-1">
-          {shop}
-        </p>
-      </div>
+      <h3 className="font-semibold text-lg">{title}</h3>
+      <p className="mt-2 text-zinc-400 leading-relaxed">{text}</p>
     </div>
   );
 }

@@ -15,6 +15,8 @@ const IGNORED = [
   /^Script error\.?$/i,
   /chrome-extension:|moz-extension:|safari-extension:/i,
   /AbortError/i,
+  // sessão expirada ou encerrada em outro aparelho: o supabase-js desloga e o app volta para o login
+  /Invalid Refresh Token|Refresh Token Not Found/i,
   // regras de negócio validadas no banco (mensagens para o usuário, não bugs)
   /entra em conflito com outro agendamento|acabou de ser reservado|Cancelamento pelo app|não possui mais créditos/i,
 ];
@@ -36,6 +38,8 @@ export function reportError(value: unknown, context?: Record<string, unknown>): 
   const err = toError(value);
   const text = `${err.message}\n${err.stack ?? ''}`;
   if (IGNORED.some((re) => re.test(text))) return;
+  // sem internet no aparelho: falha de rede esperada, não é bug
+  if (navigator.onLine === false && /Failed to fetch|NetworkError|Load failed/i.test(text)) return;
 
   sent += 1;
   reporting = true;

@@ -100,6 +100,11 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
 
   const mountedRef = useRef(true);
   const channelsRef = useRef<RealtimeChannel[]>([]);
+  /** quando o canal da agenda caiu (null = conectado) e o aviso de queda longa */
+  const realtimeDownSinceRef = useRef<number | null>(null);
+  const realtimeAlertRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** barbearia cuja agenda está em tempo real, para atualizar ao voltar do segundo plano */
+  const liveShopRef = useRef<string | null>(null);
   const authUserIdRef = useRef<string | null | undefined>(undefined);
   const setupGenRef = useRef(0);
   const currentBarbershopIdRef = useRef<string | undefined>(undefined);
@@ -304,6 +309,10 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     const teardownChannels = () => {
       channelsRef.current.forEach(ch => supabase.removeChannel(ch));
       channelsRef.current = [];
+      if (realtimeAlertRef.current) clearTimeout(realtimeAlertRef.current);
+      realtimeAlertRef.current = null;
+      realtimeDownSinceRef.current = null;
+      liveShopRef.current = null;
     };
 
     // Roda no carregamento e sempre que o usuário logado muda (login/logout dentro do SPA).
@@ -405,10 +414,29 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
             }
           })
           .subscribe((status) => {
-            if (status === 'CHANNEL_ERROR') {
-              console.error('❌ Erro no canal realtime');
-            } else if (status === 'TIMED_OUT') {
-              console.error('⏰ Timeout no canal realtime');
+            if (isStale()) return;
+            if (status === 'SUBSCRIBED') {
+              // voltou depois de uma queda: busca de novo o que pode ter mudado enquanto estava fora
+              if (realtimeDownSinceRef.current !== null) {
+                realtimeDownSinceRef.current = null;
+                if (realtimeAlertRef.current) clearTimeout(realtimeAlertRef.current);
+                realtimeAlertRef.current = null;
+                void fetchAppointments(barbershopId);
+              }
+              return;
+            }
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+              // Quedas curtas são normais (celular bloqueado, aba em segundo plano, troca de rede, token
+              // renovado) e o supabase-js reconecta sozinho. Só registra como erro se não voltar em 2 minutos.
+              console.warn(status === 'TIMED_OUT' ? '⏰ Timeout no canal realtime' : '❌ Erro no canal realtime');
+              if (realtimeDownSinceRef.current === null) {
+                realtimeDownSinceRef.current = Date.now();
+                realtimeAlertRef.current = setTimeout(() => {
+                  if (realtimeDownSinceRef.current !== null && !isStale()) {
+                    console.error('Canal realtime da agenda sem reconectar há 2 minutos');
+                  }
+                }, 120_000);
+              }
             }
           });
 
@@ -449,6 +477,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
           .subscribe();
 
         channelsRef.current = [channel, subsChannel, usageChannel];
+        liveShopRef.current = barbershopId;
       } catch (err) {
         console.error('❌ Erro ao configurar realtime:', err);
         setLoading(false);
@@ -464,7 +493,19 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
       setTimeout(() => setupRealtime(session?.user ?? null), 0);
     });
 
+    // Celular bloqueado ou aba em segundo plano por mais de 1 minuto: a conexão pode ter caído
+    // sem aviso, então recarrega a agenda ao voltar.
+    let hiddenAt: number | null = null;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
+      hiddenAt = null;
+      if (away > 60_000 && liveShopRef.current) void fetchAppointments(liveShopRef.current);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       mountedRef.current = false;
       setupGenRef.current++;
       authUserIdRef.current = undefined;
