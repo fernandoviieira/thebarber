@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { notify } from '@/lib/dialog';
+import { SUPPORT_WHATSAPP_NUMBER } from '@/lib/legal';
 import { isLicenseBlocked, useAuth } from '@/lib/auth';
 
 type CheckoutState = 'idle' | 'confirming' | 'confirmed' | 'pending';
@@ -144,8 +145,6 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
     });
     return () => { cancelled = true; };
   }, []);
-
-  const WHATSAPP_NUMBER = '5541988252335';
 
   const PLANS: Plan[] = useMemo(
     () => [
@@ -322,7 +321,7 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
       'Pode me passar as instruções para pagamento?'
     ].join('\n');
 
-    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
