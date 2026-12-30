@@ -148,7 +148,7 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
         color: 'from-zinc-500 to-zinc-800',
       },
       {
-        id: 'price_1SwTpoCTbvM1pa7Er9JCBnPA',
+        id: 'price_1UsS7MCTbvM1pa7EPQA9kBeQ', // a cada 6 meses
         name: 'Semestral ELITE',
         price: '479,40',
         period: '6 meses',
@@ -244,7 +244,13 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
 
       if (error) {
         console.error('Erro Invoke:', error);
-        throw error;
+        let message = '';
+        try {
+          message = (await (error as { context?: Response }).context?.json())?.error ?? '';
+        } catch {
+          // resposta sem JSON
+        }
+        throw new Error(message || error.message);
       }
 
       if (data?.url) {

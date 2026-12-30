@@ -1,7 +1,7 @@
 // Checkout da licença BarberPro (assinatura da barbearia).
 import { requireShopAdmin, supabaseAdmin } from '../_shared/auth.ts';
 import { errorResponse, HttpError, json, preflight, readJson, requireString, trustedOrigin } from '../_shared/http.ts';
-import { LICENSE_PLANS, stripe } from '../_shared/stripe.ts';
+import { ACTIVE_SUBSCRIPTION_STATUSES, LICENSE_PLANS, stripe } from '../_shared/stripe.ts';
 
 Deno.serve(async (req) => {
   const pre = preflight(req);
@@ -16,8 +16,26 @@ Deno.serve(async (req) => {
     const user = await requireShopAdmin(req, barbershopId);
     if (!user.email) throw new HttpError(400, 'Usuário sem e-mail cadastrado');
 
-    // Só preços de licença: impede assinar a barbearia com um preço de plano clube (ou qualquer outro)
-    if (!LICENSE_PLANS[priceId]) throw new HttpError(400, 'Plano inválido');
+    // Só preços de licença à venda: impede usar preço de clube, de teste ou antigo
+    if (!LICENSE_PLANS[priceId]?.sellable) throw new HttpError(400, 'Plano inválido');
+
+    // Assinatura recorrente ainda valendo: uma segunda compra cobraria em dobro
+    const { data: current } = await supabaseAdmin
+      .from('barbershops')
+      .select('subscription_id')
+      .eq('id', barbershopId)
+      .maybeSingle();
+    if (current?.subscription_id?.startsWith('sub_')) {
+      try {
+        const sub = await stripe.subscriptions.retrieve(current.subscription_id);
+        if (ACTIVE_SUBSCRIPTION_STATUSES.has(sub.status) && !sub.cancel_at_period_end) {
+          throw new HttpError(409, 'Você já tem uma assinatura ativa. Para trocar de plano, cartão ou cancelar, use "Gerenciar assinatura".');
+        }
+      } catch (err) {
+        if (err instanceof HttpError) throw err;
+        // assinatura não encontrada no Stripe: segue para um checkout novo
+      }
+    }
 
     const price = await stripe.prices.retrieve(priceId);
     const isRecurring = price.type === 'recurring';

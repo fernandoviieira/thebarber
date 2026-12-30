@@ -2,7 +2,7 @@
 //
 // Eventos tratados (habilite-os no endpoint do Stripe):
 //   checkout.session.completed, checkout.session.async_payment_succeeded,
-//   invoice.payment_succeeded, invoice.payment_failed,
+//   invoice.paid (ou invoice.payment_succeeded), invoice.payment_failed,
 //   customer.subscription.updated, customer.subscription.deleted
 //
 // Respostas: 400 só para assinatura inválida; erro interno = 500 (o Stripe reenvia).
@@ -161,6 +161,8 @@ async function handleEvent(event: Stripe.Event) {
       return;
     }
 
+    // O endpoint de produção envia invoice.paid; os dois significam "fatura paga" (renovação)
+    case 'invoice.paid':
     case 'invoice.payment_succeeded': {
       const invoice = event.data.object as Stripe.Invoice;
       const subscriptionId = idOf(invoice.subscription as string | { id: string } | null);
