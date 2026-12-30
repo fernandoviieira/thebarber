@@ -177,7 +177,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             ) : null}
 
             <button
-              onClick={() => window.location.href = '/registrar'}
+              onClick={() => window.location.href = '/login'}
               className="text-xs font-semibold border border-amber-500/50 px-6 py-2.5 rounded-full hover:bg-amber-500 hover:text-black transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
               aria-label="Acessar o sistema"
             >

@@ -84,19 +84,23 @@ const useLogout = () => {
 
 // ---------- rotas de topo ----------
 
+/** Aberto como app instalado (tela inicial do celular), não numa aba do navegador */
+const isInstalledApp = () =>
+  window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+
 const HomeRoute: React.FC = () => {
   const { loading, session, profile } = useAuth();
   const navigate = useNavigate();
   if (loading) return <Spinner />;
+  // Quem já tem barbearia vai direto para ela (painel do dono ou página do cliente)
+  if (session && profile?.shop) return <Navigate to={homePathFor(profile)} replace />;
+
+  // No app instalado, abrir pela raiz volta para a última barbearia visitada.
+  // No navegador, a raiz é sempre a página de apresentação do BarbersPro.
   const lastSlug = getLastVisitedSlug();
-  if (!session) {
-    if (lastSlug) return <Navigate to={shopPath.home(lastSlug)} replace />;
-    return <LandingPage onLogin={() => navigate('/login')} supportWhatsAppUrl={SUPPORT_WHATSAPP_URL} />;
-  }
-  if (!profile?.shop && profile?.role !== 'admin' && lastSlug) {
-    return <Navigate to={shopPath.home(lastSlug)} replace />;
-  }
-  return <Navigate to={homePathFor(profile)} replace />;
+  if (lastSlug && isInstalledApp()) return <Navigate to={shopPath.home(lastSlug)} replace />;
+
+  return <LandingPage onLogin={() => navigate('/login')} supportWhatsAppUrl={SUPPORT_WHATSAPP_URL} />;
 };
 
 const LoginRoute: React.FC = () => {
