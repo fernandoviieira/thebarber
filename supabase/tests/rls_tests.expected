@@ -221,3 +221,92 @@ ERROR:  permission denied for function claim_waitlist_openings
 -------
      0
 
+##### ANTI-ABUSO #####
+39. cliente com o mesmo e-mail de um cadastro de customers da Loja B (esperado 0)
+ count 
+-------
+     0
+
+40. nome com link, nome com quebra de linha longa e telefone com texto (esperado 3 erros)
+          erro           
+-------------------------
+ Informe um nome válido.
+
+          erro           
+-------------------------
+ Informe um nome válido.
+
+            erro             
+-----------------------------
+ Informe um WhatsApp válido.
+
+41. data daqui a 90 dias e horario 25:00 (esperado Data invalida e Horario invalido)
+      erro      
+----------------
+ Data inválida.
+
+       erro        
+-------------------
+ Horário inválido.
+
+42. cliente ja tem 3 agendamentos em aberto na Loja A (esperado erro de limite)
+ abertos 
+---------
+       3
+
+                                        erro                                         
+-------------------------------------------------------------------------------------
+ Você já tem 3 agendamentos em aberto nesta barbearia. Cancele um para marcar outro.
+
+43. com vaga no limite: fora do horario da loja (21:00), fora do expediente do Ze (13:00) e no expediente (esperado 2 erros e true)
+                    erro                     
+---------------------------------------------
+ Horário fora do funcionamento da barbearia.
+
+                    erro                     
+---------------------------------------------
+ Horário fora do expediente do profissional.
+
+  ok  
+------
+ true
+
+ customer_name | customer_phone  
+---------------+-----------------
+ Cliente C     | (41) 99999-0000
+
+44. dono A agenda balcao sem telefone e fora do expediente (esperado true: regras de cliente nao valem para o admin)
+  ok  
+------
+ true
+
+45. cliente chama claim_whatsapp_notification (esperado ERRO de permissao)
+ERROR:  permission denied for function claim_whatsapp_notification
+46. backend reserva o aviso: ok, depois already_sent; cancelamento separado: ok
+ primeiro 
+----------
+ ok
+
+   segundo    
+--------------
+ already_sent
+
+ cancelamento 
+--------------
+ ok
+
+47. loja com 40 avisos na ultima hora (esperado rate_limited); Loja B nao e afetada (esperado ok)
+    loja_a    
+--------------
+ rate_limited
+
+ loja_b 
+--------
+ ok
+
+48. cliente cancela o agendamento ja notificado (esperado UPDATE 1: as marcas de aviso nao travam o cancelamento)
+BEGIN
+SET
+SET
+UPDATE 1
+COMMIT

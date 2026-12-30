@@ -159,3 +159,44 @@ begin; :anon select count(distinct r.id) as barbeiros, string_agg(distinct k, ',
 \echo '38. dono A le comissao e despesas do Ze (esperado 50 e 120); dono B nao ve barbeiros da Loja A (esperado 0)'
 begin; :donoa select commission_rate, expenses from barbers where id = 'ba000000-0000-0000-0000-000000000000'; commit;
 begin; :donob select count(*) from barbers where barbershop_id = 'a1000000-0000-0000-0000-000000000000'; commit;
+
+\echo '##### ANTI-ABUSO #####'
+\echo '39. cliente com o mesmo e-mail de um cadastro de customers da Loja B (esperado 0)'
+insert into customers (barbershop_id, name, phone, email) values ('b1000000-0000-0000-0000-000000000000','Vitima','41933330000','cliente@x');
+begin; :cli select count(*) from customers; commit;
+\echo '40. nome com link, nome com quebra de linha longa e telefone com texto (esperado 3 erros)'
+begin; :cli select create_appointment_safe('Promo acesse bit.ly/x','41999990000','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+3,'15:00',50,50,'pendente','a1000000-0000-0000-0000-000000000000')->>'error' as erro; commit;
+begin; :cli select create_appointment_safe(E'Oi\n' || repeat('spam ', 20),'41999990000','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+3,'15:00',50,50,'pendente','a1000000-0000-0000-0000-000000000000')->>'error' as erro; commit;
+begin; :cli select create_appointment_safe('Cliente','compre ja 41999990000','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+3,'15:00',50,50,'pendente','a1000000-0000-0000-0000-000000000000')->>'error' as erro; commit;
+\echo '41. data daqui a 90 dias e horario 25:00 (esperado Data invalida e Horario invalido)'
+begin; :cli select create_appointment_safe('Cliente','(41) 99999-0000','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+90,'15:00',50,50,'pendente','a1000000-0000-0000-0000-000000000000')->>'error' as erro; commit;
+begin; :cli select create_appointment_safe('Cliente','(41) 99999-0000','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+3,'25:00',50,50,'pendente','a1000000-0000-0000-0000-000000000000')->>'error' as erro; commit;
+\echo '42. cliente ja tem 3 agendamentos em aberto na Loja A (esperado erro de limite)'
+begin; :cli select count(*) as abertos from appointments where status in ('pendente','confirmado') and date >= current_date; commit;
+begin; :cli select create_appointment_safe('Cliente','(41) 99999-0000','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+3,'15:00',50,50,'pendente','a1000000-0000-0000-0000-000000000000')->>'error' as erro; commit;
+\echo '43. com vaga no limite: fora do horario da loja (21:00), fora do expediente do Ze (13:00) e no expediente (esperado 2 erros e true)'
+update appointments set status = 'cancelado' where user_id = 'c0000000-0000-0000-0000-000000000001' and time = '14:00';
+update barbers set work_days = (select jsonb_object_agg(d::text, '{"active":true,"start":"09:00","end":"12:00"}'::jsonb) from generate_series(0,6) d) where id = 'ba000000-0000-0000-0000-000000000000';
+begin; :cli select create_appointment_safe('Cliente','(41) 99999-0000','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+3,'21:00',50,50,'pendente','a1000000-0000-0000-0000-000000000000')->>'error' as erro; commit;
+begin; :cli select create_appointment_safe('Cliente','(41) 99999-0000','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+3,'13:00',50,50,'pendente','a1000000-0000-0000-0000-000000000000')->>'error' as erro; commit;
+begin; :cli select create_appointment_safe('  Cliente   C  ','(41) 99999-0000','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+3,'10:00',50,50,'pendente','a1000000-0000-0000-0000-000000000000')->>'success' as ok; commit;
+select customer_name, customer_phone from appointments where date = current_date + 3 and time = '10:00';
+\echo '44. dono A agenda balcao sem telefone e fora do expediente (esperado true: regras de cliente nao valem para o admin)'
+begin; :donoa select create_appointment_safe('Balcao 2','Balcão','Corte','Zé','ba000000-0000-0000-0000-000000000000',current_date+3,'19:00',50,50,'confirmado','a1000000-0000-0000-0000-000000000000')->>'success' as ok; commit;
+\echo '45. cliente chama claim_whatsapp_notification (esperado ERRO de permissao)'
+begin; :cli select claim_whatsapp_notification((select id from appointments where date = current_date + 3 and time = '10:00'), 'created'); commit;
+\echo '46. backend reserva o aviso: ok, depois already_sent; cancelamento separado: ok'
+select claim_whatsapp_notification((select id from appointments where date = current_date + 3 and time = '10:00'), 'created') as primeiro;
+select claim_whatsapp_notification((select id from appointments where date = current_date + 3 and time = '10:00'), 'created') as segundo;
+select claim_whatsapp_notification((select id from appointments where date = current_date + 3 and time = '10:00'), 'cancelled') as cancelamento;
+\echo '47. loja com 40 avisos na ultima hora (esperado rate_limited); Loja B nao e afetada (esperado ok)'
+insert into appointments (customer_name, customer_phone, service, barber, date, time, price, status, barbershop_id, notified_created_at)
+ select 'Lote', '41900000000', 'Corte', 'Zé', current_date + 10, '09:00', 50, 'finalizado', 'a1000000-0000-0000-0000-000000000000', now() from generate_series(1, 40);
+select claim_whatsapp_notification((select id from appointments where customer_name = 'Balcao 2'), 'created') as loja_a;
+insert into appointments (id, customer_name, customer_phone, service, barber, date, time, price, status, barbershop_id) values
+ ('e0000000-0000-0000-0000-000000000001', 'Loja B', '41900000001', 'Corte', 'X', current_date + 1, '09:00', 50, 'pendente', 'b1000000-0000-0000-0000-000000000000');
+select claim_whatsapp_notification('e0000000-0000-0000-0000-000000000001', 'created') as loja_b;
+\echo '48. cliente cancela o agendamento ja notificado (esperado UPDATE 1: as marcas de aviso nao travam o cancelamento)'
+\set QUIET off
+begin; :cli update appointments set status='cancelado' where date = current_date + 3 and time = '10:00'; commit;
+\set QUIET on

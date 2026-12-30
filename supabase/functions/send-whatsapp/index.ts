@@ -38,6 +38,16 @@ Deno.serve(async (req) => {
       throw new HttpError(409, 'Agendamento cancelado');
     }
 
+    // Cada agendamento recebe cada aviso uma vez só, com teto de avisos por hora na barbearia
+    const { data: claim, error: claimError } = await supabaseAdmin.rpc('claim_whatsapp_notification', {
+      p_appointment_id: app.id,
+      p_type: type,
+    });
+    if (claimError) throw new Error(`claim_whatsapp_notification: ${claimError.message}`);
+    if (claim === 'already_sent') return json(req, { skipped: 'already_sent' });
+    if (claim === 'rate_limited') throw new HttpError(429, 'Limite de avisos por hora atingido nesta barbearia');
+    if (claim !== 'ok') throw new HttpError(404, 'Agendamento não encontrado');
+
     const { data: shop } = await supabaseAdmin
       .from('barbershops')
       .select('phone')
@@ -73,12 +83,22 @@ Deno.serve(async (req) => {
         `${details}\n❌ _O cliente cancelou este agendamento._`;
     }
 
-    const [client, shopResult] = await Promise.all([
+    const [client, shopResult] = await Promise.allSettled([
       clientNumber ? sendText(clientNumber, clientMessage) : Promise.resolve(null),
       shopNumber ? sendText(shopNumber, shopMessage) : Promise.resolve(null),
     ]);
 
-    return json(req, { client, shop: shopResult });
+    const failure = [client, shopResult].find((r) => r.status === 'rejected');
+    const sentAny = [client, shopResult].some((r) => r.status === 'fulfilled' && r.value !== null);
+    if (failure && !sentAny) {
+      // Nada saiu: libera a marca para a próxima tentativa poder enviar
+      const column = type === 'created' ? 'notified_created_at' : 'notified_cancelled_at';
+      await supabaseAdmin.from('appointments').update({ [column]: null }).eq('id', app.id);
+      throw (failure as PromiseRejectedResult).reason;
+    }
+
+    const value = (r: PromiseSettledResult<unknown>) => (r.status === 'fulfilled' ? r.value : null);
+    return json(req, { client: value(client), shop: value(shopResult) });
   } catch (err) {
     return errorResponse(req, err, 'Erro ao enviar notificação');
   }

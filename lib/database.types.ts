@@ -28,6 +28,8 @@ export type Database = {
           gateway_fee: number | null
           id: string
           is_package_redemption: boolean | null
+          notified_cancelled_at: string | null
+          notified_created_at: string | null
           original_price: number | null
           payment_method: string | null
           price: number
@@ -54,6 +56,8 @@ export type Database = {
           gateway_fee?: number | null
           id?: string
           is_package_redemption?: boolean | null
+          notified_cancelled_at?: string | null
+          notified_created_at?: string | null
           original_price?: number | null
           payment_method?: string | null
           price: number
@@ -79,6 +83,8 @@ export type Database = {
           gateway_fee?: number | null
           id?: string
           is_package_redemption?: boolean | null
+          notified_cancelled_at?: string | null
+          notified_created_at?: string | null
           original_price?: number | null
           payment_method?: string | null
           price?: number
@@ -952,6 +958,10 @@ export type Database = {
           shop_name: string
           time: string
         }[]
+      }
+      claim_whatsapp_notification: {
+        Args: { p_appointment_id: string; p_type: string }
+        Returns: string
       }
       claim_waitlist_openings: {
         Args: Record<PropertyKey, never>
