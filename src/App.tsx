@@ -32,6 +32,7 @@ const LegalPage = lazy(() => import('@/features/marketing/LegalPage'));
 const PlatformAdmin = lazy(() => import('@/features/platform/PlatformAdmin'));
 import { supabase } from '@/lib/supabase';
 import { AuthProvider, homePathFor, useAuth, type ShopInfo } from '@/lib/auth';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/legal';
 import { getLastVisitedSlug, isShopSlug, setLastVisitedSlug, shopPath } from '@/lib/routes';
 
 /** carregamento de uma tela dentro do layout da loja (o cabeçalho continua visível) */
@@ -90,7 +91,7 @@ const HomeRoute: React.FC = () => {
   const lastSlug = getLastVisitedSlug();
   if (!session) {
     if (lastSlug) return <Navigate to={shopPath.home(lastSlug)} replace />;
-    return <LandingPage onLogin={() => navigate('/login')} />;
+    return <LandingPage onLogin={() => navigate('/login')} supportWhatsAppUrl={SUPPORT_WHATSAPP_URL} />;
   }
   if (!profile?.shop && profile?.role !== 'admin' && lastSlug) {
     return <Navigate to={shopPath.home(lastSlug)} replace />;

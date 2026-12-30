@@ -17,7 +17,8 @@ Deno.serve(async (req) => {
     if (!user.email) throw new HttpError(400, 'Usuário sem e-mail cadastrado');
 
     // Só preços de licença à venda: impede usar preço de clube, de teste ou antigo
-    if (!LICENSE_PLANS[priceId]?.sellable) throw new HttpError(400, 'Plano inválido');
+    const plan = LICENSE_PLANS[priceId];
+    if (!plan?.sellable) throw new HttpError(400, 'Plano inválido');
 
     // Assinatura recorrente ainda valendo: uma segunda compra cobraria em dobro
     const { data: current } = await supabaseAdmin
@@ -35,6 +36,13 @@ Deno.serve(async (req) => {
         if (err instanceof HttpError) throw err;
         // assinatura não encontrada no Stripe: segue para um checkout novo
       }
+    }
+
+    // Preço de fundador: só enquanto houver vaga entre as 10 primeiras barbearias
+    if (plan.founder) {
+      const { data: left, error: slotsError } = await supabaseAdmin.rpc('founder_slots_left');
+      if (slotsError) throw slotsError;
+      if ((left ?? 0) <= 0) throw new HttpError(409, 'As vagas de fundador acabaram. Escolha um dos outros planos.');
     }
 
     const price = await stripe.prices.retrieve(priceId);

@@ -418,3 +418,18 @@ ERROR:  new row for relation "barbershops" violates check constraint "barbershop
 ---------
  t
 
+##### PRECO DE FUNDADOR #####
+67. visitante consulta as vagas (esperado 10)
+ vagas 
+-------
+    10
+
+68. Loja A vira fundadora ativa (esperado 9) e depois cancela (esperado 10)
+ vagas 
+-------
+     9
+
+ vagas 
+-------
+    10
+

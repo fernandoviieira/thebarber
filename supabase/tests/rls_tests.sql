@@ -281,3 +281,12 @@ begin; :donoa update barbershops set logo_path = 'b1000000-0000-0000-0000-000000
 begin; :anon select logo_path from barbershops where id = 'a1000000-0000-0000-0000-000000000000'; commit;
 begin; :donob update barbershops set logo_path = null where id = 'a1000000-0000-0000-0000-000000000000'; commit;
 select logo_path is not null as manteve from barbershops where id = 'a1000000-0000-0000-0000-000000000000';
+
+\echo '##### PRECO DE FUNDADOR #####'
+\echo '67. visitante consulta as vagas (esperado 10)'
+begin; :anon select founder_slots_left() as vagas; commit;
+\echo '68. Loja A vira fundadora ativa (esperado 9) e depois cancela (esperado 10)'
+update barbershops set current_plan = 'Mensal Fundador', subscription_status = 'active' where id = 'a1000000-0000-0000-0000-000000000000';
+begin; :anon select founder_slots_left() as vagas; commit;
+update barbershops set subscription_status = 'canceled' where id = 'a1000000-0000-0000-0000-000000000000';
+begin; :anon select founder_slots_left() as vagas; commit;

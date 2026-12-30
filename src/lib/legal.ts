@@ -17,3 +17,8 @@ export const LEGAL = {
 } as const;
 
 export const LEGAL_PENDING = Object.values(LEGAL).some((v) => v.startsWith('['));
+
+/** WhatsApp do responsável pelo BarbersPro (botão da página inicial) */
+export const SUPPORT_WHATSAPP_NUMBER = '5541984872862';
+export const SUPPORT_WHATSAPP_URL =
+  `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent('Olá, Fernando! Vi o site do BarbersPro e quero saber mais.')}`;

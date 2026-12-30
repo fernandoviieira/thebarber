@@ -120,6 +120,9 @@ function formatExpiryLabel(daysRemaining: number) {
   return `Expira em ${daysRemaining} dias (corridos)`;
 }
 
+/** Mensal Fundador (R$ 69,90/mês), vendido só enquanto public.founder_slots_left() > 0 */
+const FOUNDER_PRICE_ID = 'price_1UsW4SCTbvM1pa7Ex99KYket';
+
 const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
   barbershopId,
   barbershopName,
@@ -132,6 +135,15 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
   const [isBillingLoading, setIsBillingLoading] = useState(false);
   const checkoutState = useCheckoutReturn();
+  const [founderSlots, setFounderSlots] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase.rpc('founder_slots_left').then(({ data }) => {
+      if (!cancelled && typeof data === 'number') setFounderSlots(data);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const WHATSAPP_NUMBER = '5541988252335';
 
@@ -414,6 +426,31 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
           Assine agora e libere acesso ilimitado
         </p>
       </div>
+
+      {/* PREÇO DE FUNDADOR: só enquanto houver vaga */}
+      {founderSlots !== null && founderSlots > 0 && (
+        <div className="rounded-3xl border-2 border-amber-500 bg-gradient-to-br from-amber-500/15 to-transparent p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+          <div className="flex-1 space-y-2">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold text-amber-400">
+              <Crown size={14} /> Preço de fundador · restam {founderSlots} de 10 vagas
+            </p>
+            <h3 className="text-3xl font-semibold text-white">R$ 69,90 por mês</h3>
+            <p className="text-sm text-zinc-300 max-w-xl">
+              Para as 10 primeiras barbearias. O valor fica fixo enquanto sua assinatura estiver ativa.
+              Os mesmos recursos dos outros planos.
+            </p>
+          </div>
+          <button
+            onClick={() => handleSubscribe(FOUNDER_PRICE_ID)}
+            disabled={(subscriptionStatus === 'active' && !isUrgent && !isExpired) || loadingPlanId === FOUNDER_PRICE_ID}
+            className="md:w-64 py-5 px-6 rounded-2xl font-semibold text-sm bg-amber-500 text-black hover:bg-amber-400 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loadingPlanId === FOUNDER_PRICE_ID
+              ? <Loader2 className="animate-spin" size={18} />
+              : <>Assinar como fundador <ArrowRight size={16} /></>}
+          </button>
+        </div>
+      )}
 
       {/* 3) GRID DE PLANOS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

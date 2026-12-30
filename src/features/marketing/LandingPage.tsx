@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import {
   Calendar,
   TrendingUp,
@@ -47,6 +48,15 @@ const LandingPage: React.FC<LandingPageProps> = ({
   supportWhatsAppUrl,
 }) => {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const [founderSlots, setFounderSlots] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase.rpc("founder_slots_left").then(({ data }) => {
+      if (!cancelled && typeof data === "number") setFounderSlots(data);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const features: Feature[] = useMemo(
     () => [
@@ -158,11 +168,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 href={supportWhatsAppUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold border border-white/10 px-4 py-2.5 rounded-full hover:bg-white/5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                className="inline-flex items-center gap-2 text-xs font-semibold border border-emerald-500/40 text-emerald-300 px-3 sm:px-4 py-2.5 rounded-full hover:bg-emerald-500/10 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
                 aria-label="Falar no WhatsApp"
               >
                 <MessageCircle size={14} />
-                WhatsApp
+                <span className="hidden sm:inline">WhatsApp</span>
               </a>
             ) : null}
 
@@ -357,7 +367,11 @@ const LandingPage: React.FC<LandingPageProps> = ({
                   Ajuda para começar
                 </div>
                 <p className="mt-3 text-zinc-400 text-sm leading-relaxed">
-                  Precisa de ajuda para cadastrar serviços e barbeiros? Escreva para{" "}
+                  Precisa de ajuda para cadastrar serviços e barbeiros? Chame no{" "}
+                  {supportWhatsAppUrl ? (
+                    <a href={supportWhatsAppUrl} target="_blank" rel="noreferrer" className="text-amber-400 hover:text-amber-300">WhatsApp</a>
+                  ) : "WhatsApp"}{" "}
+                  ou escreva para{" "}
                   <a href={`mailto:${LEGAL.contactEmail}`} className="text-amber-400 hover:text-amber-300">{LEGAL.contactEmail}</a>{" "}
                   que configuramos com você.
                 </p>
@@ -400,6 +414,27 @@ const LandingPage: React.FC<LandingPageProps> = ({
                 Todos os planos têm os mesmos recursos. Teste 20 dias grátis antes de escolher.
               </p>
             </div>
+
+            {founderSlots !== null && founderSlots > 0 && (
+              <div className="mb-6 rounded-3xl border-2 border-amber-500 bg-gradient-to-br from-amber-500/15 to-transparent p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
+                <div className="flex-1">
+                  <div className="text-xs font-semibold text-amber-400">
+                    Preço de fundador · restam {founderSlots} de 10 vagas
+                  </div>
+                  <div className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">R$ 69,90 por mês</div>
+                  <p className="mt-2 text-zinc-300 text-sm leading-relaxed max-w-xl">
+                    Para as 10 primeiras barbearias. O valor fica fixo enquanto a assinatura estiver ativa.
+                    Você testa 20 dias grátis e escolhe esse plano na tela de assinatura.
+                  </p>
+                </div>
+                <button
+                  onClick={() => window.location.href = '/registrar'}
+                  className="md:w-56 bg-amber-500 text-black px-6 py-4 rounded-2xl font-semibold text-sm hover:bg-amber-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                  Garantir minha vaga
+                </button>
+              </div>
+            )}
 
             <div className="grid md:grid-cols-2 gap-6">
               <div className="rounded-3xl border border-white/5 bg-zinc-950/60 p-8 relative overflow-hidden">

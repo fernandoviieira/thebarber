@@ -977,6 +977,7 @@ export type Database = {
     }
     Functions: {
       can_manage_shop_logo: { Args: { p_name: string }; Returns: boolean }
+      founder_slots_left: { Args: Record<PropertyKey, never>; Returns: number }
       appointment_starts_at: {
         Args: { p_date: string; p_time: string }
         Returns: string
