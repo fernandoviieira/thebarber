@@ -310,3 +310,10 @@ SET
 SET
 UPDATE 1
 COMMIT
+##### ANALISE COM IA #####
+49. backend grava a analise do dia e repete o mesmo dia (esperado ERRO de chave duplicada)
+ERROR:  duplicate key value violates unique constraint "ai_insights_pkey"
+50. dono, cliente e visitante leem ou gravam ai_insights (esperado ERRO de permissao nos 3)
+ERROR:  permission denied for table ai_insights
+ERROR:  permission denied for table ai_insights
+ERROR:  permission denied for table ai_insights

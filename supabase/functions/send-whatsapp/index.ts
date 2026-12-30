@@ -11,6 +11,12 @@ Deno.serve(async (req) => {
   const pre = preflight(req);
   if (pre) return pre;
 
+  // Desligado enquanto o número estiver sendo bloqueado; vale também para versões antigas do app.
+  // Para religar: secret APPOINTMENT_WHATSAPP_ENABLED=true (e a chave em lib/features.ts).
+  if (Deno.env.get('APPOINTMENT_WHATSAPP_ENABLED') !== 'true') {
+    return json(req, { skipped: 'disabled' });
+  }
+
   try {
     const user = await requireUser(req);
     const body = await readJson(req);

@@ -10,6 +10,7 @@ import { useBooking } from './BookingContext';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/lib/database.types';
 import { parseDurationMinutes } from '@/lib/schedule';
+import { APPOINTMENT_WHATSAPP_ENABLED } from '@/lib/features';
 import WaitlistPrompt from './booking/WaitlistPrompt';
 import { notify } from '@/lib/dialog';
 
@@ -440,7 +441,7 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
         await Promise.all([fetchAppointments(currentBarbershopId), loadBusySlots(currentBarbershopId)]);
 
         // A mensagem e os números são montados na edge function a partir do banco
-        if (result.appointment_id) {
+        if (APPOINTMENT_WHATSAPP_ENABLED && result.appointment_id) {
           const { error: funcError } = await supabase.functions.invoke('send-whatsapp', {
             body: { appointmentId: result.appointment_id, type: 'created' }
           });
@@ -855,7 +856,9 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
 
   const renderStep4 = () => (
     <div className="space-y-5 animate-in fade-in duration-200">
-      <StepHeader title="Seus dados" subtitle="Usamos seu WhatsApp para confirmar e lembrar do horário." />
+      <StepHeader title="Seus dados" subtitle={APPOINTMENT_WHATSAPP_ENABLED
+        ? 'Usamos seu WhatsApp para confirmar e lembrar do horário.'
+        : 'Usamos seu WhatsApp para lembrar do horário.'} />
 
       <div className="space-y-4">
         <div className="space-y-1.5">
@@ -941,7 +944,11 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
           <CheckCircle2 size={36} className="text-emerald-400" />
         </span>
         <h2 className="text-2xl font-semibold tracking-tight text-white">Agendado!</h2>
-        <p className="text-sm text-zinc-400">Você vai receber a confirmação no WhatsApp.</p>
+        <p className="text-sm text-zinc-400">
+          {APPOINTMENT_WHATSAPP_ENABLED
+            ? 'Você vai receber a confirmação no WhatsApp.'
+            : 'Seu horário está salvo em Meus agendamentos.'}
+        </p>
       </div>
 
       <dl className="rounded-2xl border border-zinc-800 bg-zinc-900/60 divide-y divide-zinc-800">

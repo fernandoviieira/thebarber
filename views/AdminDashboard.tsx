@@ -359,8 +359,19 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
         barbeiros: barberPerformance.map((b) => ({ nome: b.name, faturamento: b.bruto }))
       };
 
-      const { data } = await supabase.functions.invoke('get-ai-insights', { body: payload });
-      setSarahMessage(data?.insight || 'Análise concluída com sucesso.');
+      const { data, error } = await supabase.functions.invoke('get-ai-insights', { body: payload });
+      if (error || !data?.insight) {
+        const status = (error as { context?: Response } | null)?.context?.status;
+        setSarahMessage(status === 409
+          ? 'A análise de hoje já está sendo gerada. Tente de novo em instantes.'
+          : 'Não foi possível gerar insights agora.');
+        return;
+      }
+      // Uma análise por dia: a de hoje fica salva e volta igual até amanhã
+      const at = data.generatedAt
+        ? new Date(data.generatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
+        : null;
+      setSarahMessage(`${data.insight}\n\nAnálise de hoje${at ? `, gerada às ${at}` : ''}. Uma nova fica disponível amanhã.`);
     } catch {
       setSarahMessage('Não foi possível gerar insights agora.');
     } finally {
@@ -577,7 +588,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <h2 className="font-semibold text-white">Análise com IA</h2>
             </div>
             <p className="text-sm text-zinc-400 leading-relaxed flex-1 whitespace-pre-line">
-              {sarahMessage || 'Escolha um período e gere um resumo com pontos de atenção e sugestões para o seu negócio.'}
+              {sarahMessage || 'Escolha um período e gere um resumo com pontos de atenção e sugestões para o seu negócio. Uma análise por dia.'}
             </p>
             <Button className="mt-5" block onClick={analyzeWithSarah} loading={isSarahAnalyzing}>
               {isSarahAnalyzing ? 'Analisando…' : 'Gerar análise'}

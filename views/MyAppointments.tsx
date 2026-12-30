@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useBooking, type Appointment } from './BookingContext';
 import { supabase } from '@/lib/supabase';
 import { brasiliaNow, canClientCancel } from '@/lib/schedule';
+import { APPOINTMENT_WHATSAPP_ENABLED } from '@/lib/features';
 import { Clock, ChevronLeft, User, Loader2, Trash2, Search, X, XCircle, CalendarDays, SlidersHorizontal } from 'lucide-react';
 import { Badge, Button, EmptyState, inputClass } from '@/components/ui';
 import { notify, confirmDialog } from '@/lib/dialog';
@@ -216,7 +217,7 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
         } else {
           result = await updateStatus(id, { status: 'cancelado' });
 
-          if (result.success && appointment) {
+          if (APPOINTMENT_WHATSAPP_ENABLED && result.success && appointment) {
             sendCancellationNotification(appointment)
               .then(notifResult => {
                 if (!notifResult.success) {

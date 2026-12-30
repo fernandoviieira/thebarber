@@ -13,6 +13,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/lib/database.types';
 import { brasiliaNow, timeToMinutes } from '@/lib/schedule';
+import { APPOINTMENT_WHATSAPP_ENABLED } from '@/lib/features';
 import { notify } from '@/lib/dialog';
 import { Badge, Button } from '@/components/ui';
 
@@ -448,7 +449,7 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
                 </span>
                 <div>
                   <p className="font-semibold text-white">Pronto para agendar?</p>
-                  <p className="text-sm text-zinc-400">Leva menos de um minuto. A confirmação chega no seu WhatsApp.</p>
+                  <p className="text-sm text-zinc-400">Leva menos de um minuto.{APPOINTMENT_WHATSAPP_ENABLED ? ' A confirmação chega no seu WhatsApp.' : ''}</p>
                 </div>
               </div>
               <Button onClick={onStartBooking}>Escolher horário</Button>

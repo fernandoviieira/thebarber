@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_insights: {
+        Row: {
+          barbershop_id: string
+          created_at: string
+          day: string
+          insight: string | null
+        }
+        Insert: {
+          barbershop_id: string
+          created_at?: string
+          day: string
+          insight?: string | null
+        }
+        Update: {
+          barbershop_id?: string
+          created_at?: string
+          day?: string
+          insight?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_insights_barbershop_id_fkey"
+            columns: ["barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "barbershops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           barber: string

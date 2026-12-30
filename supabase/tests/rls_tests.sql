@@ -200,3 +200,12 @@ select claim_whatsapp_notification('e0000000-0000-0000-0000-000000000001', 'crea
 \set QUIET off
 begin; :cli update appointments set status='cancelado' where date = current_date + 3 and time = '10:00'; commit;
 \set QUIET on
+
+\echo '##### ANALISE COM IA #####'
+\echo '49. backend grava a analise do dia e repete o mesmo dia (esperado ERRO de chave duplicada)'
+insert into ai_insights (barbershop_id, day, insight) values ('a1000000-0000-0000-0000-000000000000', current_date, 'ok');
+insert into ai_insights (barbershop_id, day) values ('a1000000-0000-0000-0000-000000000000', current_date);
+\echo '50. dono, cliente e visitante leem ou gravam ai_insights (esperado ERRO de permissao nos 3)'
+begin; :donoa select count(*) from ai_insights; commit;
+begin; :cli insert into ai_insights (barbershop_id, day) values ('a1000000-0000-0000-0000-000000000000', current_date + 1); commit;
+begin; :anon select count(*) from ai_insights; commit;
