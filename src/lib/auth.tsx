@@ -11,6 +11,8 @@ export interface ShopInfo {
   trial_ends_at: string | null;
   expires_at: string | null;
   current_plan: string | null;
+  logo_path: string | null;
+  logo_prompt_dismissed_at: string | null;
 }
 
 export interface Profile {
@@ -35,7 +37,7 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
-const SHOP_COLUMNS = 'name, slug, subscription_status, trial_ends_at, expires_at, current_plan';
+const SHOP_COLUMNS = 'name, slug, subscription_status, trial_ends_at, expires_at, current_plan, logo_path, logo_prompt_dismissed_at';
 
 async function fetchProfileRow(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase

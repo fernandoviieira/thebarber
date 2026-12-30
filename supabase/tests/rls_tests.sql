@@ -263,3 +263,21 @@ begin; :donob select source, level, message from platform_ops_events(7); commit;
 \echo '62. dono A tenta liberar a propria licenca direto na tabela (esperado: status nao muda)'
 begin; :donoa update barbershops set subscription_status = 'active', expires_at = now() + interval '10 years' where id = 'a1000000-0000-0000-0000-000000000000'; commit;
 select subscription_status, coalesce(expires_at > now() + interval '1 year', false) as estendeu from barbershops where id = 'a1000000-0000-0000-0000-000000000000';
+
+\echo '##### LOGO DA BARBEARIA #####'
+\echo '63. dono A grava a logo na pasta da propria loja (esperado INSERT 0 1 e logo_path salvo)'
+\set QUIET off
+begin; :donoa insert into storage.objects (bucket_id, name) values ('shop-logos', 'a1000000-0000-0000-0000-000000000000/logo-1.webp'); commit;
+\set QUIET on
+begin; :donoa update barbershops set logo_path = 'a1000000-0000-0000-0000-000000000000/logo-1.webp', logo_prompt_dismissed_at = now() where id = 'a1000000-0000-0000-0000-000000000000'; commit;
+select logo_path, logo_prompt_dismissed_at is not null as dispensou from barbershops where id = 'a1000000-0000-0000-0000-000000000000';
+\echo '64. dono A tenta gravar na pasta da Loja B e cliente na pasta da Loja A (esperado ERRO de RLS nos 2)'
+begin; :donoa insert into storage.objects (bucket_id, name) values ('shop-logos', 'b1000000-0000-0000-0000-000000000000/logo.webp'); commit;
+begin; :cle insert into storage.objects (bucket_id, name) values ('shop-logos', 'a1000000-0000-0000-0000-000000000000/x.webp'); commit;
+\echo '65. dono A aponta a logo para fora da propria pasta (esperado ERRO de constraint nos 2)'
+begin; :donoa update barbershops set logo_path = 'https://outro.site/logo.png' where id = 'a1000000-0000-0000-0000-000000000000'; commit;
+begin; :donoa update barbershops set logo_path = 'b1000000-0000-0000-0000-000000000000/logo.webp' where id = 'a1000000-0000-0000-0000-000000000000'; commit;
+\echo '66. visitante le a logo da loja (esperado o caminho) e dono B nao altera a logo da Loja A (esperado: nao muda)'
+begin; :anon select logo_path from barbershops where id = 'a1000000-0000-0000-0000-000000000000'; commit;
+begin; :donob update barbershops set logo_path = null where id = 'a1000000-0000-0000-0000-000000000000'; commit;
+select logo_path is not null as manteve from barbershops where id = 'a1000000-0000-0000-0000-000000000000';

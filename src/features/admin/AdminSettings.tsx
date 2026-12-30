@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/lib/auth';
+import LogoUploader from './LogoUploader';
 import {
   Plus,
   Trash2,
@@ -16,7 +18,8 @@ import {
   Loader2,
   ChevronDown,
   BellRing,
-  CalendarX
+  CalendarX,
+  Image as ImageIcon
 } from 'lucide-react';
 
 interface AdminSettingsProps {
@@ -24,6 +27,7 @@ interface AdminSettingsProps {
 }
 
 const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
+  const { profile } = useAuth();
   const [activeTab, setActiveTab] = useState<'equipe' | 'servicos' | 'unidade'>('equipe');
   const [barbers, setBarbers] = useState<any[]>([]);
   const [services, setServices] = useState<any[]>([]);
@@ -359,6 +363,23 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
             </div>
 
             <div className="space-y-4 md:space-y-6">
+              {/* LOGO */}
+              {barbershopId && (
+                <div className="bg-zinc-900 border border-zinc-800 rounded-2xl md:rounded-3xl p-4 md:p-8">
+                  <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6 text-amber-500">
+                    <ImageIcon size={isMobile ? 16 : 20} />
+                    <h4 className="text-xs md:text-xs font-semibold text-white">
+                      Logo da barbearia
+                    </h4>
+                  </div>
+                  <LogoUploader
+                    barbershopId={barbershopId}
+                    shopName={profile?.shop?.name ?? ''}
+                    logoPath={profile?.shop?.logo_path ?? null}
+                  />
+                </div>
+              )}
+
               {/* HORÁRIOS */}
               <div className="bg-zinc-900 border border-zinc-800 rounded-2xl md:rounded-3xl p-4 md:p-8">
                 <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-8 text-amber-500">

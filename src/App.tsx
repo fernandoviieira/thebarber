@@ -242,6 +242,7 @@ const ShopLayout: React.FC = () => {
       <InstallBanner />
       <Header
         title={shop.name}
+        logoPath={shop.logo_path}
         isAdmin={isAdmin}
         onLogoClick={() => navigate(isAdmin ? shopPath.admin(slug) : shopPath.home(slug))}
         onProfileClick={() => navigate(shopPath.profile(slug))}

@@ -1,8 +1,10 @@
 import React from 'react';
-import { Scissors, User, Menu } from 'lucide-react';
+import { User, Menu } from 'lucide-react';
+import ShopLogo from './ShopLogo';
 
 interface HeaderProps {
   title: string;
+  logoPath?: string | null;
   isAdmin: boolean;
   onLogoClick: () => void;
   onProfileClick: () => void;
@@ -12,6 +14,7 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({
   title,
+  logoPath,
   isAdmin,
   onLogoClick,
   onProfileClick,
@@ -37,9 +40,7 @@ const Header: React.FC<HeaderProps> = ({
           className="flex items-center gap-3 min-w-0 flex-1 text-left rounded-lg"
           aria-label={`${title} — início`}
         >
-          <span className="h-9 w-9 rounded-xl bg-amber-500 inline-flex items-center justify-center flex-shrink-0">
-            <Scissors size={18} className="text-zinc-950" />
-          </span>
+          <ShopLogo path={logoPath} name={title} />
           <span className="text-base md:text-lg font-semibold text-white tracking-tight truncate">{title}</span>
         </button>
 

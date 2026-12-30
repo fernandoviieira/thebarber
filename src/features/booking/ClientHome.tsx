@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import ShopLogo from '@/components/ShopLogo';
 import {
   Clock,
   Star,
@@ -145,6 +146,7 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
   // Licença da barbearia (com 3 dias de tolerância): fora dela não dá para agendar online
   const [acceptsBookings, setAcceptsBookings] = useState(true);
   const [shopName, setShopName] = useState<string>('');
+  const [shopLogoPath, setShopLogoPath] = useState<string | null>(null);
   const [shopAddress, setShopAddress] = useState<string>('');
   const [barbershopId, setBarbershopId] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -165,7 +167,7 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
 
         const { data: barbershop } = await supabase
           .from('barbershops')
-          .select('id, name, address')
+          .select('id, name, address, logo_path')
           .eq('slug', slug)
           .single();
 
@@ -173,6 +175,7 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
           setBarbershopId(barbershop.id);
           setShopName(barbershop.name || '');
           setShopAddress(barbershop.address || '');
+          setShopLogoPath(barbershop.logo_path ?? null);
 
           const [barbersRes, servicesRes, settingsRes, plansRes, acceptsRes] = await Promise.all([
             // dados de vitrine dos barbeiros (sem comissão/despesas)
@@ -321,6 +324,10 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
                 )}
                 {isSubscriber && <Badge tone="amber"><Crown size={12} /> Assinante</Badge>}
               </div>
+
+              {shopLogoPath && (
+                <ShopLogo path={shopLogoPath} name={shopName} className="h-20 w-20 md:h-24 md:w-24 rounded-2xl border border-zinc-800" iconSize={32} />
+              )}
 
               <h1 className="text-4xl md:text-6xl font-semibold tracking-tight leading-[1.05]">
                 {shopName || 'Agende seu horário'}

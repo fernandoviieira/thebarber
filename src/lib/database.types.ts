@@ -318,6 +318,8 @@ export type Database = {
           current_plan: string | null
           expires_at: string | null
           id: string
+          logo_path: string | null
+          logo_prompt_dismissed_at: string | null
           name: string
           owner_id: string | null
           phone: string | null
@@ -333,6 +335,8 @@ export type Database = {
           current_plan?: string | null
           expires_at?: string | null
           id?: string
+          logo_path?: string | null
+          logo_prompt_dismissed_at?: string | null
           name: string
           owner_id?: string | null
           phone?: string | null
@@ -347,6 +351,8 @@ export type Database = {
           current_plan?: string | null
           expires_at?: string | null
           id?: string
+          logo_path?: string | null
+          logo_prompt_dismissed_at?: string | null
           name?: string
           owner_id?: string | null
           phone?: string | null
@@ -970,6 +976,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_shop_logo: { Args: { p_name: string }; Returns: boolean }
       appointment_starts_at: {
         Args: { p_date: string; p_time: string }
         Returns: string

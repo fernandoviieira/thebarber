@@ -392,3 +392,29 @@ ERROR:  permission denied for table ops_events
 ---------------------+----------
  trialing            | f
 
+##### LOGO DA BARBEARIA #####
+63. dono A grava a logo na pasta da propria loja (esperado INSERT 0 1 e logo_path salvo)
+BEGIN
+SET
+SET
+INSERT 0 1
+COMMIT
+                    logo_path                     | dispensou 
+--------------------------------------------------+-----------
+ a1000000-0000-0000-0000-000000000000/logo-1.webp | t
+
+64. dono A tenta gravar na pasta da Loja B e cliente na pasta da Loja A (esperado ERRO de RLS nos 2)
+ERROR:  new row violates row-level security policy for table "objects"
+ERROR:  new row violates row-level security policy for table "objects"
+65. dono A aponta a logo para fora da propria pasta (esperado ERRO de constraint nos 2)
+ERROR:  new row for relation "barbershops" violates check constraint "barbershops_logo_path_check"
+ERROR:  new row for relation "barbershops" violates check constraint "barbershops_logo_path_check"
+66. visitante le a logo da loja (esperado o caminho) e dono B nao altera a logo da Loja A (esperado: nao muda)
+                    logo_path                     
+--------------------------------------------------
+ a1000000-0000-0000-0000-000000000000/logo-1.webp
+
+ manteve 
+---------
+ t
+
