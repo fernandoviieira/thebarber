@@ -124,7 +124,7 @@ const RegistrarRoute: React.FC = () => {
   }, [needsPromotion, promoting, session, reloadProfile]);
 
   if (loading) return <Spinner />;
-  if (!session) return <Login />;
+  if (!session) return <Login initialRegister />;
   if (profile?.shop) return <Navigate to={homePathFor(profile)} replace />;
   if (!isAdmin) return <Spinner />;
   return <CreateBarbershop />;

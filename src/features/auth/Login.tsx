@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Lock, Mail, Scissors, User, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { currentPathSegment, isShopSlug } from '@/lib/routes';
 import { notify } from '@/lib/dialog';
@@ -11,8 +12,14 @@ const legalLink = 'text-zinc-300 underline underline-offset-2 hover:text-white';
 
 const WAIT_CAPTCHA = 'Aguarde a verificação de segurança terminar (logo acima do botão).';
 
-const Login: React.FC = () => {
-  const [isRegister, setIsRegister] = useState(false);
+interface LoginProps {
+  /** abre direto em "Criar conta" (rota /registrar) */
+  initialRegister?: boolean;
+}
+
+const Login: React.FC<LoginProps> = ({ initialRegister = false }) => {
+  const navigate = useNavigate();
+  const [isRegister, setIsRegister] = useState(initialRegister);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -295,7 +302,15 @@ const Login: React.FC = () => {
 
           <p className="mt-8 text-center text-sm text-zinc-400">
             {isRegister ? 'Já tem uma conta?' : 'Ainda não tem conta?'}{' '}
-            <button onClick={() => { setIsRegister(!isRegister); setError(''); }} className="font-medium text-amber-400 hover:text-amber-300">
+            <button
+              onClick={() => {
+                // Dono de barbearia se cadastra em /registrar, que cria a barbearia depois do cadastro
+                if (!isRegister && isOwnerSignup && !initialRegister) { navigate('/registrar'); return; }
+                setIsRegister(!isRegister);
+                setError('');
+              }}
+              className="font-medium text-amber-400 hover:text-amber-300"
+            >
               {isRegister ? 'Entrar' : isOwnerSignup ? 'Teste grátis' : 'Criar conta'}
             </button>
           </p>
