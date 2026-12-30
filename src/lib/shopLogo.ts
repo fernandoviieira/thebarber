@@ -81,6 +81,14 @@ export async function removeShopLogo(barbershopId: string, oldPath: string | nul
   if (oldPath) await supabase.storage.from(BUCKET).remove([oldPath]);
 }
 
+/** Ícone de "Adicionar à Tela de Início" do iPhone: a logo da barbearia, ou o padrão se não houver. */
+export function setTouchIcon(path: string | null | undefined): void {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
+  if (!link) return;
+  const href = shopLogoUrl(path) ?? '/apple-touch-icon.png';
+  if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+}
+
 /** "Agora não" no aviso da logo: não pergunta de novo. */
 export async function dismissLogoPrompt(barbershopId: string): Promise<void> {
   await supabase

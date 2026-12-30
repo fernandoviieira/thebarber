@@ -22,6 +22,7 @@ import {
   CalendarClock
 } from 'lucide-react';
 import { Badge, Button, Card, PageHeader } from '@/components/ui';
+import ShareShopCard from './ShareShopCard';
 
 interface AdminDashboardProps {
   barbershopId: string;
@@ -494,6 +495,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </>
           }
         />
+
+        <ShareShopCard />
 
         {licenseNotice && (
           <div

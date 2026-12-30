@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import ShopLogo from '@/components/ShopLogo';
+import { setTouchIcon } from '@/lib/shopLogo';
 import {
   Clock,
   Star,
@@ -176,6 +177,7 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
           setShopName(barbershop.name || '');
           setShopAddress(barbershop.address || '');
           setShopLogoPath(barbershop.logo_path ?? null);
+          setTouchIcon(barbershop.logo_path);
 
           const [barbersRes, servicesRes, settingsRes, plansRes, acceptsRes] = await Promise.all([
             // dados de vitrine dos barbeiros (sem comissão/despesas)
