@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Lock, Mail, Scissors, User, ArrowRight } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { currentPathSegment, isShopSlug } from '@/lib/routes';
 import { notify } from '@/lib/dialog';
 import { Button, Field, inputClass } from '@/components/ui';
+import { Turnstile, captchaErrorMessage, type TurnstileHandle } from '@/components/Turnstile';
+
+const WAIT_CAPTCHA = 'Aguarde a verificação de segurança terminar (logo acima do botão).';
 
 const Login: React.FC = () => {
   const [isRegister, setIsRegister] = useState(false);
@@ -12,6 +15,8 @@ const Login: React.FC = () => {
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<TurnstileHandle>(null);
 
   const [currentBarbershop, setCurrentBarbershop] = useState<{ id: string, name: string } | null>(null);
 
@@ -72,15 +77,23 @@ const Login: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!captchaToken) {
+      setError(WAIT_CAPTCHA);
+      return;
+    }
     setLoading(true);
 
     try {
       if (isRegister) {
-        const isRegistrarPath = currentPathSegment() === 'registrar';
+        const segment = currentPathSegment();
+        const isRegistrarPath = segment === 'registrar';
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
           options: {
+            captchaToken,
+            // O link de confirmação volta para a mesma página (/slug ou /registrar)
+            emailRedirectTo: window.location.origin + (segment ? `/${segment}` : '/'),
             data: {
               full_name: name,
               role: isRegistrarPath ? 'admin' : 'client',
@@ -91,31 +104,27 @@ const Login: React.FC = () => {
 
         if (signUpError) throw signUpError;
 
-        const newUser = signUpData.user;
-        if (newUser) {
-          if (!currentBarbershop) {
-            notify('Conta de Administrador criada! Vamos configurar sua unidade.');
-            const { error: signInError } = await supabase.auth.signInWithPassword({
-              email,
-              password
-            });
-
-            if (signInError) {
-              setError('Conta criada! Por favor, faça login.');
-              setIsRegister(false);
-            }
-          } else {
-            notify('Cadastro realizado com sucesso! Confirme seu email.');
-            setIsRegister(false);
-          }
+        // Com a confirmação de e-mail ligada não há sessão até o usuário clicar no link
+        if (signUpData.user && !signUpData.session) {
+          notify(`Conta criada! Enviamos um link de confirmação para ${email}. Confirme e depois entre.`);
+          setIsRegister(false);
+        } else if (signUpData.session && !currentBarbershop) {
+          notify('Conta de Administrador criada! Vamos configurar sua unidade.');
         }
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+          options: { captchaToken },
+        });
         if (signInError) throw signInError;
       }
     } catch (err: any) {
-      setError(err.message || 'Erro na operação.');
+      setError(captchaErrorMessage(err?.message) || (/email not confirmed/i.test(err?.message ?? '')
+        ? 'Confirme seu e-mail pelo link que enviamos antes de entrar.'
+        : err?.message || 'Erro na operação.'));
     } finally {
+      captchaRef.current?.reset();
       setLoading(false);
     }
   };
@@ -125,17 +134,23 @@ const Login: React.FC = () => {
       setError('Digite seu e-mail para recuperar a senha.');
       return;
     }
+    if (!captchaToken) {
+      setError(WAIT_CAPTCHA);
+      return;
+    }
 
     setLoading(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
+        captchaToken,
       });
       if (error) throw error;
       notify('Link de recuperação enviado para seu e-mail!');
     } catch (err: any) {
-      setError(err.message);
+      setError(captchaErrorMessage(err?.message) || err?.message);
     } finally {
+      captchaRef.current?.reset();
       setLoading(false);
     }
   };
@@ -236,6 +251,8 @@ const Login: React.FC = () => {
                   className={`${inputClass} pl-10`} placeholder="Sua senha" />
               </div>
             </div>
+
+            <Turnstile ref={captchaRef} onToken={setCaptchaToken} />
 
             {error && (
               <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm text-red-300">{error}</div>

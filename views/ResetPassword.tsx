@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Mail, Lock, CheckCircle, AlertCircle, Home, Eye, EyeOff, AlertTriangle, LogOut } from 'lucide-react';
+import { Turnstile, captchaErrorMessage, type TurnstileHandle } from '@/components/Turnstile';
 
 const ResetPassword: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
@@ -12,6 +13,8 @@ const ResetPassword: React.FC = () => {
   const [hasValidSession, setHasValidSession] = useState(false);
   const [lastSlug, setLastSlug] = useState<string | null>(null);
   const [showExitWarning, setShowExitWarning] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<TurnstileHandle>(null);
 
   useEffect(() => {
     const savedSlug = localStorage.getItem('last_visited_slug');
@@ -117,6 +120,11 @@ const ResetPassword: React.FC = () => {
   };
 
   const handleResendReset = async () => {
+    if (!captchaToken) {
+      setMessage({ type: 'warning', text: 'Aguarde a verificação de segurança terminar e tente de novo.' });
+      return;
+    }
+
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
     const email = hashParams.get('email') || prompt('Digite seu email para receber um novo link:');
 
@@ -126,6 +134,7 @@ const ResetPassword: React.FC = () => {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
+        captchaToken,
       });
 
       if (error) throw error;
@@ -137,9 +146,10 @@ const ResetPassword: React.FC = () => {
     } catch (error: any) {
       setMessage({
         type: 'error',
-        text: error.message || 'Erro ao enviar novo link'
+        text: captchaErrorMessage(error.message) || error.message || 'Erro ao enviar novo link'
       });
     } finally {
+      captchaRef.current?.reset();
       setLoading(false);
     }
   };
@@ -169,6 +179,13 @@ const ResetPassword: React.FC = () => {
           </div>
 
           <div className="space-y-4">
+            {message && message.type !== 'success' && (
+              <p role="alert" className="text-sm text-center text-yellow-500">{message.text}</p>
+            )}
+            {message?.type === 'success' && (
+              <p className="text-sm text-center text-green-500">{message.text}</p>
+            )}
+            <Turnstile ref={captchaRef} onToken={setCaptchaToken} />
             <button
               onClick={handleResendReset}
               disabled={loading}
