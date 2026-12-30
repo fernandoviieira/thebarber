@@ -5,6 +5,9 @@ import { currentPathSegment, isShopSlug } from '@/lib/routes';
 import { notify } from '@/lib/dialog';
 import { Button, Field, inputClass } from '@/components/ui';
 import { Turnstile, captchaErrorMessage, type TurnstileHandle } from '@/components/Turnstile';
+import { LEGAL } from '@/lib/legal';
+
+const legalLink = 'text-zinc-300 underline underline-offset-2 hover:text-white';
 
 const WAIT_CAPTCHA = 'Aguarde a verificação de segurança terminar (logo acima do botão).';
 
@@ -17,6 +20,7 @@ const Login: React.FC = () => {
   const [error, setError] = useState('');
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const captchaRef = useRef<TurnstileHandle>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [currentBarbershop, setCurrentBarbershop] = useState<{ id: string, name: string } | null>(null);
 
@@ -77,6 +81,10 @@ const Login: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (isRegister && !acceptedTerms) {
+      setError('Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.');
+      return;
+    }
     if (!captchaToken) {
       setError(WAIT_CAPTCHA);
       return;
@@ -97,7 +105,10 @@ const Login: React.FC = () => {
             data: {
               full_name: name,
               role: isRegistrarPath ? 'admin' : 'client',
-              barbershop_id: currentBarbershop?.id || null
+              barbershop_id: currentBarbershop?.id || null,
+              // Registro do aceite (LGPD): qual versão dos documentos e quando
+              terms_version: LEGAL.version,
+              terms_accepted_at: new Date().toISOString(),
             }
           }
         });
@@ -210,6 +221,10 @@ const Login: React.FC = () => {
             </svg>
             Continuar com Google
           </button>
+          <p className="mt-2.5 text-center text-xs text-zinc-500">
+            Ao continuar, você concorda com os <a href="/termos" target="_blank" rel="noopener" className={legalLink}>Termos</a> e
+            a <a href="/privacidade" target="_blank" rel="noopener" className={legalLink}>Política de Privacidade</a>.
+          </p>
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-zinc-800" /></div>
@@ -251,6 +266,21 @@ const Login: React.FC = () => {
                   className={`${inputClass} pl-10`} placeholder="Sua senha" />
               </div>
             </div>
+
+            {isRegister && (
+              <label className="flex items-start gap-2.5 text-sm text-zinc-400 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-amber-500"
+                />
+                <span>
+                  Li e aceito os <a href="/termos" target="_blank" rel="noopener" className={legalLink}>Termos de Uso</a> e
+                  a <a href="/privacidade" target="_blank" rel="noopener" className={legalLink}>Política de Privacidade</a>.
+                </span>
+              </label>
+            )}
 
             <Turnstile ref={captchaRef} onToken={setCaptchaToken} />
 

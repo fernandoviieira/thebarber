@@ -209,3 +209,27 @@ insert into ai_insights (barbershop_id, day) values ('a1000000-0000-0000-0000-00
 begin; :donoa select count(*) from ai_insights; commit;
 begin; :cli insert into ai_insights (barbershop_id, day) values ('a1000000-0000-0000-0000-000000000000', current_date + 1); commit;
 begin; :anon select count(*) from ai_insights; commit;
+
+\echo '##### LGPD: EXCLUSAO DE CONTA #####'
+insert into appointments (customer_name, customer_phone, service, barber, barber_id, date, time, price, status, barbershop_id, user_id) values
+ ('Feito','41999990000','Corte','Zé','ba000000-0000-0000-0000-000000000000', current_date - 5,'09:00',50,'finalizado','a1000000-0000-0000-0000-000000000000','c0000000-0000-0000-0000-000000000001');
+\echo '51. cliente chama delete_account_data direto (esperado ERRO de permissao)'
+begin; :cli select delete_account_data('c0000000-0000-0000-0000-000000000001'); commit;
+\echo '52. backend tenta excluir dados do dono A (esperado owner)'
+select delete_account_data('a0000000-0000-0000-0000-000000000001') as dono;
+\echo '53. backend exclui dados do cliente C (esperado ok; 0 vinculados, 0 abertos, atendimento finalizado mantido com nome)'
+select delete_account_data('c0000000-0000-0000-0000-000000000001') as resultado;
+select count(*) filter (where user_id = 'c0000000-0000-0000-0000-000000000001') as vinculados,
+       count(*) filter (where customer_name = 'Cliente removido' and status in ('pendente','confirmado')) as abertos,
+       count(*) filter (where customer_name = 'Cliente removido') > 0 as anonimizou,
+       max(customer_name) filter (where customer_name = 'Feito' and user_id is null) as atendimento_mantido
+  from appointments;
+\echo '54. apaga o usuario C do auth (esperado DELETE 1; perfil, clube, uso do clube e lista de espera somem)'
+\set QUIET off
+delete from auth.users where id = 'c0000000-0000-0000-0000-000000000001';
+\set QUIET on
+select (select count(*) from profiles where id = 'c0000000-0000-0000-0000-000000000001') as perfil,
+       (select count(*) from club_subscriptions where customer_id = 'c0000000-0000-0000-0000-000000000001') as clube,
+       (select count(*) from waitlist where user_id = 'c0000000-0000-0000-0000-000000000001') as espera;
+\echo '55. slug "privacidade" para barbearia (esperado ERRO de constraint)'
+begin; :novo insert into barbershops (name, slug, owner_id) values ('X','privacidade','d0000000-0000-0000-0000-000000000001'); commit;

@@ -3,6 +3,7 @@
 //   /login, /registrar        login / cadastro de dono (+ criação da barbearia)
 //   /profile                  perfil de quem ainda não tem barbearia
 //   /reset-password           redefinição de senha (link do e-mail)
+//   /privacidade, /termos     Política de Privacidade e Termos de Uso
 //   /:slug                    página da barbearia (cliente); dono vai para /:slug/admin
 //   /:slug/agendar            fluxo de agendamento
 //   /:slug/perfil             perfil
@@ -26,6 +27,7 @@ const ResetPassword = lazy(() => import('./views/ResetPassword'));
 const LandingPage = lazy(() => import('./views/LandingPage'));
 const ProfileView = lazy(() => import('./views/ProfileView'));
 const Login = lazy(() => import('./views/Login'));
+const LegalPage = lazy(() => import('./views/LegalPage'));
 import { supabase } from '@/lib/supabase';
 import { AuthProvider, homePathFor, useAuth, type ShopInfo } from '@/lib/auth';
 import { getLastVisitedSlug, isShopSlug, setLastVisitedSlug, shopPath } from '@/lib/routes';
@@ -332,6 +334,8 @@ const AppRoutes: React.FC = () => (
     <Route path="/registrar" element={<RegistrarRoute />} />
     <Route path="/profile" element={<ProfileRoute />} />
     <Route path="/reset-password" element={<ResetPassword />} />
+    <Route path="/privacidade" element={<LegalPage kind="privacidade" />} />
+    <Route path="/termos" element={<LegalPage kind="termos" />} />
 
     {/* compatibilidade: rotas antigas e URLs de retorno do Stripe */}
     <Route path="/admin/*" element={<LegacyRedirect to={(s) => shopPath.admin(s)} />} />

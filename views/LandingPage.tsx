@@ -579,6 +579,10 @@ const LandingPage: React.FC<LandingPageProps> = ({
         <p className="text-xs text-zinc-600 font-semibold uppercase tracking-wide">
           © 2026 BARBERSPRO TECH — SOFTWARE DE GESTÃO PROFISSIONAL
         </p>
+        <nav className="mt-4 flex items-center justify-center gap-5 text-xs text-zinc-500">
+          <a href="/privacidade" className="hover:text-zinc-300 transition-colors">Política de Privacidade</a>
+          <a href="/termos" className="hover:text-zinc-300 transition-colors">Termos de Uso</a>
+        </nav>
       </footer>
 
       {/* Sticky CTA (mobile) */}

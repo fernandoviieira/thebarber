@@ -317,3 +317,28 @@ ERROR:  duplicate key value violates unique constraint "ai_insights_pkey"
 ERROR:  permission denied for table ai_insights
 ERROR:  permission denied for table ai_insights
 ERROR:  permission denied for table ai_insights
+##### LGPD: EXCLUSAO DE CONTA #####
+51. cliente chama delete_account_data direto (esperado ERRO de permissao)
+ERROR:  permission denied for function delete_account_data
+52. backend tenta excluir dados do dono A (esperado owner)
+ dono  
+-------
+ owner
+
+53. backend exclui dados do cliente C (esperado ok; 0 vinculados, 0 abertos, atendimento finalizado mantido com nome)
+ resultado 
+-----------
+ ok
+
+ vinculados | abertos | anonimizou | atendimento_mantido 
+------------+---------+------------+---------------------
+          0 |       0 | t          | Feito
+
+54. apaga o usuario C do auth (esperado DELETE 1; perfil, clube, uso do clube e lista de espera somem)
+DELETE 1
+ perfil | clube | espera 
+--------+-------+--------
+      0 |     0 |      0
+
+55. slug "privacidade" para barbearia (esperado ERRO de constraint)
+ERROR:  new row for relation "barbershops" violates check constraint "barbershops_slug_not_reserved"

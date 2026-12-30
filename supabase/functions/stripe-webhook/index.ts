@@ -43,6 +43,13 @@ async function syncSubscription(sub: Stripe.Subscription, extraMeta: Meta = {}) 
       if (error) throw error;
       return;
     }
+    // Conta excluída pelo próprio cliente (delete-account): não há mais o que atualizar
+    const { data: profile } = await supabaseAdmin.from('profiles').select('id').eq('id', customerId).maybeSingle();
+    if (!profile) {
+      console.log(`ℹ️ Assinatura ${sub.id} de conta excluída (${customerId}): ignorada.`);
+      return;
+    }
+
     const { error } = await supabaseAdmin.from('club_subscriptions').upsert({
       customer_id: customerId,
       barbershop_id: barbershopId,
