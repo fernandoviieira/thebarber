@@ -134,6 +134,8 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(true);
+  // Licença da barbearia (com 3 dias de tolerância): fora dela o banco recusa agendamentos de clientes
+  const [acceptsBookings, setAcceptsBookings] = useState<boolean | null>(null);
 
   const [currentBarbershopId, setCurrentBarbershopId] = useState<string | null>(null);
   const [availableBarbers, setAvailableBarbers] = useState<Barber[]>([]);
@@ -255,11 +257,13 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
         if (barbershop) {
           setCurrentBarbershopId(barbershop.id);
           loadBusySlots(barbershop.id);
-          const [barbersRes, servicesRes, settingsRes] = await Promise.all([
+          const [barbersRes, servicesRes, settingsRes, acceptsRes] = await Promise.all([
             supabase.rpc('get_shop_barbers', { p_barbershop_id: barbershop.id }),
             supabase.from('services').select(SERVICE_COLUMNS).eq('barbershop_id', barbershop.id).order('name'),
-            supabase.from('barbershop_settings').select('is_closed, opening_time, closing_time').eq('barbershop_id', barbershop.id).maybeSingle()
+            supabase.from('barbershop_settings').select('is_closed, opening_time, closing_time').eq('barbershop_id', barbershop.id).maybeSingle(),
+            supabase.rpc('shop_accepts_bookings', { p_barbershop: barbershop.id }),
           ]);
+          setAcceptsBookings(acceptsRes.error ? null : acceptsRes.data !== false);
 
           if (barbersRes.data) {
             setAvailableBarbers(barbersRes.data.map((b): Barber => ({
@@ -527,6 +531,25 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
       <div className="flex flex-col items-center justify-center py-20 gap-3">
         <Loader2 className="animate-spin text-amber-500" size={32} />
         <p className="text-sm text-zinc-400">Carregando agenda…</p>
+      </div>
+    );
+  }
+
+  if (step < 5 && (acceptsBookings === false || shopSettings?.is_closed)) {
+    const slug = window.location.pathname.split('/')[1];
+    return (
+      <div className="w-full max-w-xl mx-auto px-4 pt-16 text-center space-y-4">
+        <span className="mx-auto h-14 w-14 rounded-full bg-zinc-800 flex items-center justify-center">
+          <AlertTriangle size={26} className="text-amber-400" />
+        </span>
+        <h2 className="text-xl font-semibold tracking-tight text-white">Agendamento online indisponível</h2>
+        <p className="text-sm text-zinc-400">
+          {shopSettings?.is_closed
+            ? 'A barbearia está fechada temporariamente.'
+            : 'Esta barbearia não está recebendo agendamentos online no momento.'}
+          {' '}Entre em contato direto com ela para marcar seu horário.
+        </p>
+        <a href={`/${slug}`} className="inline-block text-sm font-medium text-amber-400 hover:text-amber-300">Voltar para a página da barbearia</a>
       </div>
     );
   }

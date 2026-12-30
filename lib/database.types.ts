@@ -988,6 +988,65 @@ export type Database = {
           time: string
         }[]
       }
+      is_platform_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      platform_client_errors: {
+        Args: { p_days?: number }
+        Returns: {
+          last_seen: string
+          message: string
+          occurrences: number
+          release: string | null
+          url: string | null
+          users: number
+        }[]
+      }
+      platform_ops_events: {
+        Args: { p_days?: number }
+        Returns: {
+          context: Json | null
+          created_at: string
+          level: string
+          message: string
+          source: string
+        }[]
+      }
+      platform_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      platform_set_license: {
+        Args: { p_barbershop: string; p_expires_at: string; p_plan: string }
+        Returns: undefined
+      }
+      platform_shops: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          accepts_bookings: boolean
+          appointments_30d: number
+          barbers: number
+          created_at: string | null
+          current_plan: string | null
+          customers: number
+          expires_at: string | null
+          id: string
+          last_appointment: string | null
+          license_state: string
+          name: string
+          owner_email: string | null
+          owner_name: string | null
+          phone: string | null
+          slug: string
+          subscription_status: string | null
+          trial_ends_at: string | null
+        }[]
+      }
+      shop_accepts_bookings: {
+        Args: { p_barbershop: string }
+        Returns: boolean
+      }
       claim_whatsapp_notification: {
         Args: { p_appointment_id: string; p_type: string }
         Returns: string

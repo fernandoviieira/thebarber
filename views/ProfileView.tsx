@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Settings, ShieldCheck, LogOut, LayoutDashboard, ChevronRight, Download, Trash2, FileText, Loader2 } from 'lucide-react';
 import { shopPath } from '@/lib/routes';
@@ -81,6 +81,13 @@ async function downloadMyData() {
 const ProfileView: React.FC<ProfileViewProps> = ({ userName, email, avatarUrl, isAdmin, slug, onLogout }) => {
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    supabase.rpc('is_platform_admin').then(({ data }) => { if (active) setIsPlatformAdmin(data === true); });
+    return () => { active = false; };
+  }, []);
 
   const handleExport = async () => {
     setExporting(true);
@@ -150,6 +157,12 @@ const ProfileView: React.FC<ProfileViewProps> = ({ userName, email, avatarUrl, i
           {isAdmin && <Row to={shopPath.admin(slug)} icon={<LayoutDashboard size={18} />} label="Painel do gestor" />}
           <Row to={shopPath.appointments(slug)} icon={<Calendar size={18} />} label={isAdmin ? 'Agenda da unidade' : 'Meus agendamentos'} />
           {isAdmin && <Row to={shopPath.settings(slug)} icon={<Settings size={18} />} label="Configurações de trabalho" />}
+        </div>
+      )}
+
+      {isPlatformAdmin && (
+        <div className="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 overflow-hidden">
+          <Row to="/plataforma" icon={<ShieldCheck size={18} />} label="Painel da plataforma" />
         </div>
       )}
 

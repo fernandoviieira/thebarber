@@ -233,3 +233,33 @@ select (select count(*) from profiles where id = 'c0000000-0000-0000-0000-000000
        (select count(*) from waitlist where user_id = 'c0000000-0000-0000-0000-000000000001') as espera;
 \echo '55. slug "privacidade" para barbearia (esperado ERRO de constraint)'
 begin; :novo insert into barbershops (name, slug, owner_id) values ('X','privacidade','d0000000-0000-0000-0000-000000000001'); commit;
+
+\echo '##### LICENCA E PAINEL DA PLATAFORMA #####'
+insert into auth.users (id, email) values ('e1000000-0000-0000-0000-000000000001','cliente.e@x');
+\set cle 'set local role authenticated; set local request.jwt.claims = ''{"sub":"e1000000-0000-0000-0000-000000000001","role":"authenticated"}'';'
+insert into barbers (id, name, barbershop_id, work_days) values ('bf000000-0000-0000-0000-000000000000','Beto','b1000000-0000-0000-0000-000000000000', null);
+insert into services (name, price, duration, barbershop_id) values ('Corte',40,'30 min','b1000000-0000-0000-0000-000000000000');
+\echo '56. teste da Loja B venceu ha 5 dias: anon consulta (esperado false) e cliente agenda (esperado ERRO de licenca)'
+update barbershops set trial_ends_at = now() - interval '5 days', subscription_status = 'trialing' where id = 'b1000000-0000-0000-0000-000000000000';
+begin; :anon select shop_accepts_bookings('b1000000-0000-0000-0000-000000000000') as aceita; commit;
+begin; :cle select create_appointment_safe('Cliente E','(41) 97777-0000','Corte','Beto','bf000000-0000-0000-0000-000000000000',current_date+2,'10:00',40,40,'pendente','b1000000-0000-0000-0000-000000000000')->>'success' as ok; commit;
+\echo '57. dono B lanca na propria loja vencida (esperado true: o painel tem bloqueio proprio)'
+begin; :donob select create_appointment_safe('Balcao','Balcão','Corte','Beto','bf000000-0000-0000-0000-000000000000',current_date+2,'11:00',40,40,'confirmado','b1000000-0000-0000-0000-000000000000')->>'success' as ok; commit;
+\echo '58. dentro dos 3 dias de tolerancia (venceu ha 2 dias): cliente agenda (esperado true)'
+update barbershops set trial_ends_at = now() - interval '2 days' where id = 'b1000000-0000-0000-0000-000000000000';
+begin; :cle select create_appointment_safe('Cliente E','(41) 97777-0000','Corte','Beto','bf000000-0000-0000-0000-000000000000',current_date+2,'14:00',40,40,'pendente','b1000000-0000-0000-0000-000000000000')->>'success' as ok; commit;
+\echo '59. cliente e dono A chamam o painel (esperado ERRO acesso restrito nos 2) e leem ops_events (esperado ERRO de permissao)'
+begin; :cle select count(*) from platform_shops(); commit;
+begin; :donoa select platform_overview(); commit;
+begin; :donoa select count(*) from ops_events; commit;
+\echo '60. dono B vira admin da plataforma: ve as 3 lojas com a situacao da licenca'
+insert into platform_admins (user_id) values ('b0000000-0000-0000-0000-000000000001');
+begin; :donob select name, license_state, accepts_bookings, appointments_30d >= 0 as tem_contagem, owner_email from platform_shops() order by name; commit;
+begin; :donob select (platform_overview()->>'users_total')::int >= 4 as tem_usuarios; commit;
+\echo '61. dono B libera a licenca da Loja B por 1 mes (esperado active, Mensal PRO, aceita agendamento) e registra no ops_events'
+begin; :donob select platform_set_license('b1000000-0000-0000-0000-000000000000', now() + interval '1 month', 'Mensal PRO'); commit;
+select subscription_status, current_plan, shop_accepts_bookings(id) as aceita from barbershops where id = 'b1000000-0000-0000-0000-000000000000';
+begin; :donob select source, level, message from platform_ops_events(7); commit;
+\echo '62. dono A tenta liberar a propria licenca direto na tabela (esperado: status nao muda)'
+begin; :donoa update barbershops set subscription_status = 'active', expires_at = now() + interval '10 years' where id = 'a1000000-0000-0000-0000-000000000000'; commit;
+select subscription_status, coalesce(expires_at > now() + interval '1 year', false) as estendeu from barbershops where id = 'a1000000-0000-0000-0000-000000000000';

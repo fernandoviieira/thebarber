@@ -6,6 +6,7 @@
 import { requireUser, supabaseAdmin } from '../_shared/auth.ts';
 import { errorResponse, HttpError, json, preflight, readJson } from '../_shared/http.ts';
 import { stripe } from '../_shared/stripe.ts';
+import { errorText, logOps } from '../_shared/ops.ts';
 
 // O app completa a mensagem com o e-mail de suporte (lib/legal.ts)
 const OWNER_MESSAGE =
@@ -56,6 +57,9 @@ Deno.serve(async (req) => {
 
     return json(req, { deleted: true });
   } catch (err) {
+    if (!(err instanceof HttpError) || err.status >= 500) {
+      await logOps('delete-account', `Falha ao excluir conta: ${errorText(err)}`);
+    }
     return errorResponse(req, err, 'Erro ao excluir a conta');
   }
 });

@@ -15,6 +15,7 @@ export const RESERVED_ROUTES = [
   'billing',
   'privacidade',
   'termos',
+  'plataforma',
 ] as const;
 
 export const isReservedRoute = (segment: string) =>

@@ -27,8 +27,9 @@ export async function sendText(number: string, text: string) {
     body: JSON.stringify({ number, text }),
   });
   if (!res.ok) {
-    console.error('❌ Erro Evolution API:', res.status, await res.text());
-    return { ok: false };
+    const detail = (await res.text()).slice(0, 300);
+    console.error('❌ Erro Evolution API:', res.status, detail);
+    return { ok: false, status: res.status, detail };
   }
-  return { ok: true };
+  return { ok: true as const };
 }

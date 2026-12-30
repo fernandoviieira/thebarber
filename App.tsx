@@ -4,6 +4,7 @@
 //   /profile                  perfil de quem ainda não tem barbearia
 //   /reset-password           redefinição de senha (link do e-mail)
 //   /privacidade, /termos     Política de Privacidade e Termos de Uso
+//   /plataforma               painel do dono do BarbersPro (platform_admins)
 //   /:slug                    página da barbearia (cliente); dono vai para /:slug/admin
 //   /:slug/agendar            fluxo de agendamento
 //   /:slug/perfil             perfil
@@ -28,6 +29,7 @@ const LandingPage = lazy(() => import('./views/LandingPage'));
 const ProfileView = lazy(() => import('./views/ProfileView'));
 const Login = lazy(() => import('./views/Login'));
 const LegalPage = lazy(() => import('./views/LegalPage'));
+const PlatformAdmin = lazy(() => import('./views/PlatformAdmin'));
 import { supabase } from '@/lib/supabase';
 import { AuthProvider, homePathFor, useAuth, type ShopInfo } from '@/lib/auth';
 import { getLastVisitedSlug, isShopSlug, setLastVisitedSlug, shopPath } from '@/lib/routes';
@@ -125,6 +127,13 @@ const RegistrarRoute: React.FC = () => {
   if (profile?.shop) return <Navigate to={homePathFor(profile)} replace />;
   if (!isAdmin) return <Spinner />;
   return <CreateBarbershop />;
+};
+
+const PlatformRoute: React.FC = () => {
+  const { loading, session } = useAuth();
+  if (loading) return <Spinner />;
+  if (!session) return <Login />;
+  return <PlatformAdmin />;
 };
 
 const ProfileRoute: React.FC = () => {
@@ -336,6 +345,7 @@ const AppRoutes: React.FC = () => (
     <Route path="/reset-password" element={<ResetPassword />} />
     <Route path="/privacidade" element={<LegalPage kind="privacidade" />} />
     <Route path="/termos" element={<LegalPage kind="termos" />} />
+    <Route path="/plataforma" element={<PlatformRoute />} />
 
     {/* compatibilidade: rotas antigas e URLs de retorno do Stripe */}
     <Route path="/admin/*" element={<LegacyRedirect to={(s) => shopPath.admin(s)} />} />

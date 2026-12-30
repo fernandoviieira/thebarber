@@ -2,12 +2,14 @@
 //
 // Eventos tratados (habilite-os no endpoint do Stripe):
 //   checkout.session.completed, checkout.session.async_payment_succeeded,
-//   invoice.payment_succeeded, customer.subscription.updated, customer.subscription.deleted
+//   invoice.payment_succeeded, invoice.payment_failed,
+//   customer.subscription.updated, customer.subscription.deleted
 //
 // Respostas: 400 só para assinatura inválida; erro interno = 500 (o Stripe reenvia).
 // Todos os handlers são idempotentes: o Stripe pode entregar o mesmo evento mais de uma vez.
 import { supabaseAdmin } from '../_shared/auth.ts';
 import { LICENSE_PLANS, Stripe, stripe } from '../_shared/stripe.ts';
+import { errorText, logOps } from '../_shared/ops.ts';
 
 // past_due: o Stripe ainda está tentando cobrar; o acesso segue até o fim do período
 const ACTIVE_STATUSES = new Set<Stripe.Subscription.Status>(['active', 'trialing', 'past_due']);
@@ -84,7 +86,12 @@ async function syncSubscription(sub: Stripe.Subscription, extraMeta: Meta = {}) 
     ? await query.eq('id', meta.barbershopId).select('id')
     : await query.eq('subscription_id', sub.id).select('id');
   if (error) throw error;
-  if (!data?.length) console.error(`❌ Nenhuma barbearia encontrada para a assinatura ${sub.id}`);
+  if (!data?.length) {
+    console.error(`❌ Nenhuma barbearia encontrada para a assinatura ${sub.id}`);
+    await logOps('stripe-webhook', `Pagamento sem barbearia correspondente (assinatura ${sub.id})`, {
+      subscription_id: sub.id, barbershop_id: meta.barbershopId ?? null, status: sub.status,
+    });
+  }
 }
 
 /** Licença paga à vista/parcelada (checkout em modo 'payment', sem assinatura). */
@@ -100,6 +107,9 @@ async function applyOneTimeLicense(session: Stripe.Checkout.Session) {
   const plan = priceId ? LICENSE_PLANS[priceId] : undefined;
   if (!plan) {
     console.error(`❌ Checkout ${session.id}: preço ${priceId} não é um plano de licença`);
+    await logOps('stripe-webhook', `Pagamento com preço desconhecido (${priceId}): licença não aplicada`, {
+      session_id: session.id, barbershop_id: barbershopId, price_id: priceId,
+    });
     return;
   }
 
@@ -162,6 +172,19 @@ async function handleEvent(event: Stripe.Event) {
     case 'customer.subscription.deleted':
       await syncSubscription(event.data.object as Stripe.Subscription);
       return;
+
+    case 'invoice.payment_failed': {
+      // Cobrança recorrente recusada: o Stripe tenta de novo; o painel mostra para você cobrar
+      const invoice = event.data.object as Stripe.Invoice;
+      await logOps('stripe-webhook', 'Cobrança recusada no cartão', {
+        invoice_id: invoice.id,
+        subscription_id: idOf(invoice.subscription as string | { id: string } | null),
+        customer_email: invoice.customer_email,
+        attempt: invoice.attempt_count,
+        amount: invoice.amount_due / 100,
+      }, 'warning');
+      return;
+    }
   }
 }
 
@@ -190,6 +213,7 @@ Deno.serve(async (req) => {
     });
   } catch (err) {
     console.error(`❌ Erro ao processar ${event.type} (${event.id}):`, err instanceof Error ? err.message : err);
+    await logOps('stripe-webhook', `Erro ao processar ${event.type}: ${errorText(err)}`, { event_id: event.id, type: event.type });
     return new Response('Webhook processing error', { status: 500 });
   }
 });

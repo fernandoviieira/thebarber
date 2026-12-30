@@ -15,6 +15,56 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { notify } from '@/lib/dialog';
+import { isLicenseBlocked, useAuth } from '@/lib/auth';
+
+type CheckoutState = 'idle' | 'confirming' | 'confirmed' | 'pending';
+
+/**
+ * Volta do checkout do Stripe (?checkout=success|canceled): a licença é liberada pelo webhook,
+ * que pode levar alguns segundos. Recarrega o perfil até a licença aparecer ativa.
+ */
+function useCheckoutReturn(): CheckoutState {
+  const { reloadProfile } = useAuth();
+  const [initial] = useState(() => new URLSearchParams(window.location.search).get('checkout'));
+  const [state, setState] = useState<CheckoutState>('idle');
+
+  useEffect(() => {
+    if (!initial) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('checkout')) {
+      url.searchParams.delete('checkout');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
+    if (initial === 'canceled') {
+      notify('Pagamento cancelado. Nenhuma cobrança foi feita.');
+      return;
+    }
+    if (initial !== 'success') return;
+
+    let cancelled = false;
+    setState('confirming');
+    (async () => {
+      for (let i = 0; i < 20 && !cancelled; i++) {
+        const profile = await reloadProfile();
+        if (profile?.shop && profile.shop.subscription_status === 'active' && !isLicenseBlocked(profile.shop)) {
+          if (!cancelled) setState('confirmed');
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+      if (!cancelled) setState('pending');
+    })();
+    return () => { cancelled = true; };
+  }, [initial, reloadProfile]);
+
+  return state;
+}
+
+const CHECKOUT_MESSAGES: Record<Exclude<CheckoutState, 'idle'>, { tone: string; text: string }> = {
+  confirming: { tone: 'border-amber-500/30 bg-amber-500/10 text-amber-200', text: 'Pagamento recebido! Confirmando a liberação da sua licença…' },
+  confirmed: { tone: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200', text: 'Pagamento confirmado. Sua licença está ativa — obrigado!' },
+  pending: { tone: 'border-zinc-700 bg-zinc-900 text-zinc-300', text: 'Ainda estamos aguardando a confirmação do pagamento (Pix e boleto podem levar alguns minutos). Atualize a página daqui a pouco. Se não liberar, fale com o suporte.' },
+};
 
 interface SubscriptionPageProps {
   barbershopId: string;
@@ -81,6 +131,7 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
   const [isBillingLoading, setIsBillingLoading] = useState(false);
+  const checkoutState = useCheckoutReturn();
 
   const WHATSAPP_NUMBER = '5541988252335';
 
@@ -261,6 +312,14 @@ const SubscriptionPage: React.FC<SubscriptionPageProps> = ({
 
   return (
     <div className="max-w-6xl mx-auto space-y-12 animate-in fade-in duration-700 pb-20">
+      {checkoutState !== 'idle' && (
+        <div role="status" className={`flex items-center gap-3 rounded-2xl border px-5 py-4 text-sm ${CHECKOUT_MESSAGES[checkoutState].tone}`}>
+          {checkoutState === 'confirming' && <Loader2 size={16} className="animate-spin shrink-0" />}
+          {checkoutState === 'confirmed' && <Check size={16} className="shrink-0" />}
+          <span>{CHECKOUT_MESSAGES[checkoutState].text}</span>
+        </div>
+      )}
+
       {/* 1) STATUS BAR */}
       <div
         className={`

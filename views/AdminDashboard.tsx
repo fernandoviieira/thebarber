@@ -389,8 +389,8 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, [trialDate]);
 
   // (Opcional) só pra deixar a barrinha “bonita” quando não existe total real.
-  // Ajuste se seu trial for 7/14/30 dias.
-  const trialTotalDays = 7;
+  // O teste grátis dura 20 dias (barbershops_billing_guard).
+  const trialTotalDays = 20;
   const trialRemainingPct = useMemo(() => {
     if (!trialDate) return 0;
     return Math.max(0, Math.min(100, (trialEnd / trialTotalDays) * 100));

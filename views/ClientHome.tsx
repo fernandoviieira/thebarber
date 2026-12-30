@@ -142,6 +142,8 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
   const [realServices, setRealServices] = useState<HomeService[]>([]);
   const [clubPlans, setClubPlans] = useState<HomePlan[]>([]);
   const [shopSettings, setShopSettings] = useState<HomeSettings | null>(null);
+  // Licença da barbearia (com 3 dias de tolerância): fora dela não dá para agendar online
+  const [acceptsBookings, setAcceptsBookings] = useState(true);
   const [shopName, setShopName] = useState<string>('');
   const [shopAddress, setShopAddress] = useState<string>('');
   const [barbershopId, setBarbershopId] = useState<string>('');
@@ -172,13 +174,15 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
           setShopName(barbershop.name || '');
           setShopAddress(barbershop.address || '');
 
-          const [barbersRes, servicesRes, settingsRes, plansRes] = await Promise.all([
+          const [barbersRes, servicesRes, settingsRes, plansRes, acceptsRes] = await Promise.all([
             // dados de vitrine dos barbeiros (sem comissão/despesas)
             supabase.rpc('get_shop_barbers', { p_barbershop_id: barbershop.id }),
             supabase.from('services').select(HOME_SERVICE_COLUMNS).eq('barbershop_id', barbershop.id).order('price'),
             supabase.from('barbershop_settings').select(HOME_SETTINGS_COLUMNS).eq('barbershop_id', barbershop.id).maybeSingle(),
             supabase.from('club_plans').select(HOME_PLAN_COLUMNS).eq('barbershop_id', barbershop.id).eq('is_active', true),
+            supabase.rpc('shop_accepts_bookings', { p_barbershop: barbershop.id }),
           ]);
+          setAcceptsBookings(acceptsRes.error ? true : acceptsRes.data !== false);
 
           setRealBarbers(barbersRes.data?.length ? barbersRes.data : []);
           setRealServices(servicesRes.data?.length ? servicesRes.data : []);
@@ -275,7 +279,7 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
     </div>
   );
 
-  const isClosed = !!shopSettings?.is_closed;
+  const isClosed = !!shopSettings?.is_closed || !acceptsBookings;
   const plan = userSubscription?.club_plans;
 
   return (
@@ -331,7 +335,7 @@ const ClientHome: React.FC<ClientHomeProps> = ({ onStartBooking }) => {
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <Button size="lg" onClick={onStartBooking} disabled={isClosed} className="sm:min-w-[200px]">
-                  {isClosed ? 'Agenda fechada' : <>Agendar agora <ChevronRight size={18} /></>}
+                  {isClosed ? (acceptsBookings ? 'Agenda fechada' : 'Agendamento online indisponível') : <>Agendar agora <ChevronRight size={18} /></>}
                 </Button>
                 {clubPlans.length > 0 && (
                   <Button size="lg" variant="secondary" onClick={() => setShowPlansModal(true)}>

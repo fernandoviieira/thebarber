@@ -3,6 +3,7 @@
 // Não usa JWT: a chamada é autenticada pelo segredo compartilhado CRON_SECRET (header x-cron-secret).
 import { supabaseAdmin } from '../_shared/auth.ts';
 import { formatDate, formatWhatsappNumber, sendText } from '../_shared/whatsapp.ts';
+import { errorText, logOps } from '../_shared/ops.ts';
 
 type DueReminder = {
   id: string;
@@ -35,12 +36,15 @@ Deno.serve(async (req) => {
   const { data, error } = await supabaseAdmin.rpc('claim_due_reminders');
   if (error) {
     console.error('❌ claim_due_reminders:', error.message);
+    await logOps('send-reminders', `claim_due_reminders falhou: ${error.message}`);
     return reply({ error: 'claim failed' }, 500);
   }
 
   const due = (data ?? []) as DueReminder[];
   let sent = 0;
   let skipped = 0;
+  // Falhas de envio viram um registro só por execução (o painel mostra; número bloqueado aparece aqui)
+  const failures: string[] = [];
 
   for (const app of due) {
     const number = formatWhatsappNumber(app.customer_phone);
@@ -60,11 +64,16 @@ Deno.serve(async (req) => {
     try {
       const res = await sendText(number, text);
       if (res.ok) sent++;
-      else skipped++;
+      else { skipped++; failures.push(`HTTP ${res.status}: ${res.detail}`); }
     } catch (err) {
       skipped++;
-      console.error('❌ Falha ao enviar lembrete', app.id, err instanceof Error ? err.message : err);
+      failures.push(errorText(err));
+      console.error('❌ Falha ao enviar lembrete', app.id, errorText(err));
     }
+  }
+
+  if (failures.length) {
+    await logOps('send-reminders', `${failures.length} lembrete(s) não enviado(s) no WhatsApp`, { first_error: failures[0], due: due.length });
   }
 
   // Lista de espera: abriu vaga num dia que o cliente pediu
@@ -87,12 +96,14 @@ async function sendWaitlistOpenings() {
   const { data, error } = await supabaseAdmin.rpc('claim_waitlist_openings');
   if (error) {
     console.error('❌ claim_waitlist_openings:', error.message);
+    await logOps('send-reminders', `claim_waitlist_openings falhou: ${error.message}`);
     return { error: 'claim failed' };
   }
 
   const openings = (data ?? []) as WaitlistOpening[];
   const base = (Deno.env.get('FRONTEND_URL') ?? '').replace(/\/+$/, '');
   let sent = 0;
+  const failures: string[] = [];
 
   for (const w of openings) {
     const number = formatWhatsappNumber(w.customer_phone);
@@ -110,9 +121,15 @@ async function sendWaitlistOpenings() {
     try {
       const res = await sendText(number, text);
       if (res.ok) sent++;
+      else failures.push(`HTTP ${res.status}: ${res.detail}`);
     } catch (err) {
-      console.error('❌ Falha ao avisar lista de espera', w.id, err instanceof Error ? err.message : err);
+      failures.push(errorText(err));
+      console.error('❌ Falha ao avisar lista de espera', w.id, errorText(err));
     }
+  }
+
+  if (failures.length) {
+    await logOps('send-reminders', `${failures.length} aviso(s) de lista de espera não enviado(s)`, { first_error: failures[0] });
   }
 
   return { due: openings.length, sent };

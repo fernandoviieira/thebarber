@@ -1,5 +1,5 @@
 // Checkout da licença BarberPro (assinatura da barbearia).
-import { requireShopAdmin } from '../_shared/auth.ts';
+import { requireShopAdmin, supabaseAdmin } from '../_shared/auth.ts';
 import { errorResponse, HttpError, json, preflight, readJson, requireString, trustedOrigin } from '../_shared/http.ts';
 import { LICENSE_PLANS, stripe } from '../_shared/stripe.ts';
 
@@ -29,6 +29,10 @@ Deno.serve(async (req) => {
 
     const origin = trustedOrigin(req);
 
+    // Volta para a tela de assinatura da própria barbearia, que confirma o pagamento
+    const { data: shop } = await supabaseAdmin.from('barbershops').select('slug').eq('id', barbershopId).maybeSingle();
+    const billingPath = shop?.slug ? `/${shop.slug}/admin/billing` : '/billing';
+
     const session = await stripe.checkout.sessions.create({
       customer: customer.id,
       line_items: [{ price: priceId, quantity: 1 }],
@@ -37,8 +41,8 @@ Deno.serve(async (req) => {
       ...(!isRecurring && {
         payment_method_options: { card: { installments: { enabled: true } } },
       }),
-      success_url: `${origin}/admin/${barbershopId}?success=true`,
-      cancel_url: `${origin}/admin/${barbershopId}?canceled=true`,
+      success_url: `${origin}${billingPath}?checkout=success`,
+      cancel_url: `${origin}${billingPath}?checkout=canceled`,
       metadata: { barbershopId },
       ...(isRecurring && { subscription_data: { metadata: { barbershopId } } }),
     });

@@ -342,3 +342,53 @@ DELETE 1
 
 55. slug "privacidade" para barbearia (esperado ERRO de constraint)
 ERROR:  new row for relation "barbershops" violates check constraint "barbershops_slug_not_reserved"
+##### LICENCA E PAINEL DA PLATAFORMA #####
+56. teste da Loja B venceu ha 5 dias: anon consulta (esperado false) e cliente agenda (esperado ERRO de licenca)
+ aceita 
+--------
+ f
+
+ERROR:  Esta barbearia não está recebendo agendamentos online no momento.
+57. dono B lanca na propria loja vencida (esperado true: o painel tem bloqueio proprio)
+  ok  
+------
+ true
+
+58. dentro dos 3 dias de tolerancia (venceu ha 2 dias): cliente agenda (esperado true)
+  ok  
+------
+ true
+
+59. cliente e dono A chamam o painel (esperado ERRO acesso restrito nos 2) e leem ops_events (esperado ERRO de permissao)
+ERROR:  acesso restrito
+ERROR:  acesso restrito
+ERROR:  permission denied for table ops_events
+60. dono B vira admin da plataforma: ve as 3 lojas com a situacao da licenca
+  name   | license_state | accepts_bookings | tem_contagem | owner_email 
+---------+---------------+------------------+--------------+-------------
+ Loja A2 | teste         | t                | t            | donoa@x
+ Loja B  | teste_vencido | t                | t            | donob@x
+ Loja D  | teste         | t                | t            | novo@x
+
+ tem_usuarios 
+--------------
+ t
+
+61. dono B libera a licenca da Loja B por 1 mes (esperado active, Mensal PRO, aceita agendamento) e registra no ops_events
+ platform_set_license 
+----------------------
+ 
+
+ subscription_status | current_plan | aceita 
+---------------------+--------------+--------
+ active              | Mensal PRO   | t
+
+  source  | level |           message            
+----------+-------+------------------------------
+ platform | info  | Licença definida manualmente
+
+62. dono A tenta liberar a propria licenca direto na tabela (esperado: status nao muda)
+ subscription_status | estendeu 
+---------------------+----------
+ trialing            | f
+
