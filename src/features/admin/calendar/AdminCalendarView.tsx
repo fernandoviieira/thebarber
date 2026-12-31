@@ -12,7 +12,8 @@ import {
   Calendar as CalendarIcon,
   XCircle,
   Navigation,
-  Crown
+  Crown,
+  QrCode
 } from 'lucide-react';
 import {
   addDays,
@@ -402,6 +403,14 @@ const AdminCalendarView: React.FC<CalendarProps> = ({
     }
   };
 
+  // O dono conferiu no banco que o Pix do cliente caiu
+  const markPixPaid = async (app: Appointment) => {
+    const at = new Date().toISOString();
+    const result = (await onUpdate(app.id, { pix_paid_at: at })) as { success?: boolean } | undefined;
+    if (result && result.success === false) return;
+    setSelectedApp((cur) => (cur && cur.id === app.id ? { ...cur, pix_paid_at: at } : cur));
+  };
+
   const handleFinalizeAppointment = () => {
     if (!selectedApp) return;
     onFinalize({ ...selectedApp });
@@ -602,6 +611,15 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
                             </div>
                           )}
 
+                          {!!startApp.pix_due && startApp.status !== 'finalizado' && (
+                            <div
+                              className={`p-1.5 rounded-full backdrop-blur-sm ${startApp.pix_paid_at ? 'bg-emerald-500/25' : 'bg-amber-500/30'}`}
+                              title={startApp.pix_paid_at ? 'Pix recebido' : 'Pix a confirmar'}
+                            >
+                              <QrCode size={14} className={startApp.pix_paid_at ? 'text-emerald-300' : 'text-amber-200'} />
+                            </div>
+                          )}
+
                           {startApp.status === 'finalizado' && (
                             <div className="bg-emerald-500/25 p-1.5 rounded-full backdrop-blur-sm">
                               <ShieldCheck size={14} className="text-emerald-300" />
@@ -652,6 +670,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
             paidWithPlan={isPaidWithPlan(selectedApp)}
             durationMinutes={getServiceDuration(selectedApp)}
             onFinalize={handleFinalizeAppointment}
+            onMarkPixPaid={() => markPixPaid(selectedApp)}
             onDelete={() => handleDelete(selectedApp.id)}
             onClose={() => setSelectedApp(null)}
           />
@@ -872,6 +891,9 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
                                 {isPlanUser && (
                                   <Crown size={10} className="text-white/80" />
                                 )}
+                                {!!appStartingHere.pix_due && !isFinalized && (
+                                  <QrCode size={10} className={appStartingHere.pix_paid_at ? 'text-emerald-200' : 'text-amber-100'} aria-label={appStartingHere.pix_paid_at ? 'Pix recebido' : 'Pix a confirmar'} />
+                                )}
                                 {isFinalized && (
                                   <ShieldCheck size={10} className="text-black/60" />
                                 )}
@@ -938,6 +960,7 @@ Deseja agendar para este horário?`, { confirmLabel: 'Agendar', cancelLabel: 'Vo
           paidWithPlan={isPaidWithPlan(selectedApp)}
           durationMinutes={getServiceDuration(selectedApp)}
           onFinalize={handleFinalizeAppointment}
+          onMarkPixPaid={() => markPixPaid(selectedApp)}
           onDelete={() => handleDelete(selectedApp.id)}
           onClose={() => setSelectedApp(null)}
         />

@@ -12,6 +12,7 @@ import type { Tables } from '@/lib/database.types';
 import { parseDurationMinutes } from '@/lib/schedule';
 import { APPOINTMENT_WHATSAPP_ENABLED } from '@/lib/features';
 import WaitlistPrompt from './WaitlistPrompt';
+import PixPayment, { type ShopPix } from './PixPayment';
 import { notify } from '@/lib/dialog';
 
 type WorkDay = { active: boolean; start: string; end: string };
@@ -143,6 +144,12 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
 
   const [sendingWhatsApp, setSendingWhatsApp] = useState(false);
 
+  // Pix no agendamento (chave da própria barbearia). O valor de cada agendamento vem do banco.
+  const [shopPix, setShopPix] = useState<(ShopPix & { mode: 'optional' | 'deposit'; percent: number }) | null>(null);
+  const [bookedPix, setBookedPix] = useState<{
+    id: string; due: number; required: boolean; reportedAt: string | null; paidAt: string | null;
+  } | null>(null);
+
   const [shopSettings, setShopSettings] = useState<{
     is_closed: boolean;
     opening_time: string;
@@ -250,12 +257,24 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
         const slug = window.location.pathname.split('/')[1];
         const { data: barbershop } = await supabase
           .from('barbershops')
-          .select('id, phone')
+          .select('id, phone, pix_mode, pix_deposit_percent, pix_key, pix_name, pix_city')
           .eq('slug', slug)
           .single();
 
         if (barbershop) {
           setCurrentBarbershopId(barbershop.id);
+          setShopPix(
+            (barbershop.pix_mode === 'optional' || barbershop.pix_mode === 'deposit')
+              && barbershop.pix_key && barbershop.pix_name && barbershop.pix_city
+              ? {
+                  mode: barbershop.pix_mode,
+                  percent: barbershop.pix_deposit_percent,
+                  pix_key: barbershop.pix_key,
+                  pix_name: barbershop.pix_name,
+                  pix_city: barbershop.pix_city,
+                }
+              : null,
+          );
           loadBusySlots(barbershop.id);
           const [barbersRes, servicesRes, settingsRes, acceptsRes] = await Promise.all([
             supabase.rpc('get_shop_barbers', { p_barbershop_id: barbershop.id }),
@@ -440,8 +459,27 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
     if (result.success) {
       // O crédito do plano é debitado pela própria RPC, na mesma transação do agendamento
       setSendingWhatsApp(true);
+      setBookedPix(null);
 
       try {
+        // Valor do Pix calculado pelo banco para este agendamento (sinal ou valor total)
+        if (shopPix && result.appointment_id) {
+          const { data: pixRow } = await supabase
+            .from('appointments')
+            .select('pix_due, pix_required, pix_reported_at, pix_paid_at')
+            .eq('id', result.appointment_id)
+            .maybeSingle();
+          if (pixRow?.pix_due && Number(pixRow.pix_due) > 0) {
+            setBookedPix({
+              id: result.appointment_id,
+              due: Number(pixRow.pix_due),
+              required: pixRow.pix_required,
+              reportedAt: pixRow.pix_reported_at,
+              paidAt: pixRow.pix_paid_at,
+            });
+          }
+        }
+
         await Promise.all([fetchAppointments(currentBarbershopId), loadBusySlots(currentBarbershopId)]);
 
         // A mensagem e os números são montados na edge function a partir do banco
@@ -947,6 +985,14 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
 
       <Summary />
 
+      {shopPix && !usingPlan && totalPrice > 0 && (
+        <p className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          {shopPix.mode === 'deposit'
+            ? <>Esta barbearia pede um sinal de {shopPix.percent}% ({brl(Math.round(totalPrice * shopPix.percent) / 100)}) pelo Pix para garantir o horário. O código aparece na próxima tela.</>
+            : <>Você pode pagar adiantado pelo Pix na próxima tela, se quiser.</>}
+        </p>
+      )}
+
       <ActionBar>
         <button onClick={() => setStep(3)} className={backButtonClass}>Voltar</button>
         <button
@@ -966,13 +1012,28 @@ const BookingFlow: React.FC<BookingFlowProps> = ({ onComplete }) => {
         <span className="mx-auto h-16 w-16 rounded-full bg-emerald-500/15 flex items-center justify-center">
           <CheckCircle2 size={36} className="text-emerald-400" />
         </span>
-        <h2 className="text-2xl font-semibold tracking-tight text-white">Agendado!</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-white">
+          {bookedPix?.required ? 'Horário reservado!' : 'Agendado!'}
+        </h2>
         <p className="text-sm text-zinc-400">
-          {APPOINTMENT_WHATSAPP_ENABLED
-            ? 'Você vai receber a confirmação no WhatsApp.'
-            : 'Seu horário está salvo em Meus agendamentos.'}
+          {bookedPix?.required
+            ? 'Pague o sinal pelo Pix abaixo para garantir o horário.'
+            : APPOINTMENT_WHATSAPP_ENABLED
+              ? 'Você vai receber a confirmação no WhatsApp.'
+              : 'Seu horário está salvo em Meus agendamentos.'}
         </p>
       </div>
+
+      {bookedPix && shopPix && (
+        <PixPayment
+          shop={shopPix}
+          appointmentId={bookedPix.id}
+          amount={bookedPix.due}
+          required={bookedPix.required}
+          reportedAt={bookedPix.reportedAt}
+          paidAt={bookedPix.paidAt}
+        />
+      )}
 
       <dl className="rounded-2xl border border-zinc-800 bg-zinc-900/60 divide-y divide-zinc-800">
         {[

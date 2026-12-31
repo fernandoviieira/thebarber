@@ -290,3 +290,35 @@ update barbershops set current_plan = 'Mensal Fundador', subscription_status = '
 begin; :anon select founder_slots_left() as vagas; commit;
 update barbershops set subscription_status = 'canceled' where id = 'a1000000-0000-0000-0000-000000000000';
 begin; :anon select founder_slots_left() as vagas; commit;
+
+\echo '##### PIX NO AGENDAMENTO #####'
+\echo '69. dono B liga o sinal de 50% sem chave (esperado ERRO de constraint) e depois com chave (esperado UPDATE 1)'
+begin; :donob update barbershops set pix_mode = 'deposit', pix_deposit_percent = 50 where id = 'b1000000-0000-0000-0000-000000000000'; commit;
+\set QUIET off
+begin; :donob update barbershops set pix_mode = 'deposit', pix_deposit_percent = 50, pix_key = '+5541999990000', pix_name = 'Loja B', pix_city = 'Curitiba' where id = 'b1000000-0000-0000-0000-000000000000'; commit;
+\set QUIET on
+\echo '70. visitante le a chave Pix da loja (esperado a chave)'
+begin; :anon select pix_mode, pix_deposit_percent, pix_key from barbershops where id = 'b1000000-0000-0000-0000-000000000000'; commit;
+\echo '71. cliente E agenda Corte de R$ 40 (esperado sinal de 20.00 obrigatorio, valor calculado pelo banco)'
+begin; :cle select create_appointment_safe('Cliente E','(41) 97777-0000','Corte','Beto','bf000000-0000-0000-0000-000000000000',current_date+3,'10:00',1,1,'pendente','b1000000-0000-0000-0000-000000000000')->>'success' as ok; commit;
+begin; :cle select price, pix_due, pix_required, pix_reported_at, pix_paid_at from appointments where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3 and time = '10:00'; commit;
+\echo '72. cliente E tenta se dar o Pix como recebido e tenta zerar o valor (esperado ERRO nos 2)'
+begin; :cle update appointments set pix_paid_at = now() where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3; commit;
+begin; :cle update appointments set pix_due = 0 where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3; commit;
+\echo '73. cliente E avisa que fez o Pix (esperado: grava a hora do servidor) e avisa de novo (esperado ERRO)'
+begin; :cle update appointments set pix_reported_at = '2000-01-01' where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3; commit;
+select pix_reported_at > now() - interval '1 minute' as hora_do_servidor from appointments where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3;
+begin; :cle update appointments set pix_reported_at = now() where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3; commit;
+\echo '74. dono B confirma que o Pix caiu (esperado pago)'
+begin; :donob update appointments set pix_paid_at = now() where barbershop_id = 'b1000000-0000-0000-0000-000000000000' and date = current_date+3; commit;
+select pix_paid_at is not null as pago from appointments where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3;
+\echo '75. dono B lanca no balcao (esperado sem Pix: pix_due vazio)'
+begin; :donob select create_appointment_safe('Balcao','Balcão','Corte','Beto','bf000000-0000-0000-0000-000000000000',current_date+3,'11:00',40,40,'confirmado','b1000000-0000-0000-0000-000000000000')->>'success' as ok; commit;
+select pix_due, pix_required from appointments where barbershop_id = 'b1000000-0000-0000-0000-000000000000' and date = current_date+3 and time = '11:00';
+\echo '76. Pix opcional: cliente E agenda (esperado 40.00, nao obrigatorio)'
+update barbershops set pix_mode = 'optional' where id = 'b1000000-0000-0000-0000-000000000000';
+begin; :cle select create_appointment_safe('Cliente E','(41) 97777-0000','Corte','Beto','bf000000-0000-0000-0000-000000000000',current_date+3,'15:00',40,40,'pendente','b1000000-0000-0000-0000-000000000000')->>'success' as ok; commit;
+select pix_due, pix_required from appointments where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3 and time = '15:00';
+\echo '77. cliente E cancela o proprio agendamento (esperado: continua funcionando)'
+begin; :cle update appointments set status = 'cancelado' where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3 and time = '15:00'; commit;
+select status from appointments where user_id = 'e1000000-0000-0000-0000-000000000001' and date = current_date+3 and time = '15:00';

@@ -22,7 +22,14 @@ export interface Appointment {
   created_by_admin?: boolean;
   original_price?: number;
   tip_amount?: number;
-  barber_id?: string
+  barber_id?: string;
+  /** valor pedido pelo Pix (sinal ou total); vazio quando não há Pix */
+  pix_due?: number | null;
+  pix_required?: boolean;
+  /** o cliente avisou que fez o Pix */
+  pix_reported_at?: string | null;
+  /** a barbearia confirmou que o Pix caiu */
+  pix_paid_at?: string | null;
 }
 
 // ✅ NOVO: Interface para assinatura ativa
@@ -71,7 +78,11 @@ const formatAppointment = (app: AppointmentRow): Appointment => ({
   venda_id: app.venda_id ?? undefined,
   created_by_admin: app.created_by_admin ?? undefined,
   barber_id: app.barber_id ?? undefined,
-  tip_amount: Number(app.tip_amount) || 0
+  tip_amount: Number(app.tip_amount) || 0,
+  pix_due: app.pix_due != null ? Number(app.pix_due) : null,
+  pix_required: app.pix_required ?? false,
+  pix_reported_at: app.pix_reported_at ?? null,
+  pix_paid_at: app.pix_paid_at ?? null,
 });
 
 /** Mensagem e código de um erro qualquer (Error, PostgrestError ou valor solto) */

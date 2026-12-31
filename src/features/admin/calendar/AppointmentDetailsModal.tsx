@@ -1,6 +1,6 @@
 // Modal com os detalhes de um agendamento da agenda (finalizar, lembrete, excluir).
 import React from 'react';
-import { CheckCircle2, Crown, Phone, ShieldCheck, User } from 'lucide-react';
+import { CheckCircle2, Crown, Phone, QrCode, ShieldCheck, User } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { minutesToTime, timeToMinutes } from '@/lib/schedule';
 import type { Appointment } from './types';
@@ -12,6 +12,8 @@ interface AppointmentDetailsModalProps {
   paidWithPlan: boolean;
   durationMinutes: number;
   onFinalize: () => void;
+  /** marca o Pix do cliente como recebido */
+  onMarkPixPaid?: () => void;
   onDelete: () => void;
   onClose: () => void;
 }
@@ -22,6 +24,7 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
   paidWithPlan,
   durationMinutes,
   onFinalize,
+  onMarkPixPaid,
   onDelete,
   onClose,
 }) => (
@@ -61,6 +64,37 @@ const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = ({
                 Pagamento via Plano
               </span>
             </div>
+          </div>
+        )}
+
+        {!!appointment.pix_due && appointment.status !== 'finalizado' && (
+          <div className={`text-left border rounded-2xl px-4 ${compact ? 'py-3 mb-4' : 'py-4 mb-6'} ${appointment.pix_paid_at ? 'bg-emerald-500/10 border-emerald-400/25' : 'bg-amber-500/10 border-amber-400/25'}`}>
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2 text-xs font-semibold text-white">
+                <QrCode size={16} className={appointment.pix_paid_at ? 'text-emerald-300' : 'text-amber-300'} />
+                {appointment.pix_required ? 'Sinal pelo Pix' : 'Pix adiantado'}
+              </span>
+              <span className="text-sm font-semibold text-white tabular-nums">
+                {appointment.pix_due.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+              </span>
+            </div>
+            <p className={`mt-1 text-xs ${appointment.pix_paid_at ? 'text-emerald-200' : 'text-amber-100/90'}`}>
+              {appointment.pix_paid_at
+                ? 'Recebido. Desconte esse valor ao finalizar o atendimento.'
+                : appointment.pix_reported_at
+                  ? 'O cliente avisou que pagou. Confira no seu banco.'
+                  : appointment.pix_required
+                    ? 'O cliente ainda não avisou que pagou o sinal.'
+                    : 'O cliente pode pagar adiantado ou na barbearia.'}
+            </p>
+            {!appointment.pix_paid_at && onMarkPixPaid && (
+              <button
+                onClick={onMarkPixPaid}
+                className="mt-3 w-full rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 py-2.5 text-xs font-semibold text-white transition-colors"
+              >
+                Marcar Pix recebido
+              </button>
+            )}
           </div>
         )}
 

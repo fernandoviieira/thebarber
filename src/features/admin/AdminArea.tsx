@@ -7,6 +7,7 @@ import type { ShopInfo } from '@/lib/auth';
 import { useBooking } from '@/features/booking/BookingContext';
 import Sidebar from './Sidebar';
 import LogoPrompt from './LogoPrompt';
+import PixPrompt from './PixPrompt';
 import { confirmDialog } from '@/lib/dialog';
 const AdminDashboard = lazy(() => import('./AdminDashboard'));
 const AdminSettings = lazy(() => import('./AdminSettings'));
@@ -98,9 +99,12 @@ const AdminArea: React.FC<AdminAreaProps> = ({ barbershopId, shop, isBlocked, us
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] bg-zinc-950">
-      {!isBlocked && !shop.logo_path && !shop.logo_prompt_dismissed_at && (
+      {!isBlocked && !shop.logo_path && !shop.logo_prompt_dismissed_at ? (
         <LogoPrompt barbershopId={barbershopId} shopName={shop.name} />
-      )}
+      ) : !isBlocked && (shop.pix_mode ?? 'off') === 'off' && !shop.pix_prompt_dismissed_at ? (
+        // Novidade do Pix: depois do aviso da logo, nunca os dois juntos
+        <PixPrompt barbershopId={barbershopId} shopName={shop.name} />
+      ) : null}
       <Sidebar
         activeTab={tab}
         onTabChange={goToTab}

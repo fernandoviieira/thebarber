@@ -70,6 +70,10 @@ export type Database = {
           tip_amount: number | null
           user_id: string | null
           venda_id: string | null
+          pix_due: number | null
+          pix_paid_at: string | null
+          pix_reported_at: string | null
+          pix_required: boolean
         }
         ComputedFields: never
         Insert: {
@@ -98,6 +102,10 @@ export type Database = {
           tip_amount?: number | null
           user_id?: string | null
           venda_id?: string | null
+          pix_due?: number | null
+          pix_paid_at?: string | null
+          pix_reported_at?: string | null
+          pix_required?: boolean
         }
         Update: {
           barber?: string
@@ -125,6 +133,10 @@ export type Database = {
           tip_amount?: number | null
           user_id?: string | null
           venda_id?: string | null
+          pix_due?: number | null
+          pix_paid_at?: string | null
+          pix_reported_at?: string | null
+          pix_required?: boolean
         }
         Relationships: [
           {
@@ -320,6 +332,12 @@ export type Database = {
           id: string
           logo_path: string | null
           logo_prompt_dismissed_at: string | null
+          pix_city: string | null
+          pix_deposit_percent: number
+          pix_key: string | null
+          pix_mode: string
+          pix_name: string | null
+          pix_prompt_dismissed_at: string | null
           name: string
           owner_id: string | null
           phone: string | null
@@ -337,6 +355,12 @@ export type Database = {
           id?: string
           logo_path?: string | null
           logo_prompt_dismissed_at?: string | null
+          pix_city?: string | null
+          pix_deposit_percent?: number
+          pix_key?: string | null
+          pix_mode?: string
+          pix_name?: string | null
+          pix_prompt_dismissed_at?: string | null
           name: string
           owner_id?: string | null
           phone?: string | null
@@ -353,6 +377,12 @@ export type Database = {
           id?: string
           logo_path?: string | null
           logo_prompt_dismissed_at?: string | null
+          pix_city?: string | null
+          pix_deposit_percent?: number
+          pix_key?: string | null
+          pix_mode?: string
+          pix_name?: string | null
+          pix_prompt_dismissed_at?: string | null
           name?: string
           owner_id?: string | null
           phone?: string | null

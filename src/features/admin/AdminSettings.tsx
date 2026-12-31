@@ -19,8 +19,10 @@ import {
   ChevronDown,
   BellRing,
   CalendarX,
-  Image as ImageIcon
+  Image as ImageIcon,
+  QrCode
 } from 'lucide-react';
+import PixSettings from './PixSettings';
 
 interface AdminSettingsProps {
   barbershopId: string | null;
@@ -377,6 +379,19 @@ const AdminSettings: React.FC<AdminSettingsProps> = ({ barbershopId }) => {
                     shopName={profile?.shop?.name ?? ''}
                     logoPath={profile?.shop?.logo_path ?? null}
                   />
+                </div>
+              )}
+
+              {/* PIX NO AGENDAMENTO */}
+              {barbershopId && (
+                <div id="pix" className="bg-zinc-900 border border-zinc-800 rounded-2xl md:rounded-3xl p-4 md:p-8">
+                  <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6 text-amber-500">
+                    <QrCode size={isMobile ? 16 : 20} />
+                    <h4 className="text-xs md:text-xs font-semibold text-white">
+                      Pix no agendamento
+                    </h4>
+                  </div>
+                  <PixSettings barbershopId={barbershopId} shopName={profile?.shop?.name ?? ''} />
                 </div>
               )}
 

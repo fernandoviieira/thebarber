@@ -36,6 +36,10 @@ export type Appointment = {
   venda_id?: string | null;
   customerPhone?: string;
   payment_method?: string;
+  pix_due?: number | null;
+  pix_required?: boolean;
+  pix_reported_at?: string | null;
+  pix_paid_at?: string | null;
 };
 
 export interface SubscriberInfo {

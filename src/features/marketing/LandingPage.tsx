@@ -43,6 +43,7 @@ const INCLUDED = [
   "Agenda online 24h pelo link da barbearia",
   "Lembrete automático no WhatsApp",
   "Lista de espera para horários que abrirem",
+  "Pix no agendamento, direto na sua chave",
   "Caixa, despesas e estoque",
   "Comissão por barbeiro",
   "Clube de assinatura para seus clientes",
@@ -61,6 +62,10 @@ const FAQ = [
   {
     q: "Isso substitui o WhatsApp?",
     a: "Você continua usando o WhatsApp para conversar com o cliente. O que sai é a agenda por mensagem: o cliente marca sozinho pelo link e recebe o lembrete automático.",
+  },
+  {
+    q: "O cliente consegue pagar pelo Pix?",
+    a: "Sim. Você cadastra a sua chave Pix e escolhe: Pix opcional para quem quer pagar adiantado, ou sinal obrigatório com a porcentagem que você definir para segurar o horário. O app gera o QR Code com o valor e o dinheiro cai direto na sua conta, sem taxa do BarbersPro.",
   },
   {
     q: "Funciona com mais de um barbeiro?",
@@ -195,7 +200,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin, demoUrl, supportWhat
             <FeatureRow
               title="A agenda que se preenche pelo link"
               text="O cliente escolhe serviço, barbeiro e horário a qualquer hora, até de madrugada. Só aparecem horários livres dentro do expediente de cada barbeiro, e você ainda lança encaixes direto na agenda."
-              points={["Lembrete no WhatsApp com a antecedência que você escolher", "Lista de espera: o cliente pede aviso se abrir um horário"]}
+              points={["Lembrete no WhatsApp com a antecedência que você escolher", "Sinal pelo Pix para segurar o horário, com o dinheiro direto na sua conta", "Lista de espera: o cliente pede aviso se abrir um horário"]}
               visual={<AgendaMock />}
             />
             <FeatureRow

@@ -433,3 +433,62 @@ ERROR:  new row for relation "barbershops" violates check constraint "barbershop
 -------
     10
 
+##### PIX NO AGENDAMENTO #####
+69. dono B liga o sinal de 50% sem chave (esperado ERRO de constraint) e depois com chave (esperado UPDATE 1)
+ERROR:  new row for relation "barbershops" violates check constraint "barbershops_pix_check"
+BEGIN
+SET
+SET
+UPDATE 1
+COMMIT
+70. visitante le a chave Pix da loja (esperado a chave)
+ pix_mode | pix_deposit_percent |    pix_key     
+----------+---------------------+----------------
+ deposit  |                  50 | +5541999990000
+
+71. cliente E agenda Corte de R$ 40 (esperado sinal de 20.00 obrigatorio, valor calculado pelo banco)
+  ok  
+------
+ true
+
+ price | pix_due | pix_required | pix_reported_at | pix_paid_at 
+-------+---------+--------------+-----------------+-------------
+    40 |   20.00 | t            |                 | 
+
+72. cliente E tenta se dar o Pix como recebido e tenta zerar o valor (esperado ERRO nos 2)
+ERROR:  Cliente só pode cancelar o próprio agendamento
+ERROR:  Cliente só pode cancelar o próprio agendamento
+73. cliente E avisa que fez o Pix (esperado: grava a hora do servidor) e avisa de novo (esperado ERRO)
+ hora_do_servidor 
+------------------
+ t
+
+ERROR:  Não é possível avisar o Pix deste agendamento
+74. dono B confirma que o Pix caiu (esperado pago)
+ pago 
+------
+ t
+
+75. dono B lanca no balcao (esperado sem Pix: pix_due vazio)
+  ok  
+------
+ true
+
+ pix_due | pix_required 
+---------+--------------
+         | f
+
+76. Pix opcional: cliente E agenda (esperado 40.00, nao obrigatorio)
+  ok  
+------
+ true
+
+ pix_due | pix_required 
+---------+--------------
+   40.00 | f
+
+77. cliente E cancela o proprio agendamento (esperado: continua funcionando)
+  status   
+-----------
+ cancelado
+

@@ -6,6 +6,7 @@ import { APPOINTMENT_WHATSAPP_ENABLED } from '@/lib/features';
 import { Clock, ChevronLeft, User, Loader2, Trash2, Search, X, XCircle, CalendarDays, SlidersHorizontal } from 'lucide-react';
 import { Badge, Button, EmptyState, inputClass } from '@/components/ui';
 import { notify, confirmDialog } from '@/lib/dialog';
+import PixPayment, { type ShopPix } from './PixPayment';
 
 
 interface MyAppointmentsProps {
@@ -53,6 +54,23 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
       .eq('barbershop_id', barbershopId)
       .maybeSingle()
       .then(({ data }) => setMinCancelHours(Number((data as { min_cancel_hours?: number } | null)?.min_cancel_hours ?? 0)));
+  }, [barbershopId, isAdmin]);
+
+  // Chave Pix da barbearia, para o cliente pagar ou avisar o Pix de um agendamento já feito
+  const [shopPix, setShopPix] = useState<ShopPix | null>(null);
+  const [openPixId, setOpenPixId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!barbershopId || isAdmin) return;
+    supabase
+      .from('barbershops')
+      .select('pix_key, pix_name, pix_city')
+      .eq('id', barbershopId)
+      .maybeSingle()
+      .then(({ data }) => {
+        setShopPix(data?.pix_key && data.pix_name && data.pix_city
+          ? { pix_key: data.pix_key, pix_name: data.pix_name, pix_city: data.pix_city }
+          : null);
+      });
   }, [barbershopId, isAdmin]);
 
   // O vínculo cliente→barbearia pode ser gravado logo após o login; garante dados frescos ao abrir a tela.
@@ -477,6 +495,39 @@ const MyAppointments: React.FC<MyAppointmentsProps> = ({
                   </p>
                   {isAdmin && app.customerName && (
                     <p className="mt-1 text-sm text-zinc-500 truncate">Cliente: {app.customerName}</p>
+                  )}
+
+                  {!isAdmin && shopPix && !!app.pix_due && ['pendente', 'confirmado'].includes(app.status) && (
+                    app.pix_paid_at ? (
+                      <p className="mt-2 text-sm text-emerald-300">Pix de {app.pix_due.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} confirmado pela barbearia.</p>
+                    ) : (
+                      <div className="mt-3">
+                        <button
+                          onClick={() => setOpenPixId(openPixId === app.id ? null : app.id)}
+                          aria-expanded={openPixId === app.id}
+                          className="text-sm font-semibold text-amber-400 hover:text-amber-300"
+                        >
+                          {openPixId === app.id
+                            ? 'Fechar Pix'
+                            : app.pix_reported_at
+                              ? 'Pix avisado · ver código'
+                              : app.pix_required ? 'Pagar o sinal pelo Pix' : 'Pagar adiantado pelo Pix'}
+                        </button>
+                        {openPixId === app.id && (
+                          <div className="mt-3">
+                            <PixPayment
+                              shop={shopPix}
+                              appointmentId={app.id}
+                              amount={app.pix_due}
+                              required={!!app.pix_required}
+                              reportedAt={app.pix_reported_at ?? null}
+                              paidAt={app.pix_paid_at ?? null}
+                              onReported={() => { if (barbershopId) void fetchAppointments(barbershopId); }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )
                   )}
 
                   {canAct && (
