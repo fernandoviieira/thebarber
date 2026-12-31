@@ -1,28 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import {
-  Calendar,
-  TrendingUp,
-  Users,
-  ShieldCheck,
-  Zap,
-  ChevronRight,
-  PlayCircle,
-  QrCode,
-  Smartphone,
-  BellRing,
-  Crown,
-  Scissors,
-  CheckCircle2,
-  BarChart3,
-  MessageCircle,
-  CreditCard,
-  Timer,
-  BadgeCheck,
-  X,
-} from "lucide-react";
+import { ArrowRight, Check, ChevronDown, MessageCircle, Minus, Scissors, ShieldCheck, X } from "lucide-react";
 import { LEGAL } from "@/lib/legal";
 import DemoAnimation from "./DemoAnimation";
+import LandingNav from "./LandingNav";
+import { AgendaMock, ClubCard3D, CommissionMock, HeroPhone, QrPoster3D } from "./LandingVisuals";
 
 interface LandingPageProps {
   onLogin: () => void;
@@ -30,26 +12,84 @@ interface LandingPageProps {
   supportWhatsAppUrl?: string; // ex.: https://wa.me/55DDDNUMERO
 }
 
-type Feature = {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  bullets: string[];
-};
+const goRegister = () => { window.location.href = "/registrar"; };
 
-type Highlight = {
-  icon: React.ReactNode;
-  title: string;
-  text: string;
-};
+const primaryBtn =
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-7 py-4 text-[15px] font-semibold text-black transition-colors hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0b0a]";
+const secondaryBtn =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-7 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40";
 
-const LandingPage: React.FC<LandingPageProps> = ({
-  onLogin,
-  demoUrl,
-  supportWhatsAppUrl,
-}) => {
+const BEFORE = [
+  "Responder “tem horário hoje?” o dia inteiro, entre um corte e outro",
+  "Agenda no caderno, horário marcado duas vezes",
+  "Cliente esquece o horário e a cadeira fica vazia",
+  "Comissão de cada barbeiro somada na calculadora",
+];
+
+const AFTER = [
+  "O cliente marca pelo link da barbearia, só em horário livre",
+  "Tudo na agenda do app, separado por barbeiro",
+  "Lembrete automático no WhatsApp antes do horário",
+  "Comissão calculada a cada atendimento lançado no caixa",
+];
+
+const PLANS = [
+  { name: "Mensal", perMonth: "R$ 89,90", note: "cobrado todo mês" },
+  { name: "Semestral", perMonth: "R$ 79,90", note: "R$ 479,40 a cada 6 meses" },
+  { name: "Anual", perMonth: "R$ 69,90", note: "R$ 838,80 por ano" },
+];
+
+const INCLUDED = [
+  "Agenda online 24h pelo link da barbearia",
+  "Lembrete automático no WhatsApp",
+  "Lista de espera para horários que abrirem",
+  "Caixa, despesas e estoque",
+  "Comissão por barbeiro",
+  "Clube de assinatura para seus clientes",
+  "App com a sua logo e cartaz com QR Code",
+];
+
+const FAQ = [
+  {
+    q: "Preciso de cartão para testar?",
+    a: "Não. Você usa por 20 dias sem cadastrar cartão e só escolhe o plano depois.",
+  },
+  {
+    q: "Qual é o valor depois do teste?",
+    a: "Mensal R$ 89,90, Semestral R$ 479,40 a cada 6 meses ou Anual R$ 838,80 por ano. Todos têm os mesmos recursos. As 10 primeiras barbearias podem assinar o preço de fundador, R$ 69,90 por mês.",
+  },
+  {
+    q: "Isso substitui o WhatsApp?",
+    a: "Você continua usando o WhatsApp para conversar com o cliente. O que sai é a agenda por mensagem: o cliente marca sozinho pelo link e recebe o lembrete automático.",
+  },
+  {
+    q: "Funciona com mais de um barbeiro?",
+    a: "Sim. Cada barbeiro tem os próprios dias e horários, o cliente escolhe com quem quer cortar e a comissão de cada um é calculada separada.",
+  },
+  {
+    q: "Como o cliente chega até a minha agenda?",
+    a: "Pelo link da sua barbearia, que você manda no WhatsApp ou coloca no Instagram, ou pelo cartaz com QR Code que o app gera para você imprimir.",
+  },
+  {
+    q: "O preço de fundador muda depois?",
+    a: "Não. O valor de R$ 69,90 fica fixo enquanto a assinatura estiver ativa.",
+  },
+];
+
+const LandingPage: React.FC<LandingPageProps> = ({ onLogin, demoUrl, supportWhatsAppUrl }) => {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
   const [founderSlots, setFounderSlots] = useState<number | null>(null);
+  // No celular, a chamada fixa só aparece depois que os botões do topo saem da tela.
+  const heroCtaRef = useRef<HTMLDivElement>(null);
+  const [showStickyCta, setShowStickyCta] = useState(false);
+
+  useEffect(() => {
+    const el = heroCtaRef.current;
+    if (!el || !("IntersectionObserver" in window)) { setShowStickyCta(true); return; }
+    const io = new IntersectionObserver(([e]) => setShowStickyCta(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,631 +99,321 @@ const LandingPage: React.FC<LandingPageProps> = ({
     return () => { cancelled = true; };
   }, []);
 
-  const features: Feature[] = useMemo(
-    () => [
-      {
-        icon: <Calendar size={28} />,
-        title: "Agenda online 24h",
-        description:
-          "O cliente escolhe serviço, barbeiro e horário pelo link da sua barbearia, a qualquer hora.",
-        bullets: [
-          "Lembrete automático no WhatsApp antes do horário",
-          "Lista de espera: o cliente pede aviso se abrir um horário",
-          "Encaixes lançados por você direto na agenda",
-        ],
-      },
-      {
-        icon: <TrendingUp size={28} />,
-        title: "Caixa e comissões",
-        description:
-          "Cada atendimento lançado entra no caixa e na comissão do barbeiro. No fim do dia, a conta já está feita.",
-        bullets: [
-          "Comissão calculada por barbeiro",
-          "Fluxo de caixa, despesas e estoque",
-          "Faturamento e lucro por período",
-        ],
-      },
-      {
-        icon: <Users size={28} />,
-        title: "Clube de assinatura",
-        description:
-          "Crie planos mensais para seus clientes e tenha uma receita que se repete todo mês.",
-        bullets: [
-          "Preço e limite de serviços por plano",
-          "Pagamento do cliente pelo cartão, todo mês",
-          "Lista de assinantes ativos",
-        ],
-      },
-    ],
-    []
-  );
+  const openDemo = () => {
+    if (demoUrl) setIsDemoOpen(true);
+    else document.getElementById("demonstracao")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
-  const highlights: Highlight[] = useMemo(
-    () => [
-      {
-        icon: <Smartphone size={18} />,
-        title: "App com a sua logo",
-        text: "O cliente instala o app da sua barbearia no celular, com a sua logo no ícone, e agenda por ali.",
-      },
-      {
-        icon: <QrCode size={18} />,
-        title: "QR Code para o balcão",
-        text: "Baixe um cartaz pronto com o QR Code da sua barbearia. O cliente aponta a câmera e já cai na sua agenda.",
-      },
-      {
-        icon: <BellRing size={18} />,
-        title: "Lembrete no WhatsApp",
-        text: "Antes do horário, o cliente recebe um lembrete automático. Você escolhe com quantas horas de antecedência.",
-      },
-      {
-        icon: <Crown size={18} />,
-        title: "Clube de assinatura",
-        text: "Venda planos mensais para os clientes fiéis e acompanhe quem está ativo.",
-      },
-    ],
-    []
-  );
+  const founderOpen = founderSlots !== null && founderSlots > 0;
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white font-sans selection:bg-amber-500/30 overflow-x-hidden">
-      {/* FUNDO / LUZ */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-40"
-        style={{
-          background:
-            "radial-gradient(900px 500px at 50% 0%, rgba(245,158,11,0.18), transparent 60%), radial-gradient(700px 420px at 20% 30%, rgba(244,63,94,0.10), transparent 55%), radial-gradient(700px 420px at 80% 35%, rgba(59,130,246,0.08), transparent 55%)",
-        }}
-      />
+    <div className="min-h-screen bg-[#0c0b0a] text-zinc-100 font-sans selection:bg-amber-500/30 overflow-x-clip">
+      <LandingNav onLogin={onLogin} onRegister={goRegister} supportWhatsAppUrl={supportWhatsAppUrl} />
 
-      {/* NAV */}
-      <header className="sticky top-0 z-[100] backdrop-blur-md border-b border-white/5 bg-black/60">
-        <nav className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <a href="#top" className="flex items-center gap-2 group">
-            <span className="bg-amber-500 p-1.5 rounded-lg transition-transform group-hover:rotate-6">
-              <Scissors size={20} className="text-black" />
-            </span>
-            <span className="text-xl font-semibold tracking-tight">
-              BarbersPro
-            </span>
-          </a>
-
-          <div className="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wide text-zinc-400">
-            <a className="hover:text-white transition-colors" href="#recursos">
-              Recursos
-            </a>
-            <a className="hover:text-white transition-colors" href="#provas">
-              No app
-            </a>
-            <a className="hover:text-white transition-colors" href="#preco">
-              Preço
-            </a>
-            <a className="hover:text-white transition-colors" href="#faq">
-              FAQ
-            </a>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {supportWhatsAppUrl ? (
-              <a
-                href={supportWhatsAppUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-semibold border border-emerald-500/40 text-emerald-300 px-3 sm:px-4 py-2.5 rounded-full hover:bg-emerald-500/10 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50"
-                aria-label="Falar no WhatsApp"
-              >
-                <MessageCircle size={14} />
-                <span className="hidden sm:inline">WhatsApp</span>
-              </a>
-            ) : null}
-
-            <button
-              onClick={() => window.location.href = '/login'}
-              className="text-xs font-semibold border border-amber-500/50 px-6 py-2.5 rounded-full hover:bg-amber-500 hover:text-black transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
-              aria-label="Acessar o sistema"
-            >
-              Acessar Sistema
-            </button>
-          </div>
-        </nav>
-      </header>
-
-      {/* HERO */}
       <main id="top">
-        <section className="relative pt-16 md:pt-24 pb-14 md:pb-20 px-6">
-          <div className="max-w-6xl mx-auto text-center relative z-10">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-8 animate-pulse">
-              <Zap size={12} className="text-amber-400" />
-              Agenda online e gestão para barbearias
+        {/* 1. ABERTURA */}
+        <section className="relative px-5 pt-12 sm:px-6 md:pt-20 lg:pb-10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[700px]"
+            style={{ background: "radial-gradient(60% 55% at 72% 38%, rgba(180,120,50,0.16), transparent 70%)" }}
+          />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-4">
+            <div className="min-w-0 text-center lg:text-left">
+              <h1 className="text-[2.9rem] font-bold leading-[0.92] sm:text-6xl md:text-7xl xl:text-[5.4rem]">
+                O cliente marca sozinho.
+                <span className="block text-amber-400">A comissão sai pronta.</span>
+              </h1>
+              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zinc-300 lg:mx-0">
+                Agenda online pelo link da sua barbearia, lembrete automático no WhatsApp, caixa e comissão de cada barbeiro no mesmo app.
+              </p>
+              <div ref={heroCtaRef} className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+                <button onClick={goRegister} className={primaryBtn}>
+                  Testar 20 dias grátis <ArrowRight size={18} />
+                </button>
+                <button onClick={openDemo} className={secondaryBtn}>
+                  Ver funcionando
+                </button>
+              </div>
+              <p className="mt-4 text-sm text-zinc-400">Sem cartão para testar. Você escolhe o plano depois.</p>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-semibold tracking-tight leading-[0.95] mb-6">
-              Saia do WhatsApp.
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-600">
-                Entre no modo profissional.
-              </span>
-            </h1>
-
-            <p className="text-zinc-300/90 text-base md:text-xl max-w-3xl mx-auto mb-10 font-medium leading-relaxed">
-              O cliente agenda pelo link da sua barbearia e recebe lembrete no WhatsApp.
-              Você fecha o dia com a comissão de cada barbeiro calculada. Teste{" "}
-              <span className="text-amber-400 font-semibold">20 dias grátis</span>, sem cartão.
-            </p>
-
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <button
-                onClick={() => window.location.href = '/registrar'}
-                className="bg-amber-500 text-black px-10 py-5 rounded-2xl font-semibold text-sm hover:bg-amber-400 transition-all hover:scale-[1.02] shadow-[0_20px_60px_rgba(245,158,11,0.18)] flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-                aria-label="Começar agora"
-              >
-                Começar agora <ChevronRight size={18} strokeWidth={3} />
-              </button>
-
-              <button
-                onClick={() => {
-                  if (demoUrl) setIsDemoOpen(true);
-                  else document.getElementById("demonstracao")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className="bg-zinc-900 border border-zinc-800 text-white px-10 py-5 rounded-2xl font-semibold text-sm hover:bg-zinc-800 transition-all flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
-                aria-label="Ver demonstração"
-              >
-                <PlayCircle size={18} />
-                Ver demonstração
-              </button>
-            </div>
-
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-              <span className="inline-flex items-center gap-2">
-                <Timer size={14} className="text-amber-500" />
-                20 dias grátis, sem cartão
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <MessageCircle size={14} className="text-amber-500" />
-                Lembrete no WhatsApp
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <CreditCard size={14} className="text-amber-500" />
-                A partir de R$ 69,90/mês
-              </span>
-            </div>
-
-            <div className="mt-6 text-xs text-zinc-400">
-              Você corta. O sistema organiza. Você cresce com controle.
-            </div>
+            <HeroPhone />
           </div>
         </section>
 
-        {/* DEMONSTRAÇÃO */}
-        <section id="demonstracao" className="px-6 pb-16 md:pb-24 scroll-mt-24">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-8 md:mb-10">
-              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
-                Veja <span className="text-amber-500">funcionando</span>
-              </h2>
-              <p className="mt-4 text-zinc-400 max-w-2xl mx-auto">
-                Do cliente marcando pelo celular até a comissão calculada no fim do dia.
+        {/* 2. DEMONSTRAÇÃO */}
+        <section id="demonstracao" className="scroll-mt-20 px-5 py-20 sm:px-6 md:py-28">
+          <div className="mx-auto max-w-5xl">
+            <div className="mb-10 max-w-2xl">
+              <h2 className="text-4xl font-bold leading-none md:text-5xl">Do agendamento à comissão</h2>
+              <p className="mt-4 text-lg text-zinc-400">
+                Veja o caminho completo: o cliente marca pelo celular, o horário cai na sua agenda, o lembrete sai no WhatsApp e a comissão fecha no fim do dia.
               </p>
             </div>
             <DemoAnimation />
           </div>
         </section>
 
-        {/* PROVAS / RESULTADOS */}
-        <section id="provas" className="px-6 pb-10">
-          <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 rounded-3xl border border-white/5 bg-zinc-950/60 p-8 md:p-10 relative overflow-hidden">
-              <div className="absolute -top-24 -right-24 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl" />
-
-              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mb-3">
-                Menos mensagem. <span className="text-amber-500">Mais controle.</span>
-              </h2>
-
-              <p className="text-zinc-400 leading-relaxed mb-6">
-                Responder "tem horário hoje?" o dia inteiro, anotar no caderno e fazer a conta da comissão
-                na calculadora. O BarbersPro junta agenda, caixa e comissões num lugar só.
-              </p>
-
-              <div className="grid grid-cols-2 gap-4">
-                <StatCard
-                  icon={<CheckCircle2 size={18} />}
-                  label="Teste grátis"
-                  value="20 dias, sem cartão"
-                />
-                <StatCard
-                  icon={<MessageCircle size={18} />}
-                  label="Lembrete"
-                  value="WhatsApp automático"
-                />
-                <StatCard
-                  icon={<CreditCard size={18} />}
-                  label="Mensal"
-                  value="R$ 89,90"
-                />
-                <StatCard
-                  icon={<Timer size={18} />}
-                  label="Anual"
-                  value="R$ 69,90 por mês"
-                />
+        {/* 3. ANTES E DEPOIS */}
+        <section className="border-y border-white/[0.06] bg-[#100f0d] px-5 py-20 sm:px-6 md:py-28">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="max-w-3xl text-4xl font-bold leading-none md:text-6xl">
+              Menos tempo no celular.
+              <span className="block text-zinc-500">Mais tempo na cadeira.</span>
+            </h2>
+            <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
+              <div>
+                <div className="text-sm font-semibold text-zinc-400">Do jeito que é hoje</div>
+                <ul className="mt-5 space-y-4">
+                  {BEFORE.map((t) => (
+                    <li key={t} className="flex gap-3 text-lg text-zinc-400">
+                      <Minus size={20} className="mt-1 shrink-0 text-zinc-600" />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-
-              <button
-                onClick={onLogin}
-                className="mt-8 w-full bg-amber-500 text-black px-8 py-4 rounded-2xl font-semibold text-sm hover:bg-amber-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-              >
-                Quero profissionalizar agora
-              </button>
-
-              <p className="mt-3 text-xs text-zinc-500">
-                Você testa tudo por 20 dias e só escolhe o plano depois.
-              </p>
+              <div>
+                <div className="text-sm font-semibold text-amber-400">Com o BarbersPro</div>
+                <ul className="mt-5 space-y-4">
+                  {AFTER.map((t) => (
+                    <li key={t} className="flex gap-3 text-lg text-zinc-100">
+                      <Check size={20} className="mt-1 shrink-0 text-amber-400" />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
+          </div>
+        </section>
 
-            <div className="lg:col-span-7 grid md:grid-cols-2 gap-6">
-              {highlights.map((h) => (
-                <HighlightCard key={h.title} {...h} />
+        {/* 4. RECURSOS */}
+        <section id="recursos" className="scroll-mt-20 px-5 py-20 sm:px-6 md:py-28">
+          <div className="mx-auto max-w-6xl space-y-24 md:space-y-32">
+            <FeatureRow
+              title="A agenda que se preenche pelo link"
+              text="O cliente escolhe serviço, barbeiro e horário a qualquer hora, até de madrugada. Só aparecem horários livres dentro do expediente de cada barbeiro, e você ainda lança encaixes direto na agenda."
+              points={["Lembrete no WhatsApp com a antecedência que você escolher", "Lista de espera: o cliente pede aviso se abrir um horário"]}
+              visual={<AgendaMock />}
+            />
+            <FeatureRow
+              reverse
+              title="O fim do dia já vem com a conta feita"
+              text="Cada atendimento lançado entra no caixa e na comissão do barbeiro. Você vê o faturamento do dia, as despesas, o estoque e o lucro do período sem abrir a calculadora."
+              points={["Porcentagem de comissão definida por barbeiro", "Faturamento e lucro por período"]}
+              visual={<CommissionMock />}
+            />
+            <FeatureRow
+              title="Clube de assinatura para os clientes fiéis"
+              text="Crie planos mensais com preço e limite de serviços. O cliente paga no cartão todo mês e você acompanha quem está ativo."
+              points={["Receita que se repete todo mês", "Lista de assinantes ativos"]}
+              visual={<ClubCard3D />}
+            />
+          </div>
+        </section>
+
+        {/* 5. DIVULGAÇÃO */}
+        <section className="px-5 pb-20 sm:px-6 md:pb-28">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 overflow-hidden rounded-3xl border border-white/[0.07] bg-[#121110] p-6 sm:p-10 md:grid-cols-2 md:p-14">
+            <div>
+              <h2 className="text-4xl font-bold leading-none md:text-5xl">Sua barbearia no celular do cliente</h2>
+              <p className="mt-5 text-lg leading-relaxed text-zinc-400">
+                O app gera um cartaz com o QR Code da sua barbearia para deixar no balcão. O cliente aponta a câmera, cai na sua agenda e pode instalar o app com a sua logo no ícone.
+              </p>
+              <ul className="mt-6 space-y-3 text-zinc-200">
+                {["Link próprio para mandar no WhatsApp e no Instagram", "Cartaz pronto para baixar e imprimir", "Sua logo no ícone do app instalado"].map((t) => (
+                  <li key={t} className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-amber-400" />{t}</li>
+                ))}
+              </ul>
+            </div>
+            <QrPoster3D />
+          </div>
+        </section>
+
+        {/* 6. COMO COMEÇA */}
+        <section className="border-y border-white/[0.06] bg-[#100f0d] px-5 py-20 sm:px-6 md:py-28">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="text-4xl font-bold leading-none md:text-6xl">Pronto para usar no mesmo dia</h2>
+            <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-white/[0.07] md:grid-cols-3">
+              {[
+                { t: "Cadastre serviços e barbeiros", d: "Preços, duração, dias e horários de cada barbeiro." },
+                { t: "Mande o link para os clientes", d: "No WhatsApp, no Instagram ou no cartaz do balcão." },
+                { t: "Atenda e lance no caixa", d: "A comissão de cada barbeiro vai sendo calculada." },
+              ].map((s, i) => (
+                <li key={s.t} className="bg-[#100f0d] p-7 md:p-9">
+                  <div className="font-display text-5xl font-bold text-amber-500/80">{i + 1}</div>
+                  <div className="mt-4 text-xl font-semibold">{s.t}</div>
+                  <p className="mt-2 text-zinc-400">{s.d}</p>
+                </li>
               ))}
-            </div>
+            </ol>
+            <p className="mt-8 max-w-2xl text-lg text-zinc-300">
+              Prefere que alguém configure com você? Chame no{" "}
+              {supportWhatsAppUrl ? (
+                <a href={supportWhatsAppUrl} target="_blank" rel="noreferrer" className="font-semibold text-emerald-300 underline-offset-4 hover:underline">WhatsApp</a>
+              ) : "WhatsApp"}{" "}
+              ou escreva para{" "}
+              <a href={`mailto:${LEGAL.contactEmail}`} className="font-semibold text-amber-400 underline-offset-4 hover:underline">{LEGAL.contactEmail}</a>.
+            </p>
           </div>
         </section>
 
-        {/* RECURSOS */}
-        <section
-          id="recursos"
-          className="py-16 md:py-24 bg-zinc-950 border-y border-white/5 px-6"
-        >
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-12 md:mb-16">
-              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-4">
-                Tudo para{" "}
-                <span className="text-amber-500">lotar agenda e dominar caixa</span>
-              </h2>
-              <div className="h-1 w-20 bg-amber-500 mx-auto rounded-full" />
-              <p className="mt-5 text-zinc-400 max-w-2xl mx-auto">
-                Sistema feito para barbearia de verdade: rápido na operação, forte na gestão e claro no dinheiro.
+        {/* 7. PREÇO */}
+        <section id="preco" className="scroll-mt-20 px-5 py-20 sm:px-6 md:py-28">
+          <div className="mx-auto max-w-6xl">
+            <div className="max-w-2xl">
+              <h2 className="text-4xl font-bold leading-none md:text-6xl">Um plano, tudo incluído</h2>
+              <p className="mt-4 text-lg text-zinc-400">
+                Todos os planos têm os mesmos recursos. Teste 20 dias grátis e escolha como prefere pagar.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
-              {features.map((f) => (
-                <FeatureCard key={f.title} {...f} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* COMO FUNCIONA */}
-        <section className="py-16 md:py-24 px-6">
-          <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5">
-              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
-                Começa hoje.
-                <br />
-                <span className="text-amber-500">Sem complicação.</span>
-              </h2>
-
-              <p className="mt-5 text-zinc-400 leading-relaxed">
-                Em poucos passos você sai do improviso e entra no controle. A meta é simples:
-                reduzir buracos na agenda e enxergar o dinheiro com clareza.
-              </p>
-
-              <div className="mt-8 rounded-2xl border border-white/5 bg-zinc-950/60 p-6">
-                <div className="flex items-center gap-2 text-amber-500 font-semibold text-xs">
-                  <ShieldCheck size={16} />
-                  Seus dados protegidos
-                </div>
-                <p className="mt-3 text-zinc-400 text-sm leading-relaxed">
-                  Só você vê o caixa, as comissões e os dados dos clientes da sua barbearia. O cliente vê só os próprios horários.
-                </p>
-              </div>
-
-              <div className="mt-4 rounded-2xl border border-white/5 bg-zinc-950/60 p-6">
-                <div className="flex items-center gap-2 text-amber-500 font-semibold text-xs">
-                  <BadgeCheck size={16} />
-                  Ajuda para começar
-                </div>
-                <p className="mt-3 text-zinc-400 text-sm leading-relaxed">
-                  Precisa de ajuda para cadastrar serviços e barbeiros? Chame no{" "}
-                  {supportWhatsAppUrl ? (
-                    <a href={supportWhatsAppUrl} target="_blank" rel="noreferrer" className="text-amber-400 hover:text-amber-300">WhatsApp</a>
-                  ) : "WhatsApp"}{" "}
-                  ou escreva para{" "}
-                  <a href={`mailto:${LEGAL.contactEmail}`} className="text-amber-400 hover:text-amber-300">{LEGAL.contactEmail}</a>{" "}
-                  que configuramos com você.
-                </p>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 grid gap-4">
-              <StepCard
-                step="01"
-                title="Cadastre serviços e equipe"
-                desc="Defina preços, horários, barbeiros e regras em minutos."
-              />
-              <StepCard
-                step="02"
-                title="Ative agendamento online 24h"
-                desc="Mande o link ou deixe o QR Code no balcão. O cliente agenda sozinho e você atende sem parar para responder mensagem."
-              />
-              <StepCard
-                step="03"
-                title="Lembrete automático no WhatsApp"
-                desc="Antes do horário, o cliente recebe um lembrete. Você escolhe com quantas horas de antecedência."
-              />
-              <StepCard
-                step="04"
-                title="Controle comissões e lucro"
-                desc="Fechamento do dia e relatórios para você enxergar o caixa com clareza."
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* PREÇO */}
-        <section id="preco" className="py-16 md:py-24 px-6">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-10">
-              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
-                Planos <span className="text-amber-500">BarbersPro</span>
-              </h2>
-              <p className="mt-4 text-zinc-400">
-                Todos os planos têm os mesmos recursos. Teste 20 dias grátis antes de escolher.
-              </p>
-            </div>
-
-            {founderSlots !== null && founderSlots > 0 && (
-              <div className="mb-6 rounded-3xl border-2 border-amber-500 bg-gradient-to-br from-amber-500/15 to-transparent p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5">
-                <div className="flex-1">
-                  <div className="text-xs font-semibold text-amber-400">
+            {founderOpen && (
+              <div className="mt-10 grid items-center gap-6 rounded-3xl border border-amber-500/50 bg-[#17130d] p-7 md:grid-cols-[1fr_auto] md:p-10">
+                <div>
+                  <div className="text-sm font-semibold text-amber-400">
                     Preço de fundador · restam {founderSlots} de 10 vagas
                   </div>
-                  <div className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">R$ 69,90 por mês</div>
-                  <p className="mt-2 text-zinc-300 text-sm leading-relaxed max-w-xl">
-                    Para as 10 primeiras barbearias. O valor fica fixo enquanto a assinatura estiver ativa.
-                    Você testa 20 dias grátis e escolhe esse plano na tela de assinatura.
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="font-display text-6xl font-bold tabular-nums">R$ 69,90</span>
+                    <span className="text-zinc-400">por mês</span>
+                  </div>
+                  <p className="mt-2 max-w-xl text-zinc-300">
+                    Para as 10 primeiras barbearias, no plano mensal. O valor fica fixo enquanto a assinatura estiver ativa.
                   </p>
                 </div>
-                <button
-                  onClick={() => window.location.href = '/registrar'}
-                  className="md:w-56 bg-amber-500 text-black px-6 py-4 rounded-2xl font-semibold text-sm hover:bg-amber-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-                >
-                  Garantir minha vaga
-                </button>
+                <button onClick={goRegister} className={primaryBtn}>Garantir minha vaga</button>
               </div>
             )}
 
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="rounded-3xl border border-white/5 bg-zinc-950/60 p-8 relative overflow-hidden">
-                <div className="absolute -top-16 -right-16 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl" />
-
-                <div className="text-xs font-semibold text-amber-400">
-                  Mensal
-                </div>
-
-                <div className="mt-3 flex items-end gap-2">
-                  <div className="text-5xl font-semibold tracking-tight">R$ 89,90</div>
-                  <div className="text-zinc-400 font-semibold text-sm mb-1">
-                    /mês
+            <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+              <div className="grid gap-px overflow-hidden rounded-3xl bg-white/[0.07] sm:grid-cols-3">
+                {PLANS.map((p) => (
+                  <div key={p.name} className="bg-[#121110] p-7">
+                    <div className="text-sm font-semibold text-zinc-400">{p.name}</div>
+                    <div className="mt-3 font-display text-4xl font-bold tabular-nums">{p.perMonth}</div>
+                    <div className="text-sm text-zinc-400">por mês</div>
+                    <div className="mt-3 text-sm text-zinc-400">{p.note}</div>
                   </div>
-                </div>
-
-                <ul className="mt-6 space-y-3 text-zinc-200">
-                  <li className="flex gap-2">
-                    <CheckCircle2 size={18} className="text-amber-500 mt-0.5" />
-                    <span>Agendamento online 24h</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <CheckCircle2 size={18} className="text-amber-500 mt-0.5" />
-                    <span>Lembrete automático no WhatsApp</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <CheckCircle2 size={18} className="text-amber-500 mt-0.5" />
-                    <span>Caixa, comissões, estoque e clube de assinatura</span>
-                  </li>
+                ))}
+              </div>
+              <div className="rounded-3xl border border-white/[0.07] bg-[#121110] p-7">
+                <div className="text-sm font-semibold text-zinc-400">Em todos os planos</div>
+                <ul className="mt-4 space-y-2.5">
+                  {INCLUDED.map((t) => (
+                    <li key={t} className="flex gap-3 text-zinc-200"><Check size={18} className="mt-0.5 shrink-0 text-amber-400" />{t}</li>
+                  ))}
                 </ul>
-
-                <button
-                  onClick={() => window.location.href = '/registrar'}
-                  className="mt-8 w-full bg-amber-500 text-black px-8 py-4 rounded-2xl font-semibold text-sm hover:bg-amber-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-                >
-                  Começar agora
-                </button>
-
-                <p className="mt-3 text-xs text-zinc-500">
-                  20 dias grátis, sem cartão. Cancele quando quiser.
-                </p>
               </div>
+            </div>
 
-              <div className="rounded-3xl border border-white/5 bg-zinc-900/40 p-8">
-                <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                  Pague menos por mês
-                </div>
-
-                <h3 className="mt-3 text-2xl font-semibold tracking-tight">
-                  Semestral e anual
-                </h3>
-
-                <p className="mt-3 text-zinc-400 leading-relaxed">
-                  Os mesmos recursos do mensal, com pagamento a cada 6 ou 12 meses.
-                </p>
-
-                <div className="mt-6 grid gap-3">
-                  <MiniProof
-                    icon={<CheckCircle2 size={18} />}
-                    title="Semestral: R$ 79,90 por mês"
-                    desc="R$ 479,40 a cada 6 meses."
-                  />
-                  <MiniProof
-                    icon={<Users size={18} />}
-                    title="Anual: R$ 69,90 por mês"
-                    desc="R$ 838,80 por ano."
-                  />
-                  <MiniProof
-                    icon={<BarChart3 size={18} />}
-                    title="Mensal: R$ 89,90"
-                    desc="Cobrado todo mês no cartão."
-                  />
-                </div>
-              </div>
+            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
+              <button onClick={goRegister} className={primaryBtn}>Testar 20 dias grátis <ArrowRight size={18} /></button>
+              <span className="text-sm text-zinc-400">Sem cartão para testar. Cancele quando quiser.</span>
             </div>
           </div>
         </section>
 
-        {/* CTA FINAL */}
-        <section className="py-16 md:py-24 px-6">
-          <div className="max-w-5xl mx-auto bg-gradient-to-br from-amber-500 to-amber-600 rounded-3xl p-10 md:p-14 text-center relative overflow-hidden shadow-[0_40px_120px_rgba(245,158,11,0.22)]">
-            <div className="absolute top-0 right-0 p-8 opacity-20 rotate-12">
-              <Scissors size={120} className="text-black" />
-            </div>
-
-            <h2 className="text-3xl md:text-6xl font-semibold text-black tracking-tight mb-4 md:mb-6 leading-none">
-              Chega de <br className="hidden sm:block" />
-              amadorismo.
-            </h2>
-
-            <p className="text-black/85 font-bold text-base md:text-lg mb-8 md:mb-10 max-w-2xl mx-auto">
-              Agenda online, lembrete no WhatsApp, caixa e comissões. Teste 20 dias grátis e escolha o plano depois.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button
-                onClick={() => window.location.href = '/registrar'}
-                className="bg-zinc-950 text-white px-10 py-5 rounded-2xl font-semibold text-sm hover:scale-[1.02] transition-all shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-black/50"
-              >
-                Começar agora
-              </button>
-
-              <button
-                onClick={() => {
-                  if (demoUrl) setIsDemoOpen(true);
-                  else document.getElementById("demonstracao")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className="bg-white/10 border border-black/20 text-black px-10 py-5 rounded-2xl font-semibold text-sm hover:bg-white/20 transition-all"
-              >
-                Ver demo
-              </button>
-            </div>
-
-            <div className="mt-8 flex flex-wrap justify-center gap-4 text-xs font-semibold text-black/70">
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 size={14} />
-                20 dias grátis
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 size={14} />
-                Sem cartão para testar
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 size={14} />
-                A partir de R$ 69,90/mês
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section id="faq" className="pb-20 px-6">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-10">
-              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
-                Perguntas <span className="text-amber-500">frequentes</span>
-              </h2>
-              <p className="mt-4 text-zinc-400">
-                Respostas diretas para acelerar sua decisão.
+        {/* 8. DADOS */}
+        <section className="px-5 pb-20 sm:px-6 md:pb-28">
+          <div className="mx-auto flex max-w-6xl flex-col gap-5 rounded-3xl border border-white/[0.07] p-7 sm:flex-row sm:items-center md:p-10">
+            <ShieldCheck size={36} className="shrink-0 text-amber-400" />
+            <div>
+              <h2 className="text-2xl font-bold leading-none md:text-3xl">Os números da barbearia são só seus</h2>
+              <p className="mt-2 max-w-3xl text-zinc-400">
+                Só você vê o caixa, as comissões e os dados dos clientes. O cliente vê apenas os próprios horários. Você pode exportar ou apagar os dados da conta quando quiser.
               </p>
             </div>
+          </div>
+        </section>
 
-            <div className="grid gap-3">
-              <FAQItem
-                q="Qual é o valor para começar?"
-                a="Você testa 20 dias grátis, sem cartão. Depois escolhe entre o Mensal (R$ 89,90), o Semestral (R$ 479,40 a cada 6 meses) ou o Anual (R$ 838,80 por ano). Todos têm os mesmos recursos."
-              />
-              <FAQItem
-                q="Isso substitui o WhatsApp?"
-                a="Você pode continuar no WhatsApp para relacionamento. O que sai é a bagunça de “agenda por mensagem”: o cliente agenda online e você ganha tempo."
-              />
-              <FAQItem
-                q="Consigo controlar comissões por barbeiro?"
-                a="Sim. Você define a porcentagem de cada barbeiro e o app calcula a comissão de cada atendimento lançado no caixa."
-              />
-              <FAQItem
-                q="Funciona com mais de um barbeiro?"
-                a="Sim. Cada barbeiro tem os próprios dias e horários de trabalho, e o cliente escolhe com quem quer cortar."
-              />
-              <FAQItem
-                q="Como o cliente chega até a minha agenda?"
-                a="Pelo link da sua barbearia, que você manda no WhatsApp ou no Instagram, ou pelo QR Code que o app gera para você imprimir e deixar no balcão."
-              />
+        {/* 9. DÚVIDAS */}
+        <section id="faq" className="scroll-mt-20 px-5 pb-20 sm:px-6 md:pb-28">
+          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.6fr]">
+            <h2 className="text-4xl font-bold leading-none md:text-6xl">Dúvidas</h2>
+            <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+              {FAQ.map((f) => (
+                <details key={f.q} className="group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
+                    {f.q}
+                    <ChevronDown size={20} className="shrink-0 text-zinc-400 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <p className="mt-3 leading-relaxed text-zinc-400">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 10. CHAMADA FINAL */}
+        <section className="px-5 pb-28 sm:px-6 md:pb-32">
+          <div className="mx-auto max-w-6xl border-t border-white/[0.07] pt-16 text-center md:pt-24">
+            <h2 className="mx-auto max-w-4xl text-5xl font-bold leading-[0.92] md:text-7xl">
+              Teste com a sua barbearia por 20 dias
+            </h2>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-zinc-400">
+              Cadastre seus serviços, mande o link para alguns clientes e veja a agenda encher pelo celular.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <button onClick={goRegister} className={primaryBtn}>Começar meu teste grátis <ArrowRight size={18} /></button>
+              {supportWhatsAppUrl ? (
+                <a href={supportWhatsAppUrl} target="_blank" rel="noreferrer" className={secondaryBtn}>
+                  <MessageCircle size={18} className="text-emerald-300" /> Tirar dúvida no WhatsApp
+                </a>
+              ) : null}
             </div>
           </div>
         </section>
       </main>
 
-      {/* FOOTER */}
-      <footer className="py-12 px-6 border-t border-white/5 text-center">
-        <div className="flex items-center justify-center gap-2 mb-6">
-          <div className="bg-zinc-800 p-1.5 rounded-lg">
-            <Scissors size={16} className="text-amber-500" />
+      {/* RODAPÉ */}
+      <footer className="border-t border-white/[0.06] px-5 py-10 pb-28 sm:px-6 md:pb-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-zinc-400 sm:flex-row">
+          <div className="flex items-center gap-2">
+            <Scissors size={15} className="text-amber-500" />
+            <span>© 2026 BarbersPro · Agenda e gestão para barbearias</span>
           </div>
-          <span className="text-sm font-semibold tracking-tight text-zinc-500">
-            BarbersPro
-          </span>
+          <nav className="flex items-center gap-5">
+            <a href="/privacidade" className="hover:text-zinc-300 transition-colors">Privacidade</a>
+            <a href="/termos" className="hover:text-zinc-300 transition-colors">Termos de uso</a>
+          </nav>
         </div>
-        <p className="text-xs text-zinc-600 font-semibold uppercase tracking-wide">
-          © 2026 BarbersPro · Agenda e gestão para barbearias
-        </p>
-        <nav className="mt-4 flex items-center justify-center gap-5 text-xs text-zinc-500">
-          <a href="/privacidade" className="hover:text-zinc-300 transition-colors">Política de Privacidade</a>
-          <a href="/termos" className="hover:text-zinc-300 transition-colors">Termos de Uso</a>
-        </nav>
       </footer>
 
-      {/* Sticky CTA (mobile) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[120] border-t border-white/10 bg-black/75 backdrop-blur-md px-4 py-3">
-        <button
-          onClick={() => window.location.href = '/registrar'}
-          className="w-full bg-amber-500 text-black py-4 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2"
-          aria-label="Começar agora (CTA fixo)"
-        >
-          Começar agora <ChevronRight size={18} strokeWidth={3} />
+      {/* Chamada fixa (celular) */}
+      <div
+        className={`fixed inset-x-0 bottom-0 z-[120] border-t border-white/10 bg-[#0c0b0a]/90 px-4 py-3 backdrop-blur-md transition-transform duration-300 ease-out md:hidden ${showStickyCta ? "translate-y-0" : "translate-y-full"}`}
+        aria-hidden={!showStickyCta}
+      >
+        <button onClick={goRegister} tabIndex={showStickyCta ? 0 : -1} className={`${primaryBtn} w-full`}>
+          Testar 20 dias grátis <ArrowRight size={18} />
         </button>
       </div>
 
-      {/* Demo Modal (opcional) */}
+      {/* Vídeo (opcional) */}
       {demoUrl && isDemoOpen ? (
         <div
-          className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm px-4 flex items-center justify-center"
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Demonstração do sistema"
           onClick={() => setIsDemoOpen(false)}
         >
-          <div
-            className="w-full max-w-4xl rounded-3xl overflow-hidden border border-white/10 bg-zinc-950 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
-              <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                Demonstração
-              </div>
+          <div className="w-full max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-[#0c0b0a]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+              <span className="text-sm text-zinc-400">Demonstração</span>
               <button
-                className="inline-flex items-center gap-2 text-zinc-400 hover:text-white text-xs font-semibold uppercase tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 rounded-lg px-2 py-1"
+                className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-zinc-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                 onClick={() => setIsDemoOpen(false)}
                 aria-label="Fechar demonstração"
               >
-                <X size={16} />
-                Fechar
+                <X size={16} /> Fechar
               </button>
             </div>
-
-            <div className="aspect-video bg-zinc-950">
-              <iframe
-                className="w-full h-full"
-                src={demoUrl}
-                title="Demonstração BarbersPro"
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-              />
+            <div className="aspect-video">
+              <iframe className="h-full w-full" src={demoUrl} title="Demonstração BarbersPro" allow="autoplay; encrypted-media" allowFullScreen />
             </div>
           </div>
         </div>
@@ -692,123 +422,27 @@ const LandingPage: React.FC<LandingPageProps> = ({
   );
 };
 
-function StatCard({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/5 bg-black/30 p-4">
-      <div className="flex items-center gap-2 text-amber-500">
-        {icon}
-        <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
-          {label}
-        </span>
-      </div>
-      <div className="mt-2 text-sm font-semibold tracking-tight">
-        {value}
-      </div>
-    </div>
-  );
-}
+type FeatureRowProps = {
+  title: string;
+  text: string;
+  points: string[];
+  visual: React.ReactNode;
+  reverse?: boolean;
+};
 
-const FeatureCard: React.FC<Feature> = ({ icon, title, description, bullets }) => {
-  return (
-    <div className="group p-8 md:p-10 rounded-3xl bg-zinc-900/50 border border-white/5 hover:border-amber-500/30 transition-all duration-500 relative overflow-hidden">
-      <div className="absolute -top-10 -right-10 w-40 h-40 bg-amber-500/5 rounded-full blur-3xl group-hover:bg-amber-500/10 transition-all" />
-      <div className="text-amber-500 mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
-        {icon}
-      </div>
-
-      <h3 className="text-xl font-semibold mb-3">{title}</h3>
-      <p className="text-zinc-400 text-sm leading-relaxed font-medium mb-5">
-        {description}
-      </p>
-
-      <ul className="space-y-2 text-sm text-zinc-300">
-        {bullets.map((b) => (
-          <li key={b} className="flex gap-2 items-start">
-            <CheckCircle2 size={16} className="text-amber-500 mt-0.5" />
-            <span className="leading-relaxed">{b}</span>
-          </li>
+const FeatureRow: React.FC<FeatureRowProps> = ({ title, text, points, visual, reverse }) => (
+  <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+    <div className={reverse ? "md:order-2" : undefined}>
+      <h2 className="text-4xl font-bold leading-none md:text-5xl">{title}</h2>
+      <p className="mt-5 text-lg leading-relaxed text-zinc-400">{text}</p>
+      <ul className="mt-6 space-y-3">
+        {points.map((p) => (
+          <li key={p} className="flex gap-3 text-zinc-200"><Check size={18} className="mt-0.5 shrink-0 text-amber-400" />{p}</li>
         ))}
       </ul>
     </div>
-  );
-}
-
-const HighlightCard: React.FC<Highlight> = ({ icon, title, text }) => {
-  return (
-    <div className="p-8 rounded-2xl bg-zinc-900 border border-zinc-800 relative shadow-2xl">
-      <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 inline-flex items-center justify-center mb-5">
-        {icon}
-      </div>
-      <h3 className="font-semibold text-lg">{title}</h3>
-      <p className="mt-2 text-zinc-400 leading-relaxed">{text}</p>
-    </div>
-  );
-}
-
-function StepCard({
-  step,
-  title,
-  desc,
-}: {
-  step: string;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/5 bg-zinc-950/60 p-6 md:p-7 flex gap-4">
-      <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 font-semibold">
-        {step}
-      </div>
-      <div>
-        <div className="text-lg font-semibold">{title}</div>
-        <div className="mt-1 text-zinc-400 leading-relaxed">{desc}</div>
-      </div>
-    </div>
-  );
-}
-
-function MiniProof({
-  icon,
-  title,
-  desc,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/5 bg-black/30 p-5">
-      <div className="flex items-center gap-2 text-amber-500">
-        {icon}
-        <div className="text-sm font-semibold tracking-tight text-white">
-          {title}
-        </div>
-      </div>
-      <p className="mt-2 text-zinc-400 leading-relaxed">{desc}</p>
-    </div>
-  );
-}
-
-function FAQItem({ q, a }: { q: string; a: string }) {
-  return (
-    <details className="group rounded-2xl border border-white/5 bg-zinc-950/60 p-5 md:p-6">
-      <summary className="cursor-pointer list-none flex items-center justify-between gap-4">
-        <span className="font-semibold tracking-tight">{q}</span>
-        <span className="text-amber-500 font-semibold group-open:rotate-90 transition-transform">
-          <ChevronRight size={18} strokeWidth={3} />
-        </span>
-      </summary>
-      <div className="mt-3 text-zinc-400 leading-relaxed">{a}</div>
-    </details>
-  );
-}
+    <div className={reverse ? "md:order-1" : undefined}>{visual}</div>
+  </div>
+);
 
 export default LandingPage;

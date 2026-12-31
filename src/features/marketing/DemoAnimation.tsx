@@ -115,7 +115,7 @@ const DemoAnimation: React.FC = () => {
               </span>
               <p className="font-display uppercase text-xl tracking-wide text-white">Horário marcado</p>
               <p className="text-sm text-zinc-300">Hoje, 14:30 com Beto</p>
-              <p className="text-xs text-zinc-500">Corte + barba · R$ 70,00</p>
+              <p className="text-xs text-zinc-400">Corte + barba · R$ 70,00</p>
             </div>
 
             {/* Cenas 3 e 4: tela bloqueada com o lembrete */}
@@ -147,7 +147,7 @@ const DemoAnimation: React.FC = () => {
               </span>
               <span className="text-sm font-semibold text-white truncate">Painel · Barbearia do Zé</span>
             </div>
-            <span className="text-xs text-zinc-500 hidden sm:inline">{scene === 4 ? 'Comissões' : 'Agenda de hoje'}</span>
+            <span className="text-xs text-zinc-400 hidden sm:inline">{scene === 4 ? 'Comissões' : 'Agenda de hoje'}</span>
           </div>
 
           <div className="relative min-h-[300px] p-4 sm:p-5">
@@ -163,7 +163,7 @@ const DemoAnimation: React.FC = () => {
               <div className={`transition-all duration-500 ease-out ${scene >= 2 ? 'opacity-100 max-h-24' : 'opacity-0 max-h-0'} overflow-hidden`}>
                 <AgendaRow {...NEW_APPOINTMENT} highlight={scene === 2} />
               </div>
-              <div className="rounded-xl border border-dashed border-zinc-800 px-4 py-3 text-xs text-zinc-600">16:00 · livre</div>
+              <div className="rounded-xl border border-dashed border-zinc-800 px-4 py-3 text-xs text-zinc-500">16:00 · livre</div>
             </div>
 
             {/* Aviso de novo agendamento */}
@@ -185,7 +185,7 @@ const DemoAnimation: React.FC = () => {
                 <div key={c.barber} className="flex items-center justify-between rounded-xl bg-zinc-950/70 border border-zinc-800 px-4 py-3">
                   <div>
                     <p className="text-sm font-semibold text-white">{c.barber}</p>
-                    <p className="text-xs text-zinc-500">{c.jobs} atendimentos</p>
+                    <p className="text-xs text-zinc-400">{c.jobs} atendimentos</p>
                   </div>
                   <span className="text-base font-semibold text-emerald-400 tabular-nums">{c.total}</span>
                 </div>
@@ -238,7 +238,7 @@ const DemoAnimation: React.FC = () => {
         ))}
       </div>
 
-      <p className="mt-2 flex items-center gap-1 text-xs text-zinc-500">
+      <p className="mt-2 flex items-center gap-1 text-xs text-zinc-400">
         Demonstração com dados de exemplo <ChevronRight size={12} /> no app, tudo isso acontece com os seus dados.
       </p>
     </div>
@@ -252,7 +252,7 @@ const ShopHeader: React.FC = () => (
     </span>
     <div>
       <p className="text-[11px] font-semibold text-amber-400 uppercase tracking-wide">Barbearia do Zé</p>
-      <p className="text-[11px] text-zinc-500">Aberto · 09:00 às 19:00</p>
+      <p className="text-[11px] text-zinc-400">Aberto · 09:00 às 19:00</p>
     </div>
   </div>
 );
@@ -268,7 +268,7 @@ const AgendaRow: React.FC<{ time: string; client: string; service: string; barbe
     <span className="text-sm font-semibold text-amber-400 tabular-nums w-12">{time}</span>
     <div className="min-w-0 flex-1">
       <p className="text-sm font-semibold text-white truncate">{client}</p>
-      <p className="text-xs text-zinc-500 truncate">{service}</p>
+      <p className="text-xs text-zinc-400 truncate">{service}</p>
     </div>
     <span className="text-xs font-medium text-zinc-300 rounded-full bg-zinc-800 px-2.5 py-1">{barber}</span>
   </div>

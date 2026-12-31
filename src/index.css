@@ -114,3 +114,19 @@
   .demo-progress { animation: none; width: 100%; }
   .demo-tap, .demo-drop { animation: none; }
 }
+
+/* Peças 3D da página inicial (src/features/marketing/Tilt3D.tsx e LandingVisuals.tsx) */
+@keyframes tilt-idle {
+  0%, 100% { transform: rotateX(var(--bx)) rotateY(calc(var(--by) - 4deg)); }
+  50% { transform: rotateX(calc(var(--bx) + 2deg)) rotateY(calc(var(--by) + 4deg)); }
+}
+@keyframes hero-rise {
+  from { transform: translateY(28px); }
+  to { transform: none; }
+}
+.tilt-idle { animation: tilt-idle 9s ease-in-out infinite; }
+.hero-rise { animation: hero-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-idle, .hero-rise { animation: none; }
+}
