@@ -90,3 +90,27 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Demonstração animada da página inicial (src/features/marketing/DemoAnimation.tsx) */
+@keyframes demo-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+@keyframes demo-tap {
+  0%, 55% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  70% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.35); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+@keyframes demo-drop {
+  from { opacity: 0; transform: translateY(-16px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.demo-progress { animation-name: demo-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
+.demo-tap { animation: demo-tap 1.6s ease-out 0.4s both; }
+.demo-drop { animation: demo-drop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* sem avanço automático: a pessoa navega pelos passos */
+  .demo-progress { animation: none; width: 100%; }
+  .demo-tap, .demo-drop { animation: none; }
+}

@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { LEGAL } from "@/lib/legal";
+import DemoAnimation from "./DemoAnimation";
 
 interface LandingPageProps {
   onLogin: () => void;
@@ -222,7 +223,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 onClick={() => {
                   if (demoUrl) setIsDemoOpen(true);
-                  else onLogin();
+                  else document.getElementById("demonstracao")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
                 className="bg-zinc-900 border border-zinc-800 text-white px-10 py-5 rounded-2xl font-semibold text-sm hover:bg-zinc-800 transition-all flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                 aria-label="Ver demonstração"
@@ -250,6 +251,21 @@ const LandingPage: React.FC<LandingPageProps> = ({
             <div className="mt-6 text-xs text-zinc-400">
               Você corta. O sistema organiza. Você cresce com controle.
             </div>
+          </div>
+        </section>
+
+        {/* DEMONSTRAÇÃO */}
+        <section id="demonstracao" className="px-6 pb-16 md:pb-24 scroll-mt-24">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-8 md:mb-10">
+              <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
+                Veja <span className="text-amber-500">funcionando</span>
+              </h2>
+              <p className="mt-4 text-zinc-400 max-w-2xl mx-auto">
+                Do cliente marcando pelo celular até a comissão calculada no fim do dia.
+              </p>
+            </div>
+            <DemoAnimation />
           </div>
         </section>
 
@@ -540,7 +556,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 onClick={() => {
                   if (demoUrl) setIsDemoOpen(true);
-                  else onLogin();
+                  else document.getElementById("demonstracao")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
                 className="bg-white/10 border border-black/20 text-black px-10 py-5 rounded-2xl font-semibold text-sm hover:bg-white/20 transition-all"
               >
